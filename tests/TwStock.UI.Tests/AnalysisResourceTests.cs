@@ -44,6 +44,33 @@ public class AnalysisResourceTests
             keys.Add($"Chip_Bias_{bias}");
         }
 
+        foreach (var label in Enum.GetNames<WaveLabel>())
+        {
+            keys.Add($"Wave_Label_{label}");
+        }
+
+        foreach (var rule in Enum.GetNames<WaveRule>())
+        {
+            keys.Add($"Wave_Rule_{rule}");
+        }
+
+        foreach (var trend in Enum.GetNames<WaveTrend>())
+        {
+            keys.Add($"Wave_Trend_{trend}");
+        }
+
+        foreach (var confidence in Enum.GetNames<WaveConfidence>())
+        {
+            keys.Add($"Wave_Confidence_{confidence}");
+        }
+
+        foreach (var status in Enum.GetValues<WaveStatus>().Where(s => s != WaveStatus.Ok))
+        {
+            keys.Add($"Wave_Status_{status}");
+        }
+
+        keys.Add("Wave_Disclaimer");
+        keys.Add("Wave_InProgress");
         return keys;
     }
 
@@ -60,6 +87,16 @@ public class AnalysisResourceTests
 
         Assert.Contains(key, en);
         Assert.Contains(key, zh);
+    }
+
+    /// <req>REQ-TA-9</req>
+    [Fact]
+    public void REQ_TA_9_wave_disclaimer_says_reference_only()
+    {
+        var zh = CultureInfo.GetCultureInfo("zh-TW");
+
+        Assert.Contains("僅供參考", Manager.GetString("Wave_Disclaimer", zh));
+        Assert.Contains("for reference only", Manager.GetString("Wave_Disclaimer", CultureInfo.InvariantCulture));
     }
 
     /// <req>REQ-TA-3</req>

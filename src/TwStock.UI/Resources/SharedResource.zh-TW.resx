@@ -343,4 +343,67 @@
   <data name="Chip_TrustSellStreak" xml:space="preserve">
     <value>投信連續賣超 {0} 日</value>
   </data>
+  <data name="Wave_Disclaimer" xml:space="preserve">
+    <value>波浪判讀是依過去價格的經驗法則，僅供參考；同一張圖不同分析者可能有不同的數法。</value>
+  </data>
+  <data name="Wave_Label_W1" xml:space="preserve">
+    <value>第 1 浪</value>
+  </data>
+  <data name="Wave_Label_W2" xml:space="preserve">
+    <value>第 2 浪</value>
+  </data>
+  <data name="Wave_Label_W3" xml:space="preserve">
+    <value>第 3 浪</value>
+  </data>
+  <data name="Wave_Label_W4" xml:space="preserve">
+    <value>第 4 浪</value>
+  </data>
+  <data name="Wave_Label_W5" xml:space="preserve">
+    <value>第 5 浪</value>
+  </data>
+  <data name="Wave_Label_A" xml:space="preserve">
+    <value>A 浪</value>
+  </data>
+  <data name="Wave_Label_B" xml:space="preserve">
+    <value>B 浪</value>
+  </data>
+  <data name="Wave_Label_C" xml:space="preserve">
+    <value>C 浪</value>
+  </data>
+  <data name="Wave_InProgress" xml:space="preserve">
+    <value>進行中</value>
+  </data>
+  <data name="Wave_Rule_Wave2AboveWave1Start" xml:space="preserve">
+    <value>浪 2 未完全回撤浪 1</value>
+  </data>
+  <data name="Wave_Rule_Wave3NotShortest" xml:space="preserve">
+    <value>浪 3 不是最短的推動浪</value>
+  </data>
+  <data name="Wave_Rule_Wave4AboveWave1Top" xml:space="preserve">
+    <value>浪 4 低點未與浪 1 頂點重疊</value>
+  </data>
+  <data name="Wave_Trend_Up" xml:space="preserve">
+    <value>上升趨勢</value>
+  </data>
+  <data name="Wave_Trend_Down" xml:space="preserve">
+    <value>下降趨勢</value>
+  </data>
+  <data name="Wave_Trend_Sideways" xml:space="preserve">
+    <value>盤整</value>
+  </data>
+  <data name="Wave_Confidence_Low" xml:space="preserve">
+    <value>可信度低</value>
+  </data>
+  <data name="Wave_Confidence_Medium" xml:space="preserve">
+    <value>可信度中</value>
+  </data>
+  <data name="Wave_Confidence_High" xml:space="preserve">
+    <value>可信度高</value>
+  </data>
+  <data name="Wave_Status_InsufficientData" xml:space="preserve">
+    <value>請載入至少 {0} 個交易日的資料以進行波浪分析。</value>
+  </data>
+  <data name="Wave_Status_NoPattern" xml:space="preserve">
+    <value>股價波動不足，無法形成波浪。</value>
+  </data>
 </root>

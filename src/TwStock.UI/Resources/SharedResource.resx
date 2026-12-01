@@ -343,4 +343,67 @@
   <data name="Chip_TrustSellStreak" xml:space="preserve">
     <value>Investment trusts sold {0} days in a row</value>
   </data>
+  <data name="Wave_Disclaimer" xml:space="preserve">
+    <value>Wave counts are a rule-of-thumb reading of past prices, for reference only. Different analysts may count the same chart differently.</value>
+  </data>
+  <data name="Wave_Label_W1" xml:space="preserve">
+    <value>Wave 1</value>
+  </data>
+  <data name="Wave_Label_W2" xml:space="preserve">
+    <value>Wave 2</value>
+  </data>
+  <data name="Wave_Label_W3" xml:space="preserve">
+    <value>Wave 3</value>
+  </data>
+  <data name="Wave_Label_W4" xml:space="preserve">
+    <value>Wave 4</value>
+  </data>
+  <data name="Wave_Label_W5" xml:space="preserve">
+    <value>Wave 5</value>
+  </data>
+  <data name="Wave_Label_A" xml:space="preserve">
+    <value>Wave A</value>
+  </data>
+  <data name="Wave_Label_B" xml:space="preserve">
+    <value>Wave B</value>
+  </data>
+  <data name="Wave_Label_C" xml:space="preserve">
+    <value>Wave C</value>
+  </data>
+  <data name="Wave_InProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="Wave_Rule_Wave2AboveWave1Start" xml:space="preserve">
+    <value>Wave 2 does not retrace all of wave 1</value>
+  </data>
+  <data name="Wave_Rule_Wave3NotShortest" xml:space="preserve">
+    <value>Wave 3 is not the shortest impulse wave</value>
+  </data>
+  <data name="Wave_Rule_Wave4AboveWave1Top" xml:space="preserve">
+    <value>Wave 4 stays above the top of wave 1</value>
+  </data>
+  <data name="Wave_Trend_Up" xml:space="preserve">
+    <value>Uptrend</value>
+  </data>
+  <data name="Wave_Trend_Down" xml:space="preserve">
+    <value>Downtrend</value>
+  </data>
+  <data name="Wave_Trend_Sideways" xml:space="preserve">
+    <value>Sideways</value>
+  </data>
+  <data name="Wave_Confidence_Low" xml:space="preserve">
+    <value>Low confidence</value>
+  </data>
+  <data name="Wave_Confidence_Medium" xml:space="preserve">
+    <value>Medium confidence</value>
+  </data>
+  <data name="Wave_Confidence_High" xml:space="preserve">
+    <value>High confidence</value>
+  </data>
+  <data name="Wave_Status_InsufficientData" xml:space="preserve">
+    <value>Load at least {0} trading days for wave analysis.</value>
+  </data>
+  <data name="Wave_Status_NoPattern" xml:space="preserve">
+    <value>Price has not moved enough to form waves.</value>
+  </data>
 </root>

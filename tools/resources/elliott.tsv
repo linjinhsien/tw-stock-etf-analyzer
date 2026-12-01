@@ -1,0 +1,22 @@
+# key	en-US	zh-TW  (T-07: Elliott wave texts)
+Wave_Disclaimer	Wave counts are a rule-of-thumb reading of past prices, for reference only. Different analysts may count the same chart differently.	波浪判讀是依過去價格的經驗法則，僅供參考；同一張圖不同分析者可能有不同的數法。
+Wave_Label_W1	Wave 1	第 1 浪
+Wave_Label_W2	Wave 2	第 2 浪
+Wave_Label_W3	Wave 3	第 3 浪
+Wave_Label_W4	Wave 4	第 4 浪
+Wave_Label_W5	Wave 5	第 5 浪
+Wave_Label_A	Wave A	A 浪
+Wave_Label_B	Wave B	B 浪
+Wave_Label_C	Wave C	C 浪
+Wave_InProgress	In progress	進行中
+Wave_Rule_Wave2AboveWave1Start	Wave 2 does not retrace all of wave 1	浪 2 未完全回撤浪 1
+Wave_Rule_Wave3NotShortest	Wave 3 is not the shortest impulse wave	浪 3 不是最短的推動浪
+Wave_Rule_Wave4AboveWave1Top	Wave 4 stays above the top of wave 1	浪 4 低點未與浪 1 頂點重疊
+Wave_Trend_Up	Uptrend	上升趨勢
+Wave_Trend_Down	Downtrend	下降趨勢
+Wave_Trend_Sideways	Sideways	盤整
+Wave_Confidence_Low	Low confidence	可信度低
+Wave_Confidence_Medium	Medium confidence	可信度中
+Wave_Confidence_High	High confidence	可信度高
+Wave_Status_InsufficientData	Load at least {0} trading days for wave analysis.	請載入至少 {0} 個交易日的資料以進行波浪分析。
+Wave_Status_NoPattern	Price has not moved enough to form waves.	股價波動不足，無法形成波浪。
