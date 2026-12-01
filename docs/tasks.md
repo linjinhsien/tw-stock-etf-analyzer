@@ -63,7 +63,7 @@
   需求：PLT-3、DAT-7、NFR-1、NFR-2
   驗證：假 handler 測試節流間隔與重試次數。
 
-- [ ] **T-12 清單與快照提供者**
+- [x] **T-12 清單與快照提供者**
   `IsinListProvider`（MS950）、`TwseBwibbuProvider`、`TwseStockDayAllProvider`、`TpexMainboardQuotesProvider`、`TwseHolidayProvider`。先錄製樣本回應到 `TestData/`。
   需求：INS-2、INS-3、DAT-4、DAT-5、DAT-10、L10N-5、L10N-6、TST-2
   驗證：以樣本解析；BWIBBU 不含 ETF；STOCK_DAY_ALL 含 ETF。

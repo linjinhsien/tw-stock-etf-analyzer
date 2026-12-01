@@ -1,0 +1,93 @@
+[
+  {
+    "Date": "1151130",
+    "Code": "0050",
+    "Name": "元大台灣50",
+    "TradeVolume": "182808808",
+    "TradeValue": "17527312760",
+    "OpeningPrice": "95.35",
+    "HighestPrice": "97.15",
+    "LowestPrice": "94.45",
+    "ClosingPrice": "96.90",
+    "Change": "4.5000",
+    "Transaction": "144657"
+  },
+  {
+    "Date": "1151130",
+    "Code": "0056",
+    "Name": "元大高股息",
+    "TradeVolume": "44703517",
+    "TradeValue": "2149110694",
+    "OpeningPrice": "48.20",
+    "HighestPrice": "48.52",
+    "LowestPrice": "47.43",
+    "ClosingPrice": "48.19",
+    "Change": "1.2200",
+    "Transaction": "29218"
+  },
+  {
+    "Date": "1151130",
+    "Code": "00632R",
+    "Name": "元大台灣50反1",
+    "TradeVolume": "432044563",
+    "TradeValue": "4686981456",
+    "OpeningPrice": "10.89",
+    "HighestPrice": "11.00",
+    "LowestPrice": "10.68",
+    "ClosingPrice": "10.74",
+    "Change": "-0.5100",
+    "Transaction": "31667"
+  },
+  {
+    "Date": "1151130",
+    "Code": "00643K",
+    "Name": "群益深証中小+R",
+    "TradeVolume": "",
+    "TradeValue": "",
+    "OpeningPrice": "",
+    "HighestPrice": "",
+    "LowestPrice": "",
+    "ClosingPrice": "",
+    "Change": "0.0000",
+    "Transaction": ""
+  },
+  {
+    "Date": "1151130",
+    "Code": "00878",
+    "Name": "國泰永續高股息",
+    "TradeVolume": "42144337",
+    "TradeValue": "1256056782",
+    "OpeningPrice": "29.92",
+    "HighestPrice": "30.12",
+    "LowestPrice": "29.50",
+    "ClosingPrice": "29.84",
+    "Change": "0.5800",
+    "Transaction": "22896"
+  },
+  {
+    "Date": "1151130",
+    "Code": "01001T",
+    "Name": "土銀富邦R1",
+    "TradeVolume": "7000",
+    "TradeValue": "75440",
+    "OpeningPrice": "10.72",
+    "HighestPrice": "10.80",
+    "LowestPrice": "10.72",
+    "ClosingPrice": "10.80",
+    "Change": "0.0800",
+    "Transaction": "4"
+  },
+  {
+    "Date": "1151130",
+    "Code": "2330",
+    "Name": "台積電",
+    "TradeVolume": "67300182",
+    "TradeValue": "152485849836",
+    "OpeningPrice": "2225.00",
+    "HighestPrice": "2295.00",
+    "LowestPrice": "2205.00",
+    "ClosingPrice": "2280.00",
+    "Change": "100.0000",
+    "Transaction": "113822"
+  }
+]

@@ -17,4 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TwStock.Infrastructure\TwStock.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="TestData\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

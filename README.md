@@ -8,7 +8,14 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: T-01 to T-04 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage, HTTP pipeline). Next: T-12 instrument and snapshot providers.
+Status: T-01 to T-04 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage, HTTP pipeline, instrument/valuation/quote/holiday providers). Next: T-13 price history and fallback chain.
+
+Tests never call live endpoints by default. To check the providers against the real TWSE and TPEx servers, and to re-record the samples:
+
+```powershell
+$env:TWSTOCK_LIVE = '1'; dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Live; $env:TWSTOCK_LIVE = $null
+pwsh ./tools/record-samples.ps1
+```
 
 The database is created at `%LOCALAPPDATA%\TwStockEtfAnalyzer\app.db` on first start. Schema changes use EF Core migrations:
 

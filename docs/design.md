@@ -99,7 +99,7 @@ ETF 判定（REQ-INS-3）：`InstrumentClassifier.Classify(code, isinSecurityTyp
 
 | 介面 | 實作 | 端點 | 備註 |
 |---|---|---|---|
-| `IInstrumentListProvider` | `IsinListProvider` | `https://isin.twse.com.tw/isin/C_public.jsp?strMode=2`（上市）、`strMode=4`（上櫃） | HTML，MS950 編碼，約 10 MB；需 `CodePagesEncodingProvider`。每日最多一次（REQ-DAT-4）。 |
+| `IInstrumentListProvider` | `IsinListProvider` | `https://isin.twse.com.tw/isin/C_public.jsp?strMode=2`（上市）、`strMode=4`（上櫃） | HTML，MS950 編碼，約 10 MB；需 `CodePagesEncodingProvider`。每日最多一次（REQ-DAT-4）。只取「股票」「創新板」「臺灣存託憑證(TDR)」（個股）與「ETF」區段；權證（約 5.5 萬列）、特別股、ETN、REITs、資產基礎證券略過。代號與名稱以全形空白（U+3000）分隔。 |
 | `IValuationProvider` | `TwseBwibbuProvider` | `https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL` | 欄位 Date（民國 `1151130`）、Code、Name、PEratio、DividendYield、PBratio；不含 ETF。 |
 | `IDailyQuoteSnapshotProvider` | `TwseStockDayAllProvider` | `https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL` | 上市全部商品當日行情，含約 250 檔 ETF；用於 ETF 清單、排行榜、投資組合計價。 |
 | 同上 | `TpexMainboardQuotesProvider` | `https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes` | 欄位 SecuritiesCompanyCode、CompanyName、Close、Change（含正負號字串）、Open、High、Low、TradingShares…；原始欄名 `LatesAskPrice` 拼字有誤，照原樣對應。 |
@@ -110,7 +110,7 @@ ETF 判定（REQ-INS-3）：`InstrumentClassifier.Classify(code, isinSecurityTyp
 | `IInstitutionalProvider` | `TwseT86Provider` | `https://www.twse.com.tw/rwd/zh/fund/T86?date=yyyyMMdd&selectType=ALLBUT0999&response=json` | 上市三大法人，每日一次請求取得全市場。 |
 | 同上 | `TpexInstitutionalProvider` | `https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d={ROC yyy/MM/dd}` | 上櫃三大法人。 |
 | `IEtfNavProvider`（選用，D-3） | `MisTwseEtfNavProvider` | `https://mis.twse.com.tw/stock/data/all_etf.txt` | 欄位 a=代號、b=名稱、e=市價、f=預估淨值、g=折溢價%、h=前日淨值、i=日期、j=時間（以樣本確認對應）。 |
-| `ITradingCalendar` | `TwseHolidayProvider` | `https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule` | 休市日（REQ-DAT-10）；加上週六、週日。 |
+| `IHolidayProvider` | `TwseHolidayProvider` | `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?date={yyyy}0101&response=json` | 休市日（REQ-DAT-10），西元日期。OpenAPI 版只列下一年度，因此改用此端點逐年取得。名稱含「開始交易」「最後交易」者是交易日公告，不算休市；「市場無交易，僅辦理結算交割作業」算休市。 |
 
 ETF 配息（REQ-INS-7）：v1 不實作，保留 `IEtfDividendProvider` 介面；資料來源待評估。
 
@@ -367,5 +367,5 @@ bUnit 測試直接使用同一份 `SampleData`，確保目錄與測試一致（R
 | R-3 | 查詢主控台可執行任意 C# | 本機桌面程式、無連接埠、語意檢查；文件註明不是沙箱 |
 | R-4 | ISIN 清單 10 MB、Big5 | 每日一次、串流解析、存入資料庫 |
 | R-5 | `all_etf.txt` 欄位無官方文件 | 選用功能；以樣本測試鎖定對應，欄位異常時隱藏折溢價 |
-| R-6 | TPEx 成交量單位 | 以樣本與 STOCK_DAY_ALL 交叉比對後鎖定 |
+| R-6 | TPEx 成交量單位 | OpenAPI `tpex_mainboard_quotes` 的 `TradingShares` 已確認為股（00679B 為 12,984,000）。`tradingStock` 端點（T-13）仍需確認是否為仟股 |
 | R-7 | ETF 配息資料來源未定（REQ-INS-7） | v1 不做，保留介面 |

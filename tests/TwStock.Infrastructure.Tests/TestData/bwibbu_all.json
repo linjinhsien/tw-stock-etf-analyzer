@@ -1,0 +1,42 @@
+[
+  {
+    "Date": "1151130",
+    "Code": "1101",
+    "Name": "台泥",
+    "PEratio": "73.00",
+    "DividendYield": "3.13",
+    "PBratio": "0.82"
+  },
+  {
+    "Date": "1151130",
+    "Code": "1213",
+    "Name": "大飲",
+    "PEratio": "",
+    "DividendYield": "",
+    "PBratio": "0.69"
+  },
+  {
+    "Date": "1151130",
+    "Code": "1218",
+    "Name": "泰山",
+    "PEratio": "",
+    "DividendYield": "11.53",
+    "PBratio": "0.50"
+  },
+  {
+    "Date": "1151130",
+    "Code": "2330",
+    "Name": "台積電",
+    "PEratio": "23.21",
+    "DividendYield": "0.96",
+    "PBratio": "8.45"
+  },
+  {
+    "Date": "1151130",
+    "Code": "2886",
+    "Name": "兆豐金",
+    "PEratio": "17.94",
+    "DividendYield": "3.65",
+    "PBratio": "1.74"
+  }
+]
