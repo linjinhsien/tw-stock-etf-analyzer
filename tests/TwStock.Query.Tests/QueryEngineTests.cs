@@ -300,6 +300,56 @@ public class QueryEngineTests
         Assert.Equal(QueryOutcome.Cancelled, result.Outcome);
     }
 
+    /// <req>REQ-QRY-10</req>
+    [Fact]
+    public async Task REQ_QRY_10_compiling_and_running_happen_off_the_calling_thread()
+    {
+        var engine = Engine(new QueryOptions { Timeout = TimeSpan.FromSeconds(5) });
+        var task = engine.RunAsync("var n = 0; for (var i = 0; i < 1000; i++) { n += i; } return n;");
+        Assert.False(task.IsCompleted, "RunAsync must return before compilation finishes.");
+        var result = await task;
+        Assert.Equal(499_500, result.Scalar);
+    }
+
+    /// <req>REQ-QRY-2</req>
+    [Theory]
+    [InlineData("STOCKJSONs.Count()", 5)]
+    [InlineData("Instruments.Count()", 3)]
+    [InlineData("Prices.Count()", 20_000)]
+    [InlineData("Watchlist.Count()", 0)]
+    [InlineData("Holdings.Count()", 3)]
+    public async Task REQ_QRY_2_every_collection_is_available(string query, int expected)
+    {
+        var result = await Engine().RunAsync(query);
+        Assert.Equal(QueryOutcome.Scalar, result.Outcome);
+        Assert.Equal(expected, result.Scalar);
+    }
+
+    /// <req>REQ-QRY-4</req>
+    [Fact]
+    public async Task REQ_QRY_4_numeric_fields_are_nullable_decimals_and_blanks_are_null()
+    {
+        foreach (var name in new[] { "PEratio", "DividendYield", "PBratio" })
+        {
+            Assert.Equal(typeof(decimal?), typeof(StockValuation).GetProperty(name)!.PropertyType);
+        }
+
+        var blank = await Engine().RunAsync("from s in STOCKJSONs where s.PEratio == null select new { s.Code, s.PEratio, s.DividendYield, s.PBratio }");
+        var row = Assert.Single(blank.Rows);
+        Assert.Equal(new object?[] { "1213", null, null, 0.69m }, row);
+    }
+
+    /// <req>REQ-QRY-8</req>
+    [Fact]
+    public async Task REQ_QRY_8_instruments_include_etfs_with_type_and_stock_jsons_has_stocks_only()
+    {
+        var etfs = await Engine().RunAsync("from i in Instruments where i.IsEtf select new { i.Code, i.Type, i.IsEtf }");
+        var etfValuations = await Engine().RunAsync("STOCKJSONs.Count(s => s.Code.StartsWith(\"00\"))");
+        Assert.Equal(["Code", "Type", "IsEtf"], etfs.Columns);
+        Assert.Equal([new object?[] { "0050", InstrumentType.Etf, true }, new object?[] { "00955", InstrumentType.Etf, true }], etfs.Rows);
+        Assert.Equal(0, etfValuations.Scalar);
+    }
+
     /// <req>REQ-STO-5</req>
     [Fact]
     public async Task REQ_STO_5_in_memory_flag_reaches_the_data_source()

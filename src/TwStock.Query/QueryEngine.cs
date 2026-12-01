@@ -38,9 +38,32 @@ public sealed class QueryEngine(IQueryDataSourceFactory sources, QueryOptions? o
     private readonly QueryOptions _options = options ?? QueryOptions.Default;
 
     /// <param name="inMemory">Run against in-memory copies of the data (after a <see cref="QueryOutcome.TranslationError"/>).</param>
-    public async Task<QueryResult> RunAsync(string code, bool inMemory = false, CancellationToken ct = default)
+    /// <remarks>
+    /// Compiling, checking and running all happen on a thread-pool thread, so the caller (the UI thread) is never blocked,
+    /// even by the first Roslyn compilation, which takes about a second (REQ-QRY-10).
+    /// </remarks>
+    public Task<QueryResult> RunAsync(string code, bool inMemory = false, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(code);
+        return Task.Run(
+            async () =>
+            {
+                var clock = Stopwatch.StartNew();
+                try
+                {
+                    return await RunCoreAsync(code, inMemory, ct).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    // Cancelled while compiling or checking, before the query started.
+                    return QueryResult.Fail(QueryOutcome.Cancelled, "The query was cancelled.", clock.Elapsed);
+                }
+            },
+            CancellationToken.None);
+    }
+
+    private async Task<QueryResult> RunCoreAsync(string code, bool inMemory, CancellationToken ct)
+    {
         var clock = Stopwatch.StartNew();
 
         if (string.IsNullOrWhiteSpace(code))
