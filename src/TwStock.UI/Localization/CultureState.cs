@@ -42,12 +42,18 @@ public sealed class CultureState
         Changed?.Invoke();
     }
 
-    /// <summary>Sets the culture for the calling thread and as the default for new threads (REQ-L10N-4).</summary>
+    /// <summary>
+    /// Sets the process-wide default culture, which every thread without an explicit culture uses (REQ-L10N-4).
+    /// </summary>
+    /// <remarks>
+    /// Deliberately does not set <see cref="CultureInfo.CurrentCulture"/>/<see cref="CultureInfo.CurrentUICulture"/>.
+    /// Those are stored per async context; WinForms runs click handlers under ExecutionContext.Run, which rolls them
+    /// back when the handler returns, so the next render showed the old language. An explicit value set at startup
+    /// would also pin every later context, including new threads, to that language.
+    /// </remarks>
     private static void Apply(CultureInfo culture)
     {
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
-        CultureInfo.CurrentCulture = culture;
-        CultureInfo.CurrentUICulture = culture;
     }
 }
