@@ -154,7 +154,8 @@ User-Agent 設為 `tw-stock-etf-analyzer/{version}`。
 | Settings | Key | 語言、更新間隔、折溢價門檻、節流、匯入工作表名稱 |
 | FetchLog | (Provider, Key) | 清單類資料最後更新時間，用於「每日一次」 |
 
-Upsert：SQLite `INSERT … ON CONFLICT DO UPDATE`，以 `ExecuteSqlRaw` 批次執行，每批 500 列（REQ-STO-4）。
+Upsert：SQLite `INSERT … ON CONFLICT DO UPDATE`；資料表、欄位、主鍵與值轉換都從 EF 模型取得，所有列用同一個預先準備的指令在單一交易中執行，沒有參數數量上限（REQ-STO-4）。
+Core 的 record 直接以 Fluent API 對應資料表（Core 不需要 EF 屬性），查詢主控台的 LINQ 因此可以轉成 SQL。SQLite 沒有 decimal 型別，存成 TEXT 時無法在 SQL 中比較或排序，所以 decimal 一律存成 REAL（double，15 位以上有效數字，對價格與比率足夠）；列舉存成文字。
 儲存庫介面在 Core：`IInstrumentRepository`、`IPriceRepository`、`IValuationRepository`、`IPortfolioRepository`、`IWatchlistRepository`、`IQueryRepository`、`ISettingsRepository`（REQ-STO-2）。
 備份：`SqliteConnection.BackupDatabase()` 寫到使用者選的路徑，執行中也能安全複製（REQ-STO-7）。
 損毀：開啟時執行 `PRAGMA quick_check`；失敗則把舊檔改名為 `app.corrupt-{時間}.db`，建立新庫並提示重新抓取（REQ-STO-8）。
@@ -322,7 +323,7 @@ select new { h.Code, h.Shares, p.Close, MarketValue = h.Shares * p.Close }
 
 - 資源檔：`TwStock.UI/Resources/SharedResource.resx`（en-US，中性）與 `SharedResource.zh-TW.resx`。
 - 元件注入 `IStringLocalizer<SharedResource>`。
-- 切換語言：`CultureState` 服務設定 `CultureInfo.DefaultThreadCurrentCulture/UICulture`，觸發 `OnChanged` 事件，`MainLayout` 呼叫 `StateHasChanged()` 重繪，不需重啟（REQ-L10N-3）。
+- 切換語言：`CultureState` 只設定行程預設的 `CultureInfo.DefaultThreadCurrentCulture/UICulture`，觸發 `Changed` 事件，`MainLayout` 以 `@key` 重繪，不需重啟（REQ-L10N-3）。不可設定 `CurrentCulture/CurrentUICulture`：它們依非同步內容儲存，WinForms 以 `ExecutionContext.Run` 執行點擊處理後會還原，導致「切成英文後下一次點擊又變回中文」（已有回歸測試）。
 - 缺少的鍵：自訂 `IStringLocalizer` 包裝器，`ResourceNotFound` 時回退 en-US 並記錄（REQ-L10N-9）。
 - 測試：讀取兩個 .resx 的鍵集合並比對（REQ-L10N-10）。
 - 民國年：`RocDateFormatter` 用於來源為民國年的欄位（REQ-L10N-4）。

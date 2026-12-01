@@ -53,7 +53,7 @@
 
 ## 階段 3：Infrastructure
 
-- [ ] **T-10 SQLite 與儲存庫**
+- [x] **T-10 SQLite 與儲存庫**
   `AppDbContext`、初始移轉、各儲存庫、批次 upsert、`quick_check` 損毀處理、備份。
   需求：STO-1～STO-4、STO-6～STO-9、WL-1
   驗證：記憶體 SQLite 測試：重複 upsert 不產生重複列；備份檔可開啟。

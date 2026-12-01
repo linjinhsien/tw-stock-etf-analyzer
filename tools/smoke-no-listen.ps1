@@ -25,6 +25,7 @@ Write-Output ("TCP listening ports owned by app tree: " + $(if ($listen) { ($lis
 $udp = Get-NetUDPEndpoint -ErrorAction SilentlyContinue | Where-Object { $all -contains $_.OwningProcess }
 Write-Output ("UDP endpoints owned by app tree: " + $(if ($udp) { ($udp | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ', ' } else { 'none' }))
 
+try {
 Add-Type -AssemblyName System.Drawing
 if (-not ('TwStockWin' -as [type])) { Add-Type @'
 using System; using System.Runtime.InteropServices;
@@ -32,8 +33,7 @@ public static class TwStockWin { [DllImport("user32.dll")] public static extern 
 '@ }
 [TwStockWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null  # SW_RESTORE
 [TwStockWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
-Start-Sleep 2
-Start-Sleep 1
+Start-Sleep 3
 $r = New-Object TwStockWin+R
 [TwStockWin]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
 $bmp = New-Object System.Drawing.Bitmap ($r.Rt - $r.L), ($r.B - $r.T)
@@ -43,8 +43,14 @@ $small = New-Object System.Drawing.Bitmap $bmp, ([int]($bmp.Width / 2)), ([int](
 $small.Save($Shot)
 $g.Dispose(); $bmp.Dispose(); $small.Dispose()
 Write-Output "screenshot: $Shot"
+}
+catch {
+    Write-Output ("screenshot failed: " + $_.Exception.Message)
+}
+finally {
 
 $p.CloseMainWindow() | Out-Null
 Start-Sleep 3
 if (-not $p.HasExited) { $p.Kill() }
 Write-Output ("exited: " + $p.HasExited + " code: " + $p.ExitCode)
+}

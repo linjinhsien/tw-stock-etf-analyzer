@@ -8,7 +8,14 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: T-01 to T-04 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations). Next: T-10 SQLite storage.
+Status: T-01 to T-04 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage). Next: T-11 HTTP pipeline.
+
+The database is created at `%LOCALAPPDATA%\TwStockEtfAnalyzer\app.db` on first start. Schema changes use EF Core migrations:
+
+```powershell
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add <Name> --project src/TwStock.Infrastructure --output-dir Persistence/Migrations
+```
 
 ## Build and test
 Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band).

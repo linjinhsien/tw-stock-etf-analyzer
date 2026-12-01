@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using TwStock.Infrastructure.Persistence;
 using TwStock.UI;
 using TwStock.UI.Localization;
 
@@ -19,6 +20,7 @@ internal static class Program
         builder.Services.AddBlazorWebViewDeveloperTools();
 #endif
         builder.Services.AddTwStockUi();
+        builder.Services.AddTwStockStorage();
         builder.Services.AddSingleton<MainForm>();
 
         using var host = builder.Build();
@@ -26,6 +28,11 @@ internal static class Program
         // Creating CultureState applies zh-TW as the default culture before any UI is built (REQ-L10N-1).
         _ = host.Services.GetRequiredService<CultureState>();
         LogMissingResourceKeys(host.Services);
+
+        if (!DatabaseStartup.Run(host.Services))
+        {
+            return;
+        }
 
         host.Start();
         try

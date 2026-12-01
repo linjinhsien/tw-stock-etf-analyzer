@@ -571,4 +571,16 @@
   <data name="Report_Suggestion_EntryMa20" xml:space="preserve">
     <value>Entry: scale in near MA20 at {0:N2}.</value>
   </data>
+  <data name="Db_Title" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="Db_Corrupt_Message" xml:space="preserve">
+    <value>The database file failed its integrity check:\n{0}\n\nFile: {1}\n\nRebuild it? The damaged file is kept as a .corrupt copy and market data is downloaded again. Holdings, watchlist and saved queries in the damaged file are not restored automatically.</value>
+  </data>
+  <data name="Db_Locked_Message" xml:space="preserve">
+    <value>The database file is in use by another program:\n{0}\n\nFile: {1}\n\nClose the other program (or another copy of this app) and choose Retry.</value>
+  </data>
+  <data name="Db_Rebuilt_Message" xml:space="preserve">
+    <value>A new database was created. The damaged file was kept at:\n{0}</value>
+  </data>
 </root>

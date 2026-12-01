@@ -571,4 +571,16 @@
   <data name="Report_Suggestion_EntryMa20" xml:space="preserve">
     <value>進場：MA20（{0:N2} 元）附近分批布局。</value>
   </data>
+  <data name="Db_Title" xml:space="preserve">
+    <value>資料庫</value>
+  </data>
+  <data name="Db_Corrupt_Message" xml:space="preserve">
+    <value>資料庫檔案未通過完整性檢查：\n{0}\n\n檔案：{1}\n\n要重建嗎？損毀的檔案會保留為 .corrupt 副本，市場資料會重新下載。損毀檔案中的持股、自選股與已存查詢不會自動還原。</value>
+  </data>
+  <data name="Db_Locked_Message" xml:space="preserve">
+    <value>資料庫檔案正被其他程式使用：\n{0}\n\n檔案：{1}\n\n請關閉其他程式（或另一個本程式視窗）後按「重試」。</value>
+  </data>
+  <data name="Db_Rebuilt_Message" xml:space="preserve">
+    <value>已建立新的資料庫。損毀的檔案保留於：\n{0}</value>
+  </data>
 </root>

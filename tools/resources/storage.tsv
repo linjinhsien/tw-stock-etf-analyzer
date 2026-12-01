@@ -1,0 +1,5 @@
+# key	en-US	zh-TW  (T-10: database startup messages)
+Db_Title	Database	資料庫
+Db_Corrupt_Message	The database file failed its integrity check:\n{0}\n\nFile: {1}\n\nRebuild it? The damaged file is kept as a .corrupt copy and market data is downloaded again. Holdings, watchlist and saved queries in the damaged file are not restored automatically.	資料庫檔案未通過完整性檢查：\n{0}\n\n檔案：{1}\n\n要重建嗎？損毀的檔案會保留為 .corrupt 副本，市場資料會重新下載。損毀檔案中的持股、自選股與已存查詢不會自動還原。
+Db_Locked_Message	The database file is in use by another program:\n{0}\n\nFile: {1}\n\nClose the other program (or another copy of this app) and choose Retry.	資料庫檔案正被其他程式使用：\n{0}\n\n檔案：{1}\n\n請關閉其他程式（或另一個本程式視窗）後按「重試」。
+Db_Rebuilt_Message	A new database was created. The damaged file was kept at:\n{0}	已建立新的資料庫。損毀的檔案保留於：\n{0}
