@@ -1,0 +1,336 @@
+# 設計規格（Design）v0.1
+
+對應需求：`requirements-ears.md` v0.7。本文件中的 `REQ-*` 與 `D-*` 皆指該文件的編號。
+
+## 1. 架構總覽
+
+```
+┌──────────────────────────── TwStock.App (net8.0-windows, WinForms) ───────────────────────────┐
+│  MainForm ── BlazorWebView (WebView2)                                                         │
+│                 └── TwStock.UI (Razor Class Library): Pages / Components / Resources / wwwroot │
+└───────────────────────────────────────────────────────────────────────────────────────────────┘
+          │ DI (Microsoft.Extensions.Hosting)
+          ▼
+ TwStock.Core            純領域邏輯，無 I/O：模型、指標、警示、技術分數、波浪、報告、持股計算、介面
+ TwStock.Infrastructure  資料來源（HTTP）、EF Core SQLite、Excel 匯入、節流與重試
+ TwStock.Query           Roslyn 腳本主控台：編譯、安全檢查、執行、結果轉表格
+```
+
+相依方向：App → UI → Core；App → Infrastructure → Core；App → Query → Core。Core 不參考任何其他專案（REQ-PLT-5、REQ-STO-2）。
+
+不開放網路連接埠：BlazorWebView 以虛擬主機 `https://0.0.0.0/` 在程序內提供內容，不建立 HTTP 監聽（REQ-SEC-1）。執行時需要 WebView2 Runtime，Windows 10/11 已內建 Evergreen 版本。
+
+## 2. 方案結構
+
+```
+tw-stock-etf-analyzer/
+├─ TwStock.sln
+├─ Directory.Build.props        net8.0、Nullable=enable、ImplicitUsings=enable、TreatWarningsAsErrors=true（REQ-PLT-1、REQ-NFR-3）
+├─ Directory.Packages.props     集中管理套件版本
+├─ src/
+│  ├─ TwStock.Core/
+│  ├─ TwStock.Infrastructure/
+│  ├─ TwStock.Query/
+│  ├─ TwStock.UI/
+│  └─ TwStock.App/
+├─ tests/
+│  ├─ TwStock.Core.Tests/            xUnit
+│  ├─ TwStock.Infrastructure.Tests/  xUnit + 錄製的樣本回應（REQ-TST-2）
+│  ├─ TwStock.Query.Tests/           xUnit
+│  └─ TwStock.UI.Tests/              bUnit（REQ-CMP-6）
+│     └─ TestData/                   樣本 JSON、樣本 holdings.xlsx（不含真實持股，REQ-PF-15）
+└─ docs/
+```
+
+## 3. 套件
+
+| 用途 | 套件 | 授權 |
+|---|---|---|
+| WinForms 內嵌 Blazor | Microsoft.AspNetCore.Components.WebView.WindowsForms 8.x | MIT |
+| 資料庫 | Microsoft.EntityFrameworkCore.Sqlite 8.x、.Design 8.x | MIT |
+| HTTP 重試／逾時 | Microsoft.Extensions.Http.Resilience 8.x | MIT |
+| 主機、DI、記錄 | Microsoft.Extensions.Hosting 8.x | MIT |
+| 在地化 | Microsoft.Extensions.Localization 8.x | MIT |
+| Excel 匯入 | ClosedXML | MIT |
+| Big5（MS950）解碼 | System.Text.Encoding.CodePages | MIT |
+| 查詢主控台 | Microsoft.CodeAnalysis.CSharp.Scripting | MIT |
+| 圖表（打包於 wwwroot，REQ-PLT-6） | Chart.js 4.x、chartjs-plugin-annotation 3.x | MIT |
+| 中文字型（打包） | Noto Sans TC | SIL OFL 1.1 |
+| 測試 | xUnit（內建 Assert）、bUnit | Apache-2.0、MIT |
+
+不使用：Newtonsoft.Json（REQ-PLT-2）、CefSharp（REQ-PLT-4）、任何 CORS 代理。
+
+## 4. 領域模型（TwStock.Core.Models）
+
+```csharp
+public enum Market { Twse, Tpex }
+public enum InstrumentType { Stock, Etf }
+
+public sealed record Instrument(string Code, string Name, Market Market, InstrumentType Type)
+{ public bool IsEtf => Type == InstrumentType.Etf; }
+
+public sealed record DailyPrice(string Code, DateOnly Date, decimal? Open, decimal? High,
+    decimal? Low, decimal? Close, long Volume, decimal? Change, string Source);
+
+public sealed record StockValuation(DateOnly Date, string Code, string Name,
+    decimal? PEratio, decimal? DividendYield, decimal? PBratio);        // = STOCKJSONs 的元素
+
+public sealed record InstitutionalFlow(string Code, DateOnly Date,
+    long ForeignNet, long InvestmentTrustNet, long DealerNet) { public long TotalNet => ForeignNet + InvestmentTrustNet + DealerNet; }
+
+public sealed record EtfNav(string Code, DateTime Time, decimal? MarketPrice,
+    decimal? EstimatedNav, decimal? PremiumPercent, decimal? PreviousNav);
+
+public sealed record Holding(string Code, string? Name, long Shares, decimal? AverageCost, HoldingSource Source);
+public enum HoldingSource { Imported, Manual }
+
+public sealed record AssetHistoryPoint(DateOnly Date, decimal TotalAssets);
+public sealed record WatchlistEntry(string Code, Market Market, DateTime AddedAt);
+public sealed record SavedQuery(int Id, string Name, string Text, DateTime UpdatedAt);
+```
+
+代碼一律為 `string`（REQ-PF-2）。數值欄位為 `decimal?`，空白、`--`、`N/A` 轉為 null（REQ-QRY-4）。
+
+ETF 判定（REQ-INS-3）：`InstrumentClassifier.Classify(code, isinSecurityType)`。先看 ISIN 清單的「有價證券別」欄是否含「ETF」或「受益證券」中的 ETF 類別；沒有 ISIN 資料時，以代號 `^00` 判定。
+
+## 5. 資料來源（TwStock.Infrastructure.Providers）
+
+以下端點於 2026-12-01 實測可用；欄位對應以錄製的樣本回應作為測試依據。
+
+| 介面 | 實作 | 端點 | 備註 |
+|---|---|---|---|
+| `IInstrumentListProvider` | `IsinListProvider` | `https://isin.twse.com.tw/isin/C_public.jsp?strMode=2`（上市）、`strMode=4`（上櫃） | HTML，MS950 編碼，約 10 MB；需 `CodePagesEncodingProvider`。每日最多一次（REQ-DAT-4）。 |
+| `IValuationProvider` | `TwseBwibbuProvider` | `https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL` | 欄位 Date（民國 `1151130`）、Code、Name、PEratio、DividendYield、PBratio；不含 ETF。 |
+| `IDailyQuoteSnapshotProvider` | `TwseStockDayAllProvider` | `https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL` | 上市全部商品當日行情，含約 250 檔 ETF；用於 ETF 清單、排行榜、投資組合計價。 |
+| 同上 | `TpexMainboardQuotesProvider` | `https://www.tpex.org.tw/openapi/v1/tpex_mainboard_quotes` | 欄位 SecuritiesCompanyCode、CompanyName、Close、Change（含正負號字串）、Open、High、Low、TradingShares…；原始欄名 `LatesAskPrice` 拼字有誤，照原樣對應。 |
+| `IPriceHistoryProvider` | `TwseStockDayProvider` | `https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=yyyyMMdd&stockNo={code}&response=json` | 一次一個月；欄位：日期（民國）、成交股數、成交金額、開、高、低、收、漲跌價差、成交筆數、註記。 |
+| 同上 | `TpexTradingStockProvider` | `https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code={code}&date=yyyy/MM/dd&response=json` | 一次一個月；`tables[0].data`。成交量單位為「仟股」，需乘以 1,000（以樣本測試確認）。 |
+| 同上（備援） | `YahooChartProvider` | `https://query1.finance.yahoo.com/v8/finance/chart/{code}.TW` 或 `.TWO` | REQ-DAT-1 的第三順位。非官方 API，可能變動。 |
+| `IRealtimeQuoteProvider` | `MisTwseProvider` | `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{code}.tw|otc_{code}.tw&json=1&delay=0` | 交易時段即時報價（REQ-DAT-9）。 |
+| `IInstitutionalProvider` | `TwseT86Provider` | `https://www.twse.com.tw/rwd/zh/fund/T86?date=yyyyMMdd&selectType=ALLBUT0999&response=json` | 上市三大法人，每日一次請求取得全市場。 |
+| 同上 | `TpexInstitutionalProvider` | `https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d={ROC yyy/MM/dd}` | 上櫃三大法人。 |
+| `IEtfNavProvider`（選用，D-3） | `MisTwseEtfNavProvider` | `https://mis.twse.com.tw/stock/data/all_etf.txt` | 欄位 a=代號、b=名稱、e=市價、f=預估淨值、g=折溢價%、h=前日淨值、i=日期、j=時間（以樣本確認對應）。 |
+| `ITradingCalendar` | `TwseHolidayProvider` | `https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule` | 休市日（REQ-DAT-10）；加上週六、週日。 |
+
+ETF 配息（REQ-INS-7）：v1 不實作，保留 `IEtfDividendProvider` 介面；資料來源待評估。
+
+### 5.1 備援鏈（REQ-DAT-1、REQ-DAT-2、REQ-DAT-3）
+
+`PriceHistoryService.GetAsync(code, range, ct)`：
+1. 從資料庫讀取已有日期（REQ-DAT-4）。
+2. 算出缺少的月份，略過休市日（REQ-DAT-10）。
+3. 依市場依序嘗試：上市 `TwseStockDay → Yahoo`；上櫃 `TpexTradingStock → Yahoo`。
+4. 每個提供者失敗時記錄（REQ-NFR-2），換下一個；結果記下 `Source`。
+5. 全部失敗：回傳 `Result.Failure(原因清單)`，UI 保留舊資料並顯示錯誤。
+6. 成功：upsert 到資料庫（REQ-STO-4）。
+
+### 5.2 HTTP 管線（REQ-PLT-3、REQ-DAT-7）
+
+每個提供者一個具名 `HttpClient`：
+`ThrottlingHandler`（每個主機一個 `SemaphoreSlim` 加最小間隔，預設 twse.com.tw 2 秒、tpex 1 秒、其他 0.5 秒，可在設定調整）→ `AddStandardResilienceHandler()`（重試 3 次、指數退避、單次逾時 15 秒、總逾時 60 秒）。
+User-Agent 設為 `tw-stock-etf-analyzer/{version}`。
+
+### 5.3 日期與時區（REQ-DAT-6、REQ-DAT-11）
+
+`RocDate.Parse("1151130") → 2026-11-30`；`RocDate.Parse("115/11/02")` 亦支援。
+台北時間以 `TimeZoneInfo.FindSystemTimeZoneById("Taipei Standard Time")` 取得。
+交易時段判定：`TradingClock.IsMarketOpen(now)` = 交易日且 09:00 ≤ 時間 ≤ 13:30。
+
+## 6. 儲存（TwStock.Infrastructure.Persistence）
+
+資料庫：`%LOCALAPPDATA%\TwStockEtfAnalyzer\app.db`（REQ-STO-6）。啟動時 `Database.MigrateAsync()`（REQ-STO-3）。
+
+| 資料表 | 主鍵 | 說明 |
+|---|---|---|
+| Instruments | Code | 商品清單、市場、類型、UpdatedAt |
+| Valuations | (Date, Code) | `BWIBBU_ALL` 每日快照 |
+| DailyPrices | (Code, Date) | 日 K，含 Source |
+| InstitutionalFlows | (Code, Date) | 三大法人 |
+| EtfNavs | (Code, Time) | 選用 |
+| Holdings | Code | Source = Imported / Manual |
+| AssetHistory | Date | 資產歷史 |
+| Watchlist | Code | |
+| SavedQueries | Id | |
+| Settings | Key | 語言、更新間隔、折溢價門檻、節流、匯入工作表名稱 |
+| FetchLog | (Provider, Key) | 清單類資料最後更新時間，用於「每日一次」 |
+
+Upsert：SQLite `INSERT … ON CONFLICT DO UPDATE`，以 `ExecuteSqlRaw` 批次執行，每批 500 列（REQ-STO-4）。
+儲存庫介面在 Core：`IInstrumentRepository`、`IPriceRepository`、`IValuationRepository`、`IPortfolioRepository`、`IWatchlistRepository`、`IQueryRepository`、`ISettingsRepository`（REQ-STO-2）。
+備份：`SqliteConnection.BackupDatabase()` 寫到使用者選的路徑，執行中也能安全複製（REQ-STO-7）。
+損毀：開啟時執行 `PRAGMA quick_check`；失敗則把舊檔改名為 `app.corrupt-{時間}.db`，建立新庫並提示重新抓取（REQ-STO-8）。
+測試：`SqliteConnection("DataSource=:memory:")` 保持開啟，套用移轉後測試（REQ-STO-9）。
+
+## 7. 技術分析（TwStock.Core.Analysis）
+
+全部為純函式，輸入 `IReadOnlyList<DailyPrice>`，輸出與輸入等長的 `decimal?[]`，資料不足處為 null（REQ-TA-2）。
+
+| 指標 | 定義 | 最少筆數 |
+|---|---|---|
+| MA(n) | 簡單移動平均 | n |
+| RSI(14) | Wilder 平滑 | 15 |
+| KD(9,3,3) | RSV = (C − L9)/(H9 − L9)×100；K = K₋₁×2/3 + RSV/3；D = D₋₁×2/3 + K/3；初值 K=D=50（台灣慣用） | 9 |
+| MACD(12,26,9) | DIF = EMA12 − EMA26；MACD(訊號) = EMA9(DIF)；柱狀 = DIF − 訊號 | 34 |
+| Bollinger(20,2) | MA20 ± 2 × 母體標準差 | 20 |
+
+參考值測試（REQ-TA-5）：以固定 60 筆樣本，對照 HTML 原型的計算結果與手算值，誤差 ≤ 0.01。
+
+警示（REQ-TA-3）：`AlertEngine` 比較第 t 與 t−1 日：K 上穿 D（黃金交叉）、K 下穿 D（死亡交叉）、K > 80 超買、K < 20 超賣、RSI > 70 / < 30、DIF 上穿／下穿訊號線、收盤突破布林上軌／下軌、MA5 上穿／下穿 MA20。每則警示含日期、規則與數值。
+
+技術分數（REQ-TA-6）：五項各 20 分（均線排列、RSI 區間、KD 位置與交叉、MACD 柱狀方向、布林位置），每項回傳 `(分數, 規則說明)`。
+
+波浪理論（REQ-TA-9）：以 ZigZag（預設 5% 反轉門檻）找轉折點，取最近 9 個轉折，依艾略特基本規則（第 2 浪不跌破第 1 浪起點、第 3 浪不是最短、第 4 浪不進入第 1 浪區間）標示可能的浪數，輸出信心度與「經驗法則、僅供參考」說明。
+
+籌碼評等（REQ-CHP-2）：近 5 日與 20 日三大法人合計買賣超方向與連續天數，給「偏多／中性／偏空」與理由。
+
+報告（REQ-RPT-1、REQ-RPT-4）：`ReportGenerator` 以上述結果套用文字範本（資源檔），本機產生；固定附免責聲明（REQ-RPT-2）。
+
+## 8. 投資組合（TwStock.Core.Portfolio、Infrastructure.Excel）
+
+匯入（REQ-PF-1、REQ-PF-7、REQ-PF-13）：
+- 使用 ClosedXML 開啟，工作表名稱取自設定（預設為第一個含「股票代碼」標題的工作表）。
+- 以第一列標題比對欄位：名稱（股票名稱）、代碼（股票代碼）、股數（持有股數）；股價欄忽略（REQ-PF-1、REQ-PF-5）。
+- 代碼：儲存格為文字時直接取用並 `Trim()`；為數字時轉成整數字串，長度不足 4 碼時左補 0，並加一則警告（REQ-PF-2）。
+- `#N/A`、`#REF!` 等錯誤值與空白視為 null；代碼或股數為 null 的列略過並記錄原因。
+- 名稱前後空白與 Tab 移除（原始資料有「\t興農」這類值）。
+- 資產歷史表（REQ-PF-11）：在同一工作表尋找「日期」與「資產」標題，日期為 Excel 序列值時以 `DateTime.FromOADate` 轉換。
+- 上傳前檢查副檔名 `.xlsx` 與大小 ≤ 10 MB（REQ-SEC-4）。
+- 重新匯入（REQ-PF-17）：產生 `HoldingDiff`（新增、刪除、股數變更），使用者確認後套用；`Source = Manual` 的項目不受影響。
+
+計價（REQ-PF-5、REQ-PF-6、REQ-PF-8）：以 `STOCK_DAY_ALL` 與 `tpex_mainboard_quotes` 當日快照為主，交易時段內以即時報價覆蓋。無報價者標示「無報價」，不計入合計。
+市值 = 股數 × 收盤價；占比 = 市值 ÷ 有報價者總市值；未實現損益 = (收盤價 − 平均成本) × 股數（REQ-PF-16）。
+EPS（REQ-PF-9）：個股為 收盤價 ÷ 本益比，標示「推算」；ETF 為 null。
+
+## 9. LINQ 查詢主控台（TwStock.Query）
+
+### 9.1 執行環境
+
+```csharp
+public sealed class QueryGlobals
+{
+    public IQueryable<StockValuation>  STOCKJSONs  { get; }   // 最新一日 BWIBBU_ALL，AsNoTracking
+    public IQueryable<Instrument>      Instruments { get; }
+    public IQueryable<DailyPrice>      Prices      { get; }
+    public IQueryable<WatchlistEntry>  Watchlist   { get; }
+    public IQueryable<Holding>         Holdings    { get; }
+    public CancellationToken           __ct        { get; }
+}
+```
+
+以 `CSharpScript.Create<object>(code, options, typeof(QueryGlobals))` 編譯（REQ-QRY-1、REQ-QRY-3）。
+ScriptOptions：參考 `System.Runtime`、`System.Linq`、`System.Linq.Queryable`、`System.Collections`、`TwStock.Core`；Imports `System`、`System.Linq`、`System.Collections.Generic`、`TwStock.Core.Models`；`AllowUnsafe = false`。
+
+### 9.2 安全檢查（REQ-QRY-9）
+
+只限制參考組件不夠，因為 `System.IO.File` 等型別也在 `System.Runtime` 中。因此編譯後再以語意模型檢查：
+- 走訪語法樹中每個名稱、成員存取、物件建立節點，取得符號。
+- 符號所屬命名空間以 `System.IO`、`System.Diagnostics`、`System.Net`、`System.Reflection`、`System.Runtime.InteropServices`、`System.Threading`（`CancellationToken` 除外）、`Microsoft.Win32` 開頭時拒絕。
+- 拒絕 `typeof(...).Assembly`、`dynamic`、`unsafe`、`#r`、`#load` 指令。
+- 違規時以 REQ-QRY-5 的格式回報行列號。
+
+這是防誤用的限制，不是沙箱（需求第 9 節設計備註）。
+
+### 9.3 取消與逾時（REQ-QRY-6、REQ-QRY-10）
+
+- 在背景執行緒執行（`Task.Run`）。
+- 以 `CSharpSyntaxRewriter` 在每個 `for`、`foreach`、`while`、`do` 迴圈本體開頭插入 `__ct.ThrowIfCancellationRequested();`。
+- 結果若為 `IEnumerable`，在主機端逐列列舉並在每列檢查取消，最多取 10,001 列（REQ-QRY-16）。
+- `IQueryable` 結果以 `ToListAsync(ct)` 交給 EF Core，SQL 端可被取消。
+- 逾時預設 10 秒，以 `CancellationTokenSource.CancelAfter` 實作。
+
+### 9.4 EF Core 轉譯（REQ-STO-5）
+
+查詢對 `IQueryable` 組合，EF Core 能轉譯的部分在 SQLite 執行。若 EF Core 擲出「無法轉譯」的 `InvalidOperationException`，主控台顯示原因並提供「改在記憶體中執行」按鈕；按下後以 `AsEnumerable()` 版本的集合重新執行。
+
+### 9.5 結果呈現（REQ-QRY-7、REQ-QRY-12）
+
+`ResultTableBuilder` 以反射取得 T 的公開屬性作為欄位（此反射在主機端，不受 9.2 限制）。匿名型別同樣適用。純量結果顯示單一值。
+匯出 CSV：UTF-8 含 BOM，Excel 可直接開啟中文；匯出 JSON：System.Text.Json，`JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 讓中文不被跳脫。
+
+### 9.6 編輯器
+
+v1 使用 `<textarea>` 加等寬字型與 Tab 縮排處理；F5 與 Ctrl+Enter 執行（REQ-QRY-3）。自動完成（REQ-QRY-13，選用）列入後續任務，候選方案為 Monaco Editor（MIT）。
+內建範例（REQ-QRY-14）：需求文件的 `STOCKJSONs` 範例，以及：
+
+```csharp
+from h in Holdings
+join p in Prices.Where(x => x.Date == Prices.Max(y => y.Date)) on h.Code equals p.Code
+orderby h.Shares * p.Close descending
+select new { h.Code, h.Shares, p.Close, MarketValue = h.Shares * p.Close }
+```
+
+## 10. 介面（TwStock.UI）
+
+### 10.1 頁面與路由（REQ-UI-1、REQ-UI-2）
+
+| 路由 | 頁面 | 主要需求 |
+|---|---|---|
+| `/` `/analysis/{code?}` | 分析：總覽、技術指標表、KD、MACD、波浪理論、智能警示、籌碼面、報告 | TA、CHP、RPT、DAT-8、DAT-9、INS-10 |
+| `/etf` | ETF 清單、快速分類、折溢價 | INS-4、INS-6、INS-8 |
+| `/ranking` | 排行榜 | RNK-1、RNK-2 |
+| `/watchlist` | 自選股 | WL-1～3 |
+| `/portfolio` | 投資組合、匯入、手動新增、資產走勢 | PF-* |
+| `/query` | 查詢主控台 | QRY-* |
+| `/valuations` | BWIBBU 表格（舊程式功能） | DAT-5 |
+| `/settings` | 設定、備份 | UI-5、STO-7 |
+| `/catalog` | 元件目錄，只在 DEBUG 建置註冊 | CMP-* |
+
+### 10.2 共用元件（REQ-CMP-1）
+
+`PriceCard`、`ChangeBadge`、`IndicatorChart`、`DataGrid<T>`（排序、篩選、虛擬捲動）、`AlertList`、`EtfTag`、`HoldingRow`、`QueryEditor`、`StatePanel`（Loading／Empty／Error，REQ-NFR-5）。
+
+### 10.3 圖表
+
+`wwwroot/js/chartInterop.js` 為 ES module，提供 `render(canvasId, config)`、`update(canvasId, data)`、`destroy(canvasId)`；C# 端 `ChartInterop` 以 `IJSObjectReference` 呼叫並在 `DisposeAsync` 釋放。Chart.js 與 annotation 外掛放在 `wwwroot/lib/`（REQ-PLT-6）。
+
+### 10.4 主題（REQ-UI-3、REQ-TA-4）
+
+`wwwroot/css/theme.css` 沿用 HTML 原型的 CSS 變數：`--bg-primary #0a0e17`、`--bg-card #1a2332`、`--accent-up #ef4444`、`--accent-down #10b981` 等。`ChangeBadge` 依正負號套用 `.up`／`.down`／`.flat`。
+
+### 10.5 在地化（REQ-L10N-*）
+
+- 資源檔：`TwStock.UI/Resources/SharedResource.resx`（en-US，中性）與 `SharedResource.zh-TW.resx`。
+- 元件注入 `IStringLocalizer<SharedResource>`。
+- 切換語言：`CultureState` 服務設定 `CultureInfo.DefaultThreadCurrentCulture/UICulture`，觸發 `OnChanged` 事件，`MainLayout` 呼叫 `StateHasChanged()` 重繪，不需重啟（REQ-L10N-3）。
+- 缺少的鍵：自訂 `IStringLocalizer` 包裝器，`ResourceNotFound` 時回退 en-US 並記錄（REQ-L10N-9）。
+- 測試：讀取兩個 .resx 的鍵集合並比對（REQ-L10N-10）。
+- 民國年：`RocDateFormatter` 用於來源為民國年的欄位（REQ-L10N-4）。
+
+### 10.6 元件目錄（REQ-CMP-*、D-8）
+
+`/catalog` 頁左側列出元件，右側以 `CatalogStory` 呈現每個狀態（Loading、Empty、Error、Up、Down、Flat、Stock、Etf），上方可切換 zh-TW／en-US。資料來自 `SampleData` 靜態類別，不注入任何提供者（REQ-CMP-4）。頁面以 `#if DEBUG` 註冊，Release 不包含（REQ-CMP-5）。
+bUnit 測試直接使用同一份 `SampleData`，確保目錄與測試一致（REQ-CMP-6）。
+
+## 11. 背景作業
+
+`MarketRefreshService`（`BackgroundService`）：
+- 啟動時：若今日尚未更新，抓商品清單、`BWIBBU_ALL`、`STOCK_DAY_ALL`、`tpex_mainboard_quotes`（REQ-INS-2、REQ-DAT-4）。
+- 交易時段內：依設定間隔抓所選商品與自選股即時報價，透過 `QuoteHub` 事件推給頁面（REQ-DAT-9）。
+- 所有工作接受 `CancellationToken`，關閉視窗時停止（REQ-NFR-1）。
+
+## 12. 記錄
+
+`Microsoft.Extensions.Logging`，輸出到 Debug 與 `%LOCALAPPDATA%\TwStockEtfAnalyzer\logs\app-{date}.log`（簡單檔案記錄器，保留 7 天）。不記錄持股內容（REQ-SEC-2）。
+
+## 13. 測試策略
+
+| 層級 | 內容 | 工具 |
+|---|---|---|
+| Core | 指標參考值、警示、分數、波浪、報告、持股計算、民國日期、ETF 判定 | xUnit |
+| Infrastructure | 各提供者以錄製 JSON／HTML 解析（`HttpMessageHandler` 假物件）；備援鏈；節流；SQLite 記憶體庫儲存庫；Excel 匯入 | xUnit |
+| Query | 範例查詢、編譯錯誤行列號、被封鎖 API、逾時取消、10,000 列上限、EF 無法轉譯的回退 | xUnit |
+| UI | 共用元件各狀態、語言切換、資源鍵一致 | bUnit |
+
+測試名稱格式：`REQ_TA_1_MA5_matches_reference()`，或在 XML 註解寫 `/// <req>REQ-TA-1</req>`（REQ-TST-1）。
+`dotnet test` 不連網（REQ-TST-2）。另設 `[Trait("Category","Live")]` 的線上冒煙測試，預設不執行。
+
+## 14. 風險與未決
+
+| 編號 | 風險 | 對策 |
+|---|---|---|
+| R-1 | 交易所網站改版或封鎖 | 備援鏈、節流、錄製樣本測試能及早發現格式變更 |
+| R-2 | Yahoo API 非官方 | 只當第三順位 |
+| R-3 | 查詢主控台可執行任意 C# | 本機桌面程式、無連接埠、語意檢查；文件註明不是沙箱 |
+| R-4 | ISIN 清單 10 MB、Big5 | 每日一次、串流解析、存入資料庫 |
+| R-5 | `all_etf.txt` 欄位無官方文件 | 選用功能；以樣本測試鎖定對應，欄位異常時隱藏折溢價 |
+| R-6 | TPEx 成交量單位 | 以樣本與 STOCK_DAY_ALL 交叉比對後鎖定 |
+| R-7 | ETF 配息資料來源未定（REQ-INS-7） | v1 不做，保留介面 |

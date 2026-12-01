@@ -1,4 +1,4 @@
-# 台股與 ETF 分析器：EARS 需求（v0.6，繁體中文）
+# 台股與 ETF 分析器：EARS 需求（v0.7，繁體中文）
 
 英文版 `requirements-ears.md` 為正式版本，需求編號兩份一致。「系統」指新的應用程式。
 
@@ -107,13 +107,13 @@ orderby s.DividendYield descending
 select s
 ```
 - REQ-QRY-1 系統應提供查詢編輯器，讓使用者輸入 C# LINQ 運算式（查詢語法或方法語法）或陳述式區塊。
-- REQ-QRY-2 系統應向查詢公開下列強型別集合：`STOCKJSONs`（TWSE `BWIBBU_ALL`：Code、Name、PEratio、DividendYield、PBratio、DividendYear、FiscalYearQuarter）、`Instruments`（個股與 ETF）、`Prices`（日 K）、`Watchlist` 與 `Holdings`。
+- REQ-QRY-2 系統應向查詢公開下列強型別集合：`STOCKJSONs`（TWSE `BWIBBU_ALL` 最新快照：Date、Code、Name、PEratio、DividendYield、PBratio）、`Instruments`（個股與 ETF）、`Prices`（日 K）、`Watchlist` 與 `Holdings`。
 - REQ-QRY-3 當使用者按下執行（F5 或 Ctrl+Enter）時，系統應以 Roslyn 腳本編譯並執行查詢，並以可排序表格顯示結果。
 - REQ-QRY-4 系統應將數值欄位（PEratio、DividendYield、PBratio）繫結為 `decimal?`，來源為空白時視為 null。
 - REQ-QRY-5 若查詢有編譯錯誤，系統應顯示含行列號的訊息，且不執行該查詢。
 - REQ-QRY-6 若查詢執行時擲出例外或超過逾時（預設 10 秒），系統應取消並顯示錯誤。
 - REQ-QRY-7 當結果為 `IEnumerable<T>` 時，系統應為 T 的每個公開屬性顯示一欄；結果為單一值時，顯示該值。
-- REQ-QRY-8 `STOCKJSONs` 與 `Instruments` 應包含 ETF，並提供 `IsEtf` 與 `Type` 屬性。
+- REQ-QRY-8 `Instruments` 與 `Prices` 應包含 ETF，並提供 `IsEtf` 與 `Type` 屬性。`STOCKJSONs` 只含個股，因為 TWSE `BWIBBU_ALL` 不提供 ETF 資料（2026-12-01 實測：1,088 列，代號以「00」開頭者 0 列）。
 - REQ-QRY-9 系統應將查詢可參考的組件限制為 System、System.Linq、System.Collections.Generic 與應用程式自有資料模型，並封鎖 System.IO、System.Diagnostics、System.Net、System.Reflection 與 unsafe 程式碼。
 - REQ-QRY-10 系統應在背景執行緒執行查詢，並保持介面回應。
 - REQ-QRY-11 當使用者儲存查詢時，系統應存於本機資料庫；開啟時載入至編輯器；並可匯入與匯出 .linq 風格文字檔。
@@ -149,7 +149,7 @@ select s
 - REQ-PF-6 若某持股在所有資料來源皆無報價，系統應標示「無報價」，將其排除於合計之外，並在警告中列出。
 - REQ-PF-7 若儲存格為 `#N/A`、`#REF!` 或空白，系統應視為 null，且不得中止匯入。
 - REQ-PF-8 系統應為每檔持股顯示代碼、名稱、類型（個股或 ETF）、股數、股價、當日漲跌、市值與占比，並顯示總市值與當日總損益。
-- REQ-PF-9 系統應僅對個股顯示 EPS 與本益比，ETF 顯示為 null。
+- REQ-PF-9 系統應僅對個股顯示本益比（來自 `BWIBBU_ALL`）與近四季 EPS（以收盤價 ÷ 本益比推算，並標示「推算」），ETF 顯示為 null。
 - REQ-PF-10 當使用者開啟投資組合時，系統應顯示依市值計算的個股與 ETF 占比。
 - REQ-PF-11 當使用者匯入資產歷史表（日期、總資產）時，系統應將 Excel 序列日期轉為日曆日期，計算每日增減百分比並繪圖。
 - REQ-PF-12 系統應將 `Holdings` 公開給 LINQ 主控台（REQ-QRY-2），並可依代碼與 `STOCKJSONs` 聯結。

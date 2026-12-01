@@ -5,8 +5,10 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 ## Documents
 - [docs/requirements-ears.md](docs/requirements-ears.md): EARS requirements (English, authoritative)
 - [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md): EARS 需求（繁體中文）
+- [docs/design.md](docs/design.md): 設計規格
+- [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: requirements v0.6, all decisions resolved (.NET 8 LTS, Blazor Hybrid in WinForms, built-in `/catalog`). Next: `design.md` and `tasks.md`.
+Status: requirements v0.7, design v0.1, tasks v0.1. Next: T-01 solution skeleton.
 
 ## License
 MIT. See [LICENSE](LICENSE).

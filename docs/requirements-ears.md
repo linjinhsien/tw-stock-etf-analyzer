@@ -1,4 +1,4 @@
-# Taiwan Stock & ETF Analyzer: EARS Requirements (v0.6)
+# Taiwan Stock & ETF Analyzer: EARS Requirements (v0.7)
 
 Source inputs
 - Legacy app: `WindowsFormsApp1` (.NET Framework 4.7.2, WinForms, CefSharp, Newtonsoft.Json). Downloads TWSE `BWIBBU_ALL` into a DataGridView.
@@ -108,13 +108,13 @@ orderby s.DividendYield descending
 select s
 ```
 - REQ-QRY-1 (Ubiquitous) The system shall provide a query editor where the user types a C# LINQ expression (query syntax or method syntax) or a statement block.
-- REQ-QRY-2 (Ubiquitous) The system shall expose these typed collections to the query: `STOCKJSONs` (TWSE `BWIBBU_ALL`: Code, Name, PEratio, DividendYield, PBratio, DividendYear, FiscalYearQuarter), `Instruments` (Stock and ETF), `Prices` (daily OHLCV), `Watchlist` and `Holdings`.
+- REQ-QRY-2 (Ubiquitous) The system shall expose these typed collections to the query: `STOCKJSONs` (latest TWSE `BWIBBU_ALL` snapshot: Date, Code, Name, PEratio, DividendYield, PBratio), `Instruments` (Stock and ETF), `Prices` (daily OHLCV), `Watchlist` and `Holdings`.
 - REQ-QRY-3 (Event-driven) WHEN the user presses Run (F5 or Ctrl+Enter), the system shall compile the query with Roslyn scripting, run it, and show the result in a sortable grid.
 - REQ-QRY-4 (Ubiquitous) The system shall bind numeric fields (PEratio, DividendYield, PBratio) as `decimal?` and shall treat blank source values as null.
 - REQ-QRY-5 (Unwanted behavior) IF the query has a compile error, THEN the system shall show the message with line and column and shall not run it.
 - REQ-QRY-6 (Unwanted behavior) IF the query throws at run time or exceeds the timeout (default 10 s), THEN the system shall cancel it and show the error.
 - REQ-QRY-7 (Event-driven) WHEN the result is `IEnumerable<T>`, the system shall show one column per public property of T; WHEN the result is a scalar, the system shall show its value.
-- REQ-QRY-8 (Ubiquitous) `STOCKJSONs` and `Instruments` shall include ETFs and expose `IsEtf` and `Type` properties.
+- REQ-QRY-8 (Ubiquitous) `Instruments` and `Prices` shall include ETFs and expose `IsEtf` and `Type`. `STOCKJSONs` shall contain stocks only, because TWSE `BWIBBU_ALL` publishes no ETF rows (verified 2026-12-01: 1,088 rows, 0 with codes starting "00").
 - REQ-QRY-9 (Ubiquitous) The system shall restrict query references to System, System.Linq, System.Collections.Generic and the app's own data models, and shall block System.IO, System.Diagnostics, System.Net, System.Reflection and unsafe code.
 - REQ-QRY-10 (Ubiquitous) The system shall run queries on a background thread and keep the UI responsive.
 - REQ-QRY-11 (Event-driven) WHEN the user saves a query, the system shall store it in the local database; WHEN the user opens one, the system shall load it into the editor; the system shall also import and export queries as .linq-style text files.
@@ -150,7 +150,7 @@ Source: a user-maintained workbook (`holdings.xlsx`), one sheet with columns A t
 - REQ-PF-6 (Unwanted behavior) IF a holding has no quote from any provider, THEN the system shall mark it "no quote", exclude it from totals and list it in a warning.
 - REQ-PF-7 (Unwanted behavior) IF a cell contains `#N/A`, `#REF!` or is blank, THEN the system shall treat the value as null and shall not stop the import.
 - REQ-PF-8 (Ubiquitous) The system shall show for each holding: code, name, type (Stock or ETF), shares, price, daily change, market value and weight, and shall show total market value and total daily change.
-- REQ-PF-9 (Ubiquitous) The system shall show EPS and P/E for stocks only, and show null for ETFs.
+- REQ-PF-9 (Ubiquitous) The system shall show P/E (from `BWIBBU_ALL`) and trailing EPS (derived as close / P/E and labeled "derived") for stocks only, and show null for ETFs.
 - REQ-PF-10 (Event-driven) WHEN the user opens the portfolio, the system shall show the stock/ETF split by market value.
 - REQ-PF-11 (Event-driven) WHEN the user imports the asset-history table (date, total assets), the system shall convert Excel serial dates to calendar dates, compute daily change %, and chart it.
 - REQ-PF-12 (Ubiquitous) The system shall expose `Holdings` to the LINQ console (REQ-QRY-2), joinable to `STOCKJSONs` by code.
