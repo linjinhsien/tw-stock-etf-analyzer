@@ -39,7 +39,8 @@ public sealed class QueryPageTests : BunitContext
     {
         var cut = Render<QueryPage>();
         Assert.Equal(QuerySamples.All.Count + 1, cut.FindAll("select option").Count);
-        Assert.Equal(QuerySamples.All[0].Code, cut.Find("textarea").GetAttribute("value") ?? cut.Find("textarea").TextContent);
+        // HTML parsing turns CRLF into LF, so compare line endings-insensitively.
+        Assert.Equal(QuerySamples.All[0].Code.ReplaceLineEndings("\n"), (cut.Find("textarea").GetAttribute("value") ?? cut.Find("textarea").TextContent).ReplaceLineEndings("\n"));
         Assert.Empty(cut.FindAll("[data-testid=query-status]"));
     }
     /// <req>REQ-QRY-14</req>
@@ -137,7 +138,8 @@ public sealed class QueryPageTests : BunitContext
         Assert.False(_data.LastInMemory);
         cut.Find("input[type=checkbox]").Change(true);
         await RunWith(cut);
-        Assert.True(_data.LastInMemory);
+        // The previous result is still on screen, so wait for the second run to reach the data source.
+        await cut.WaitForAssertionAsync(() => Assert.True(_data.LastInMemory), TimeSpan.FromSeconds(60));
     }
     private static async Task RunWith(IRenderedComponent<QueryPage> cut)
     {
