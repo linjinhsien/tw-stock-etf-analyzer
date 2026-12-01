@@ -8,7 +8,15 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: requirements v0.7, design v0.1, tasks v0.1. Next: T-01 solution skeleton.
+Status: T-01 (solution skeleton) done. Next: T-02 WinForms shell with BlazorWebView.
+
+## Build and test
+Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band).
+
+```powershell
+dotnet build TwStock.sln
+dotnet test TwStock.sln
+```
 
 ## License
 MIT. See [LICENSE](LICENSE).

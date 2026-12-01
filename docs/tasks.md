@@ -6,7 +6,7 @@
 
 ## 階段 1：骨架
 
-- [ ] **T-01 方案骨架**
+- [x] **T-01 方案骨架**
   建立 `TwStock.sln`、`Directory.Build.props`（net8.0、Nullable、ImplicitUsings、TreatWarningsAsErrors）、`Directory.Packages.props`、5 個 src 專案與 4 個測試專案，並設定專案參考方向。
   需求：PLT-1、PLT-2、PLT-5、NFR-3
   驗證：`dotnet build`、`dotnet test`（空測試）通過；方案不參考 Newtonsoft.Json。

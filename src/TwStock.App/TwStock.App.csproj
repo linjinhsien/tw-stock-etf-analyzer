@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\TwStock.Core\TwStock.Core.csproj" />
+    <ProjectReference Include="..\TwStock.Infrastructure\TwStock.Infrastructure.csproj" />
+    <ProjectReference Include="..\TwStock.Query\TwStock.Query.csproj" />
+    <ProjectReference Include="..\TwStock.UI\TwStock.UI.csproj" />
+  </ItemGroup>
+</Project>
