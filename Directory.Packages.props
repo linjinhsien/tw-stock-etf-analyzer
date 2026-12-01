@@ -4,6 +4,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Desktop shell (D-7) -->
+    <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" Version="8.0.100" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <!-- UI -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="8.0.34" />
     <!-- Tests -->

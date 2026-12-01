@@ -8,7 +8,7 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: T-01 (solution skeleton) done. Next: T-02 WinForms shell with BlazorWebView.
+Status: T-01 and T-02 done (solution skeleton, WinForms window hosting Blazor). Next: T-03 theme, layout and zh-TW localization.
 
 ## Build and test
 Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band).
@@ -16,7 +16,10 @@ Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band)
 ```powershell
 dotnet build TwStock.sln
 dotnet test TwStock.sln
+dotnet run --project src/TwStock.App
 ```
+
+The app needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 include.
 
 ## License
 MIT. See [LICENSE](LICENSE).

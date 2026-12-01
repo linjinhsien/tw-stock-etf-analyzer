@@ -11,7 +11,7 @@
   需求：PLT-1、PLT-2、PLT-5、NFR-3
   驗證：`dotnet build`、`dotnet test`（空測試）通過；方案不參考 Newtonsoft.Json。
 
-- [ ] **T-02 WinForms 殼層與 BlazorWebView**
+- [x] **T-02 WinForms 殼層與 BlazorWebView**
   `TwStock.App` 建立 `MainForm` 內嵌 `BlazorWebView`，載入 `TwStock.UI` 的 `App.razor`；Generic Host 建立 DI；顯示空白主版面。
   需求：D-7、SEC-1、PLT-4
   驗證：程式可啟動並顯示首頁；`netstat` 確認沒有新開的監聽連接埠。

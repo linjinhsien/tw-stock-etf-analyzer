@@ -1,9 +1,17 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- WinForms window that hosts the Blazor UI through BlazorWebView on WebView2 (D-7).
+       No HTTP listener is opened (REQ-SEC-1). -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>TwStock.App</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.WindowsForms" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TwStock.Core\TwStock.Core.csproj" />
     <ProjectReference Include="..\TwStock.Infrastructure\TwStock.Infrastructure.csproj" />
