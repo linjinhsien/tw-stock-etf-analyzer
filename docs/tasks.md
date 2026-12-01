@@ -23,7 +23,7 @@
 
 ## 階段 2：Core
 
-- [ ] **T-04 領域模型與工具**
+- [x] **T-04 領域模型與工具**
   第 4 節模型、`RocDate`、`TradingClock`、`InstrumentClassifier`、數值解析（空白／`--` → null）。
   需求：INS-1、INS-3、DAT-6、DAT-11、QRY-4、PF-2
   驗證：民國日期、ETF 判定（0050、006208、00679B、00400A、2330）、數值解析單元測試。

@@ -8,7 +8,7 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
 
-Status: T-01 to T-03 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching). Next: T-04 domain models.
+Status: T-01 to T-04 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing). Next: T-05 technical indicators.
 
 ## Build and test
 Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band).
