@@ -568,4 +568,7 @@
   <data name="Report_Risk_News" xml:space="preserve">
     <value>本報告僅依價格與籌碼資料產生，請另行查詢公司消息與財報。</value>
   </data>
+  <data name="Report_Suggestion_EntryMa20" xml:space="preserve">
+    <value>進場：MA20（{0:N2} 元）附近分批布局。</value>
+  </data>
 </root>

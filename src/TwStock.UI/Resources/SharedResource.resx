@@ -568,4 +568,7 @@
   <data name="Report_Risk_News" xml:space="preserve">
     <value>This report uses prices and institutional flows only; check company news and financial reports separately.</value>
   </data>
+  <data name="Report_Suggestion_EntryMa20" xml:space="preserve">
+    <value>Entry: scale in near MA20 at {0:N2}.</value>
+  </data>
 </root>

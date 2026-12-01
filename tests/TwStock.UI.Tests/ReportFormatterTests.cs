@@ -80,6 +80,7 @@ public sealed class ReportFormatterTests : IDisposable
         }
 
         Assert.Contains("技術分數：", output, StringComparison.Ordinal);
+        Assert.Contains("進場：MA20（", output, StringComparison.Ordinal);
         Assert.Contains("近 5 日三大法人合計買超 2,500 張", output, StringComparison.Ordinal);
         Assert.EndsWith("僅供參考，不構成投資建議。", output, StringComparison.Ordinal);
     }

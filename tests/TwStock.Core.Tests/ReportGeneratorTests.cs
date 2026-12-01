@@ -55,6 +55,13 @@ public class ReportGeneratorTests
         Assert.Contains(report.Stance, new[] { ReportStance.Bullish, ReportStance.StrongBullish });
         Assert.Equal("Report_Suggestion_Bullish", Keys(report, ReportSectionKind.Suggestion).First());
         Assert.Contains("Report_Suggestion_StopLoss", Keys(report, ReportSectionKind.Suggestion));
+
+        // Entry is near MA20, not the prior 20-day low.
+        var entry = Assert.Single(report[ReportSectionKind.Suggestion].Lines, l => l.Key.StartsWith("Report_Suggestion_Entry", StringComparison.Ordinal));
+        Assert.Equal("Report_Suggestion_EntryMa20", entry.Key);
+        var ma20 = Series(Bull).Ma20[^1]!.Value;
+        Assert.Equal(Math.Round(ma20, 2), entry.Args[0]);
+        Assert.True((decimal)entry.Args[0] > report.Support);
         Assert.Contains("Report_Risk_RsiOverbought", Keys(report, ReportSectionKind.Risks)); // only gains → RSI 100
     }
 

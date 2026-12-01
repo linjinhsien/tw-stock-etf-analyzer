@@ -175,9 +175,20 @@ public static class ReportGenerator
         {
             case ReportStance.Bullish or ReportStance.StrongBullish:
                 lines.Add(new ReportLine("Report_Suggestion_Bullish"));
+
+                // Entry near MA20 (user decision); the prior 20-day low can sit far below the price in an uptrend.
+                // Falls back to support when MA20 is not available yet.
+                if (s.Ma20 is { } ma20)
+                {
+                    lines.Add(new ReportLine("Report_Suggestion_EntryMa20", Math.Round(ma20, 2)));
+                }
+                else if (s.Support is { } entrySupport)
+                {
+                    lines.Add(new ReportLine("Report_Suggestion_Entry", entrySupport));
+                }
+
                 if (s.Support is { } sup)
                 {
-                    lines.Add(new ReportLine("Report_Suggestion_Entry", sup));
                     lines.Add(new ReportLine("Report_Suggestion_StopLoss", Math.Round(sup * StopLossFactor, 2)));
                 }
 

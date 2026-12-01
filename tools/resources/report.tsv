@@ -37,6 +37,7 @@ Report_Prediction_Pullback	KD is overbought; watch for a short-term pullback.	KD
 Report_Prediction_Range	Moving averages are tangled; wait for a clear direction.	目前處於均線糾結整理階段，建議等待方向明確。
 Report_Suggestion_Bullish	Strategy: follow the trend with a bullish bias.	策略：順勢偏多操作。
 Report_Suggestion_Entry	Entry: scale in near {0:N2}.	進場：{0:N2} 元附近分批布局。
+Report_Suggestion_EntryMa20	Entry: scale in near MA20 at {0:N2}.	進場：MA20（{0:N2} 元）附近分批布局。
 Report_Suggestion_StopLoss	Stop loss: {0:N2} (about 3% below support).	停損：{0:N2} 元（支撐下方約 3%）。
 Report_Suggestion_Target	Target: {0:N2} (about {1:+0.0;-0.0}% from the close).	停利：{0:N2} 元（距收盤價約 {1:+0.0;-0.0}%）。
 Report_Suggestion_Bearish	Strategy: stay defensive or reduce exposure.	策略：保守觀望或減碼。
