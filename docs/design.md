@@ -126,9 +126,11 @@ ETF 配息（REQ-INS-7）：v1 不實作，保留 `IEtfDividendProvider` 介面�
 
 ### 5.2 HTTP 管線（REQ-PLT-3、REQ-DAT-7）
 
-每個提供者一個具名 `HttpClient`：
-`ThrottlingHandler`（每個主機一個 `SemaphoreSlim` 加最小間隔，預設 twse.com.tw 2 秒、tpex 1 秒、其他 0.5 秒，可在設定調整）→ `AddStandardResilienceHandler()`（重試 3 次、指數退避、單次逾時 15 秒、總逾時 60 秒）。
-User-Agent 設為 `tw-stock-etf-analyzer/{version}`。
+每個提供者一個具名 `HttpClient`（`HttpClientNames`），處理順序由外而內：
+1. `AllowedHostsHandler`：只允許 HTTPS 且主機在白名單內（第 5 節的 6 個主機），其他請求在送出前就拒絕並記錄（REQ-SEC-2）。
+2. `AddStandardResilienceHandler()`（Microsoft.Extensions.Http.Resilience 8.10）：暫時性錯誤（5xx、408、429、逾時）重試 3 次、指數退避加抖動、單次逾時 15 秒、總逾時 60 秒；4xx 不重試。
+3. `ThrottlingHandler`：同一主機的請求開始時間至少間隔指定時間（主機字尾比對，預設 twse.com.tw 2 秒、tpex.org.tw 1 秒、其他 0.5 秒）。放在重試之內，所以重試也受節流（REQ-DAT-7）。節流狀態為單例，所有用戶端共用。
+User-Agent 設為 `tw-stock-etf-analyzer/{version}`。`HttpClient.Timeout` 設為無限，逾時一律由第 2 層控制。
 
 ### 5.3 日期與時區（REQ-DAT-6、REQ-DAT-11）
 

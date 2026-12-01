@@ -58,7 +58,7 @@
   需求：STO-1～STO-4、STO-6～STO-9、WL-1
   驗證：記憶體 SQLite 測試：重複 upsert 不產生重複列；備份檔可開啟。
 
-- [ ] **T-11 HTTP 管線**
+- [x] **T-11 HTTP 管線**
   具名 HttpClient、`ThrottlingHandler`、標準重試與逾時、User-Agent。
   需求：PLT-3、DAT-7、NFR-1、NFR-2
   驗證：假 handler 測試節流間隔與重試次數。

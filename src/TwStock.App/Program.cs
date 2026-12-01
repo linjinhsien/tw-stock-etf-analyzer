@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using TwStock.Infrastructure.Http;
 using TwStock.Infrastructure.Persistence;
 using TwStock.UI;
 using TwStock.UI.Localization;
@@ -21,6 +22,7 @@ internal static class Program
 #endif
         builder.Services.AddTwStockUi();
         builder.Services.AddTwStockStorage();
+        builder.Services.AddTwStockHttp();
         builder.Services.AddSingleton<MainForm>();
 
         using var host = builder.Build();
