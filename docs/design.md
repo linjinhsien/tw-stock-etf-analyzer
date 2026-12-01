@@ -167,12 +167,12 @@ Upsert：SQLite `INSERT … ON CONFLICT DO UPDATE`，以 `ExecuteSqlRaw` 批次�
 | 指標 | 定義 | 最少筆數 |
 |---|---|---|
 | MA(n) | 簡單移動平均 | n |
-| RSI(14) | Wilder 平滑 | 15 |
+| RSI(14) | 預設 Wilder 平滑；另提供 `RsiMethod.Simple`（近 n 日簡單平均，即 HTML 原型的算法）。只漲為 100、只跌為 0、完全沒有變動為 50（原型為 100） | 15 |
 | KD(9,3,3) | RSV = (C − L9)/(H9 − L9)×100；K = K₋₁×2/3 + RSV/3；D = D₋₁×2/3 + K/3；初值 K=D=50（台灣慣用） | 9 |
-| MACD(12,26,9) | DIF = EMA12 − EMA26；MACD(訊號) = EMA9(DIF)；柱狀 = DIF − 訊號 | 34 |
+| MACD(12,26,9) | EMA 以前 n 筆的簡單平均為起始值、乘數 2/(n+1)；DIF = EMA12 − EMA26；MACD(訊號) = EMA9(DIF)；柱狀 OSC = DIF − 訊號（台灣慣例；HTML 原型乘以 2） | 34 |
 | Bollinger(20,2) | MA20 ± 2 × 母體標準差 | 20 |
 
-參考值測試（REQ-TA-5）：以固定 60 筆樣本，對照 HTML 原型的計算結果與手算值，誤差 ≤ 0.01。
+參考值測試（REQ-TA-5）：固定 60 筆樣本的期望值由 `tools/ta-reference.ps1`（獨立的 PowerShell 實作，double 精度）產生，C# 結果誤差 ≤ 0.0001；另有手算小案例。最大、最小值與 KD 的 RSV、布林通道的母體標準差皆與原型相同。
 
 警示（REQ-TA-3）：`AlertEngine` 比較第 t 與 t−1 日：K 上穿 D（黃金交叉）、K 下穿 D（死亡交叉）、K > 80 超買、K < 20 超賣、RSI > 70 / < 30、DIF 上穿／下穿訊號線、收盤突破布林上軌／下軌、MA5 上穿／下穿 MA20。每則警示含日期、規則與數值。
 
