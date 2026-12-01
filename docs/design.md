@@ -224,6 +224,10 @@ Upsert：SQLite `INSERT … ON CONFLICT DO UPDATE`，以 `ExecuteSqlRaw` 批次�
 - 上傳前檢查副檔名 `.xlsx` 與大小 ≤ 10 MB（REQ-SEC-4）。
 - 重新匯入（REQ-PF-17）：產生 `HoldingDiff`（新增、刪除、股數變更），使用者確認後套用；`Source = Manual` 的項目不受影響。
 
+重新匯入的差異（REQ-PF-17）實作為 `HoldingDiff.Compute`／`Apply`：匯入的代碼若已是手動項目，保留手動項目並列在「衝突」清單，不覆蓋；活頁簿沒有成本欄，因此已存的平均成本保留不變。
+
+計價實作為 `PortfolioValuator.Value(持股, 報價, 商品清單?, BWIBBU?)`，純函式；持股依市值由大到小排序；名稱優先用交易所公布的名稱（REQ-L10N-5），活頁簿名稱為備用；占比以小數（0～1）表示。
+
 計價（REQ-PF-5、REQ-PF-6、REQ-PF-8）：以 `STOCK_DAY_ALL` 與 `tpex_mainboard_quotes` 當日快照為主，交易時段內以即時報價覆蓋。無報價者標示「無報價」，不計入合計。
 市值 = 股數 × 收盤價；占比 = 市值 ÷ 有報價者總市值；未實現損益 = (收盤價 − 平均成本) × 股數（REQ-PF-16）。
 EPS（REQ-PF-9）：個股為 收盤價 ÷ 本益比，標示「推算」；ETF 為 null。
