@@ -16,8 +16,8 @@
   需求：D-7、SEC-1、PLT-4
   驗證：程式可啟動並顯示首頁；`netstat` 確認沒有新開的監聽連接埠。
 
-- [ ] **T-03 主題、版面與在地化基礎**
-  `theme.css`（沿用 HTML 色彩）、打包 Noto Sans TC、`MainLayout` 導覽列、`SharedResource.resx` 與 `.zh-TW.resx`、`CultureState` 即時切換、缺鍵回退記錄。
+- [x] **T-03 主題、版面與在地化基礎**
+  `theme.css`（沿用 HTML 色彩）、字型（微軟正黑體，Noto Sans TC 優先）、`MainLayout` 導覽列、`SharedResource.resx` 與 `.zh-TW.resx`、`CultureState` 即時切換、缺鍵回退記錄。
   需求：UI-1、UI-3、UI-4、L10N-1、L10N-2、L10N-3、L10N-7、L10N-9、L10N-10、TA-4
   驗證：bUnit 測試語言切換；資源鍵一致性測試。
 

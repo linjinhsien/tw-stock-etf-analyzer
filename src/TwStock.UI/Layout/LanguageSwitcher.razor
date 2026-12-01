@@ -1,0 +1,21 @@
+@inject CultureState Culture
+@inject IStringLocalizer<SharedResource> L
+
+<div class="language-switcher" role="group" aria-label="@L["Language"]">
+    @foreach (var culture in CultureState.Supported)
+    {
+        var name = culture.Name;
+        var active = name == Culture.Current.Name;
+        <button type="button"
+                class="lang-btn @(active ? "active" : null)"
+                aria-pressed="@(active ? "true" : "false")"
+                data-culture="@name"
+                @onclick="() => Culture.Set(name)">
+            @L[LabelKey(name)]
+        </button>
+    }
+</div>
+
+@code {
+    private static string LabelKey(string cultureName) => "Lang_" + cultureName.Replace("-", string.Empty, StringComparison.Ordinal);
+}

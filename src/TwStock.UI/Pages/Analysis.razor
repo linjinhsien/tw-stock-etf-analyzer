@@ -1,0 +1,8 @@
+@page "/"
+@page "/analysis/{Code?}"
+
+<PlaceholderPage TitleKey="Nav_Analysis" TaskId="T-21" />
+
+@code {
+    [Parameter] public string? Code { get; set; }
+}

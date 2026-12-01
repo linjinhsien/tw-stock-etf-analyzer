@@ -14,10 +14,10 @@ Write-Output ("running: " + (-not $p.HasExited) + "  title: " + $p.MainWindowTit
 
 $all = @($p.Id)
 for ($i = 0; $i -lt 3; $i++) {
-    $all = ($all + (Get-CimInstance Win32_Process | Where-Object { $all -contains $_.ParentProcessId } | ForEach-Object { [int]$_.ProcessId })) | Sort-Object -Unique
+    $all = @(@($all) + @(Get-CimInstance Win32_Process | Where-Object { $all -contains $_.ParentProcessId } | ForEach-Object { [int]$_.ProcessId }) | Sort-Object -Unique)
 }
 $wv = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" | Where-Object { $_.CommandLine -match 'TwStock\.App' } | ForEach-Object { [int]$_.ProcessId }
-$all = ($all + $wv) | Sort-Object -Unique
+$all = @(@($all) + @($wv) | Sort-Object -Unique)
 Write-Output ("processes: " + ((Get-Process -Id $all -ErrorAction SilentlyContinue | ForEach-Object { "$($_.ProcessName)($($_.Id))" }) -join ', '))
 
 $listen = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $all -contains $_.OwningProcess }
@@ -26,14 +26,16 @@ $udp = Get-NetUDPEndpoint -ErrorAction SilentlyContinue | Where-Object { $all -c
 Write-Output ("UDP endpoints owned by app tree: " + $(if ($udp) { ($udp | ForEach-Object { "$($_.LocalAddress):$($_.LocalPort)" }) -join ', ' } else { 'none' }))
 
 Add-Type -AssemblyName System.Drawing
-Add-Type @'
+if (-not ('TwStockWin' -as [type])) { Add-Type @'
 using System; using System.Runtime.InteropServices;
-public static class Win { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); public struct R { public int L, T, Rt, B; } }
-'@
-[Win]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+public static class TwStockWin { [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd); public struct R { public int L, T, Rt, B; } }
+'@ }
+[TwStockWin]::ShowWindow($p.MainWindowHandle, 9) | Out-Null  # SW_RESTORE
+[TwStockWin]::SetForegroundWindow($p.MainWindowHandle) | Out-Null
+Start-Sleep 2
 Start-Sleep 1
-$r = New-Object Win+R
-[Win]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
+$r = New-Object TwStockWin+R
+[TwStockWin]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null
 $bmp = New-Object System.Drawing.Bitmap ($r.Rt - $r.L), ($r.B - $r.T)
 $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.CopyFromScreen($r.L, $r.T, 0, 0, $bmp.Size)

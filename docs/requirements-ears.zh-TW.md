@@ -1,4 +1,4 @@
-# 台股與 ETF 分析器：EARS 需求（v0.7，繁體中文）
+# 台股與 ETF 分析器：EARS 需求（v0.8，繁體中文）
 
 英文版 `requirements-ears.md` 為正式版本，需求編號兩份一致。「系統」指新的應用程式。
 
@@ -24,7 +24,7 @@
 - REQ-PLT-3 系統應透過 IHttpClientFactory 建立 HTTP 用戶端，並設定逾時與重試。
 - REQ-PLT-4 系統不應依賴 CefSharp 或公用 CORS 代理。
 - REQ-PLT-5 系統應分為 Core（領域與指標）、Infrastructure（資料來源與儲存）、UI 專案與測試專案。
-- REQ-PLT-6 系統應將 Chart.js 與字型打包於本機，執行時不得從 CDN 載入腳本。
+- REQ-PLT-6 系統應將 Chart.js 打包於本機，執行時不得從 CDN 載入腳本或字型。字型應為打包的檔案或 Windows 內建字型。
 - REQ-PLT-7 系統應附 README，說明建置、執行與測試指令。
 
 ## 2. 商品（個股與 ETF）

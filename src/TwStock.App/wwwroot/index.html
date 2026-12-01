@@ -3,15 +3,16 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Taiwan Stock &amp; ETF Analyzer</title>
+    <title>台股與 ETF 分析器</title>
     <base href="/" />
-    <link rel="stylesheet" href="_content/TwStock.UI/css/app.css" />
+    <link rel="stylesheet" href="_content/TwStock.UI/css/theme.css" />
 </head>
 <body>
-    <div id="app">Loading…</div>
+    <!-- Static text below shows only before Blazor starts or after a crash, so it is bilingual instead of localized. -->
+    <div id="app"><p style="padding: 24px; color: #94a3b8;">載入中… / Loading…</p></div>
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="" class="reload">Reload</a>
+        發生未預期的錯誤 / An unhandled error has occurred.
+        <a href="" class="reload">重新載入 / Reload</a>
         <a class="dismiss">🗙</a>
     </div>
     <script src="_framework/blazor.webview.js"></script>

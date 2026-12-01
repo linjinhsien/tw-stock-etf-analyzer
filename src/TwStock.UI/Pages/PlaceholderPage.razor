@@ -1,0 +1,12 @@
+@inject IStringLocalizer<SharedResource> L
+
+<h1 class="page-title">@L[TitleKey]</h1>
+<section class="card">
+    <p class="muted">@L["Placeholder_NotYet", TaskId]</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string TitleKey { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string TaskId { get; set; } = string.Empty;
+}

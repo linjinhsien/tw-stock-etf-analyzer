@@ -1,5 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using TwStock.UI;
+using TwStock.UI.Localization;
 
 namespace TwStock.App;
 
@@ -15,9 +18,15 @@ internal static class Program
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();
 #endif
+        builder.Services.AddTwStockUi();
         builder.Services.AddSingleton<MainForm>();
 
         using var host = builder.Build();
+
+        // Creating CultureState applies zh-TW as the default culture before any UI is built (REQ-L10N-1).
+        _ = host.Services.GetRequiredService<CultureState>();
+        LogMissingResourceKeys(host.Services);
+
         host.Start();
         try
         {
@@ -26,6 +35,19 @@ internal static class Program
         finally
         {
             host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+        }
+    }
+
+    /// <summary>Missing keys fall back to en-US automatically; log them so they get translated (REQ-L10N-9).</summary>
+    private static void LogMissingResourceKeys(IServiceProvider services)
+    {
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("TwStock.Localization");
+        foreach (var culture in CultureState.Supported.Where(c => c.Name != "en-US"))
+        {
+            foreach (var key in ResourceKeyAudit.MissingKeys(culture))
+            {
+                logger.LogWarning("Resource key {Key} is missing for {Culture}; falling back to en-US.", key, culture.Name);
+            }
         }
     }
 }

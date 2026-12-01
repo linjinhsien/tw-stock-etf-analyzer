@@ -1,4 +1,4 @@
-# Taiwan Stock & ETF Analyzer: EARS Requirements (v0.7)
+# Taiwan Stock & ETF Analyzer: EARS Requirements (v0.8)
 
 Source inputs
 - Legacy app: `WindowsFormsApp1` (.NET Framework 4.7.2, WinForms, CefSharp, Newtonsoft.Json). Downloads TWSE `BWIBBU_ALL` into a DataGridView.
@@ -25,7 +25,7 @@ EARS patterns: Ubiquitous, Event-driven (WHEN), State-driven (WHILE), Unwanted b
 - REQ-PLT-3 (Ubiquitous) The system shall create HTTP clients through IHttpClientFactory with a timeout and a retry policy.
 - REQ-PLT-4 (Ubiquitous) The system shall not depend on CefSharp or on public CORS proxies.
 - REQ-PLT-5 (Ubiquitous) The system shall separate Core (domain and indicators), Infrastructure (data providers and storage) and UI projects, plus test projects.
-- REQ-PLT-6 (Ubiquitous) The system shall bundle Chart.js and fonts locally and shall not load scripts from a CDN at run time.
+- REQ-PLT-6 (Ubiquitous) The system shall bundle Chart.js locally and shall not load scripts or fonts from a CDN at run time. Fonts shall be bundled or installed with Windows.
 - REQ-PLT-7 (Ubiquitous) The system shall ship a README with build, run and test commands.
 
 ## 2. Instruments (stocks and ETFs)

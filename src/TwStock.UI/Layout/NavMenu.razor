@@ -1,0 +1,18 @@
+@inject IStringLocalizer<SharedResource> L
+
+<nav class="sidebar" aria-label="@L["MainNavigation"]">
+    <div class="brand">@L["AppTitle"]</div>
+    <ul class="nav-list">
+        @foreach (var item in NavItems.All)
+        {
+            <li>
+                <NavLink class="nav-link" href="@item.Href" Match="@(item.Href.Length == 0 ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                    <span class="nav-icon" aria-hidden="true">@item.Icon</span>
+                    <span>@L[item.TitleKey]</span>
+                </NavLink>
+            </li>
+        }
+    </ul>
+    <LanguageSwitcher />
+    <p class="disclaimer">@L["Disclaimer"]</p>
+</nav>

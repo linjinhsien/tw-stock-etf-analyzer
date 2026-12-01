@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Components.WebView.WindowsForms;
+using Microsoft.Extensions.Localization;
 using TwStock.UI;
+using TwStock.UI.Localization;
 
 namespace TwStock.App;
 
@@ -9,13 +11,20 @@ namespace TwStock.App;
 /// </summary>
 internal sealed class MainForm : Form
 {
-    public MainForm(IServiceProvider services)
+    private readonly CultureState _culture;
+    private readonly IStringLocalizer<SharedResource> _text;
+
+    public MainForm(IServiceProvider services, CultureState culture, IStringLocalizer<SharedResource> text)
     {
-        Text = "Taiwan Stock & ETF Analyzer"; // Localized title arrives with T-03 (REQ-L10N-2).
+        _culture = culture;
+        _text = text;
+
         BackColor = Color.FromArgb(0x0a, 0x0e, 0x17); // --bg-primary, avoids a white flash while WebView2 starts.
         MinimumSize = new Size(1280, 720);              // REQ-UI-4
         Size = new Size(1600, 900);
         StartPosition = FormStartPosition.CenterScreen;
+        UpdateTitle();
+        _culture.Changed += OnCultureChanged;
 
         var webView = new BlazorWebView
         {
@@ -23,6 +32,7 @@ internal sealed class MainForm : Form
             HostPage = "wwwroot/index.html",
             Services = services,
         };
+
         // Keep the WebView2 profile under the user profile, not next to the .exe (Program Files is read-only).
         webView.BlazorWebViewInitializing += (_, e) => e.UserDataFolder = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -31,4 +41,28 @@ internal sealed class MainForm : Form
         webView.RootComponents.Add<Routes>("#app");
         Controls.Add(webView);
     }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _culture.Changed -= OnCultureChanged;
+        }
+
+        base.Dispose(disposing);
+    }
+
+    private void OnCultureChanged()
+    {
+        if (InvokeRequired)
+        {
+            BeginInvoke(UpdateTitle);
+        }
+        else
+        {
+            UpdateTitle();
+        }
+    }
+
+    private void UpdateTitle() => Text = _text["AppTitle"];
 }

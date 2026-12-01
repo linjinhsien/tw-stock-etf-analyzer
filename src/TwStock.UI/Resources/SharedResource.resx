@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neutral resources (en-US). Every key here must also exist in SharedResource.zh-TW.resx (REQ-L10N-10). -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>Taiwan Stock &amp; ETF Analyzer</value></data>
+  <data name="Disclaimer" xml:space="preserve"><value>For information only. Not investment advice.</value></data>
+  <data name="Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Lang_zhTW" xml:space="preserve"><value>繁體中文</value></data>
+  <data name="Lang_enUS" xml:space="preserve"><value>English</value></data>
+  <data name="NotFound" xml:space="preserve"><value>Page not found.</value></data>
+  <data name="Placeholder_NotYet" xml:space="preserve"><value>This page is not implemented yet. Planned in task {0}.</value></data>
+  <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
+
+  <data name="Nav_Analysis" xml:space="preserve"><value>Analysis</value></data>
+  <data name="Nav_Etf" xml:space="preserve"><value>ETFs</value></data>
+  <data name="Nav_Ranking" xml:space="preserve"><value>Ranking</value></data>
+  <data name="Nav_Watchlist" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="Nav_Portfolio" xml:space="preserve"><value>Portfolio</value></data>
+  <data name="Nav_Query" xml:space="preserve"><value>Query console</value></data>
+  <data name="Nav_Valuations" xml:space="preserve"><value>P/E &amp; yield</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Nav_Catalog" xml:space="preserve"><value>Component catalog</value></data>
+
+  <data name="Term_Etf" xml:space="preserve"><value>ETF</value></data>
+  <data name="Term_Nav" xml:space="preserve"><value>NAV</value></data>
+  <data name="Term_Premium" xml:space="preserve"><value>Premium</value></data>
+  <data name="Term_Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Term_Dividend" xml:space="preserve"><value>Dividend</value></data>
+  <data name="Term_Yield" xml:space="preserve"><value>Yield</value></data>
+  <data name="Term_HighDividend" xml:space="preserve"><value>High dividend</value></data>
+  <data name="Term_Bond" xml:space="preserve"><value>Bond</value></data>
+</root>

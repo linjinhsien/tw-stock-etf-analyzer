@@ -1,6 +1,6 @@
 # 設計規格（Design）v0.1
 
-對應需求：`requirements-ears.md` v0.7。本文件中的 `REQ-*` 與 `D-*` 皆指該文件的編號。
+對應需求：`requirements-ears.md` v0.8。本文件中的 `REQ-*` 與 `D-*` 皆指該文件的編號。
 
 ## 1. 架構總覽
 
@@ -55,7 +55,7 @@ tw-stock-etf-analyzer/
 | Big5（MS950）解碼 | System.Text.Encoding.CodePages | MIT |
 | 查詢主控台 | Microsoft.CodeAnalysis.CSharp.Scripting | MIT |
 | 圖表（打包於 wwwroot，REQ-PLT-6） | Chart.js 4.x、chartjs-plugin-annotation 3.x | MIT |
-| 中文字型（打包） | Noto Sans TC | SIL OFL 1.1 |
+| 中文字型 | Windows 內建微軟正黑體；若使用者已安裝 Noto Sans TC 則優先使用。不打包字型檔，因為 Noto Sans TC 每種字重約數 MB。 | 系統字型 |
 | 測試 | xUnit（內建 Assert）、bUnit | Apache-2.0、MIT |
 
 不使用：Newtonsoft.Json（REQ-PLT-2）、CefSharp（REQ-PLT-4）、任何 CORS 代理。

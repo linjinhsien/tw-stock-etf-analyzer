@@ -1,7 +1,20 @@
 @inherits LayoutComponentBase
+@implements IDisposable
+@inject CultureState Culture
 
-<div class="shell">
+@* @key forces the whole tree to re-render with the new culture, so every string updates without a restart (REQ-L10N-3).
+   It also resets page state; that is acceptable for a language switch. *@
+<div class="shell" @key="Culture.Current.Name" lang="@Culture.Current.Name">
+    <NavMenu />
     <main class="content">
         @Body
     </main>
 </div>
+
+@code {
+    protected override void OnInitialized() => Culture.Changed += OnCultureChanged;
+
+    private void OnCultureChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Culture.Changed -= OnCultureChanged;
+}
