@@ -1,36 +1,346 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Neutral resources (en-US). Every key here must also exist in SharedResource.zh-TW.resx (REQ-L10N-10). -->
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-
-  <data name="AppTitle" xml:space="preserve"><value>Taiwan Stock &amp; ETF Analyzer</value></data>
-  <data name="Disclaimer" xml:space="preserve"><value>For information only. Not investment advice.</value></data>
-  <data name="Language" xml:space="preserve"><value>Language</value></data>
-  <data name="Lang_zhTW" xml:space="preserve"><value>繁體中文</value></data>
-  <data name="Lang_enUS" xml:space="preserve"><value>English</value></data>
-  <data name="NotFound" xml:space="preserve"><value>Page not found.</value></data>
-  <data name="Placeholder_NotYet" xml:space="preserve"><value>This page is not implemented yet. Planned in task {0}.</value></data>
-  <data name="MainNavigation" xml:space="preserve"><value>Main navigation</value></data>
-
-  <data name="Nav_Analysis" xml:space="preserve"><value>Analysis</value></data>
-  <data name="Nav_Etf" xml:space="preserve"><value>ETFs</value></data>
-  <data name="Nav_Ranking" xml:space="preserve"><value>Ranking</value></data>
-  <data name="Nav_Watchlist" xml:space="preserve"><value>Watchlist</value></data>
-  <data name="Nav_Portfolio" xml:space="preserve"><value>Portfolio</value></data>
-  <data name="Nav_Query" xml:space="preserve"><value>Query console</value></data>
-  <data name="Nav_Valuations" xml:space="preserve"><value>P/E &amp; yield</value></data>
-  <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Nav_Catalog" xml:space="preserve"><value>Component catalog</value></data>
-
-  <data name="Term_Etf" xml:space="preserve"><value>ETF</value></data>
-  <data name="Term_Nav" xml:space="preserve"><value>NAV</value></data>
-  <data name="Term_Premium" xml:space="preserve"><value>Premium</value></data>
-  <data name="Term_Discount" xml:space="preserve"><value>Discount</value></data>
-  <data name="Term_Dividend" xml:space="preserve"><value>Dividend</value></data>
-  <data name="Term_Yield" xml:space="preserve"><value>Yield</value></data>
-  <data name="Term_HighDividend" xml:space="preserve"><value>High dividend</value></data>
-  <data name="Term_Bond" xml:space="preserve"><value>Bond</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Taiwan Stock &amp; ETF Analyzer</value>
+  </data>
+  <data name="Disclaimer" xml:space="preserve">
+    <value>For information only. Not investment advice.</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Lang_zhTW" xml:space="preserve">
+    <value>繁體中文</value>
+  </data>
+  <data name="Lang_enUS" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Page not found.</value>
+  </data>
+  <data name="Placeholder_NotYet" xml:space="preserve">
+    <value>This page is not implemented yet. Planned in task {0}.</value>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>Main navigation</value>
+  </data>
+  <data name="Nav_Analysis" xml:space="preserve">
+    <value>Analysis</value>
+  </data>
+  <data name="Nav_Etf" xml:space="preserve">
+    <value>ETFs</value>
+  </data>
+  <data name="Nav_Ranking" xml:space="preserve">
+    <value>Ranking</value>
+  </data>
+  <data name="Nav_Watchlist" xml:space="preserve">
+    <value>Watchlist</value>
+  </data>
+  <data name="Nav_Portfolio" xml:space="preserve">
+    <value>Portfolio</value>
+  </data>
+  <data name="Nav_Query" xml:space="preserve">
+    <value>Query console</value>
+  </data>
+  <data name="Nav_Valuations" xml:space="preserve">
+    <value>P/E &amp; yield</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Nav_Catalog" xml:space="preserve">
+    <value>Component catalog</value>
+  </data>
+  <data name="Term_Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Term_Nav" xml:space="preserve">
+    <value>NAV</value>
+  </data>
+  <data name="Term_Premium" xml:space="preserve">
+    <value>Premium</value>
+  </data>
+  <data name="Term_Discount" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="Term_Dividend" xml:space="preserve">
+    <value>Dividend</value>
+  </data>
+  <data name="Term_Yield" xml:space="preserve">
+    <value>Yield</value>
+  </data>
+  <data name="Term_HighDividend" xml:space="preserve">
+    <value>High dividend</value>
+  </data>
+  <data name="Term_Bond" xml:space="preserve">
+    <value>Bond</value>
+  </data>
+  <data name="AlertKind_Bullish" xml:space="preserve">
+    <value>Bullish</value>
+  </data>
+  <data name="AlertKind_Bearish" xml:space="preserve">
+    <value>Bearish</value>
+  </data>
+  <data name="AlertKind_Warning" xml:space="preserve">
+    <value>Caution</value>
+  </data>
+  <data name="AlertKind_Neutral" xml:space="preserve">
+    <value>Neutral</value>
+  </data>
+  <data name="Alert_MaGoldenCross" xml:space="preserve">
+    <value>MA golden cross</value>
+  </data>
+  <data name="Alert_MaGoldenCross_Desc" xml:space="preserve">
+    <value>MA5 crossed above MA20; the medium-term trend may turn up.</value>
+  </data>
+  <data name="Alert_MaDeathCross" xml:space="preserve">
+    <value>MA death cross</value>
+  </data>
+  <data name="Alert_MaDeathCross_Desc" xml:space="preserve">
+    <value>MA5 crossed below MA20; the medium-term trend may turn down.</value>
+  </data>
+  <data name="Alert_MaBullishAlignment" xml:space="preserve">
+    <value>Bullish MA alignment</value>
+  </data>
+  <data name="Alert_MaBullishAlignment_Desc" xml:space="preserve">
+    <value>MA5 &gt; MA10 &gt; MA20.</value>
+  </data>
+  <data name="Alert_MaBearishAlignment" xml:space="preserve">
+    <value>Bearish MA alignment</value>
+  </data>
+  <data name="Alert_MaBearishAlignment_Desc" xml:space="preserve">
+    <value>MA5 &lt; MA10 &lt; MA20.</value>
+  </data>
+  <data name="Alert_BreakoutAboveResistance" xml:space="preserve">
+    <value>Breakout above resistance</value>
+  </data>
+  <data name="Alert_BreakoutAboveResistance_Desc" xml:space="preserve">
+    <value>Close broke above the prior 20-day high of {0:N2}.</value>
+  </data>
+  <data name="Alert_BreakdownBelowSupport" xml:space="preserve">
+    <value>Breakdown below support</value>
+  </data>
+  <data name="Alert_BreakdownBelowSupport_Desc" xml:space="preserve">
+    <value>Close fell below the prior 20-day low of {0:N2}.</value>
+  </data>
+  <data name="Alert_NearResistance" xml:space="preserve">
+    <value>Near resistance</value>
+  </data>
+  <data name="Alert_NearResistance_Desc" xml:space="preserve">
+    <value>Price is within 3% of the prior 20-day high of {0:N2}; watch for a breakout or pullback.</value>
+  </data>
+  <data name="Alert_NearSupport" xml:space="preserve">
+    <value>Near support</value>
+  </data>
+  <data name="Alert_NearSupport_Desc" xml:space="preserve">
+    <value>Price is within 3% of the prior 20-day low of {0:N2}; watch for a breakdown or rebound.</value>
+  </data>
+  <data name="Alert_VolumeSurgeUp" xml:space="preserve">
+    <value>Volume surge, price up</value>
+  </data>
+  <data name="Alert_VolumeSurgeUp_Desc" xml:space="preserve">
+    <value>Volume is {0:N1}× the 20-day average and the price rose.</value>
+  </data>
+  <data name="Alert_VolumeSurgeDown" xml:space="preserve">
+    <value>Volume surge, price not up</value>
+  </data>
+  <data name="Alert_VolumeSurgeDown_Desc" xml:space="preserve">
+    <value>Volume is {0:N1}× the 20-day average and the price did not rise; watch for selling pressure.</value>
+  </data>
+  <data name="Alert_VolumeDryUp" xml:space="preserve">
+    <value>Volume drying up</value>
+  </data>
+  <data name="Alert_VolumeDryUp_Desc" xml:space="preserve">
+    <value>Volume is only {0:N1}× the 20-day average.</value>
+  </data>
+  <data name="Alert_KdOverbought" xml:space="preserve">
+    <value>KD overbought</value>
+  </data>
+  <data name="Alert_KdOverbought_Desc" xml:space="preserve">
+    <value>K={0:N1}, D={1:N1}; a pullback is possible.</value>
+  </data>
+  <data name="Alert_KdOversold" xml:space="preserve">
+    <value>KD oversold</value>
+  </data>
+  <data name="Alert_KdOversold_Desc" xml:space="preserve">
+    <value>K={0:N1}, D={1:N1}; a rebound is possible.</value>
+  </data>
+  <data name="Alert_KdGoldenCross" xml:space="preserve">
+    <value>KD golden cross</value>
+  </data>
+  <data name="Alert_KdGoldenCross_Desc" xml:space="preserve">
+    <value>K crossed above D (K={0:N1}, D={1:N1}); short-term strength.</value>
+  </data>
+  <data name="Alert_KdDeathCross" xml:space="preserve">
+    <value>KD death cross</value>
+  </data>
+  <data name="Alert_KdDeathCross_Desc" xml:space="preserve">
+    <value>K crossed below D (K={0:N1}, D={1:N1}); short-term weakness.</value>
+  </data>
+  <data name="Alert_RsiOverbought" xml:space="preserve">
+    <value>RSI overbought</value>
+  </data>
+  <data name="Alert_RsiOverbought_Desc" xml:space="preserve">
+    <value>RSI={0:N1}; the price may be overheated.</value>
+  </data>
+  <data name="Alert_RsiOversold" xml:space="preserve">
+    <value>RSI oversold</value>
+  </data>
+  <data name="Alert_RsiOversold_Desc" xml:space="preserve">
+    <value>RSI={0:N1}; the price may be oversold.</value>
+  </data>
+  <data name="Alert_MacdGoldenCross" xml:space="preserve">
+    <value>MACD golden cross</value>
+  </data>
+  <data name="Alert_MacdGoldenCross_Desc" xml:space="preserve">
+    <value>DIF crossed above the signal line; the medium-term trend may turn up.</value>
+  </data>
+  <data name="Alert_MacdDeathCross" xml:space="preserve">
+    <value>MACD death cross</value>
+  </data>
+  <data name="Alert_MacdDeathCross_Desc" xml:space="preserve">
+    <value>DIF crossed below the signal line; the medium-term trend may turn down.</value>
+  </data>
+  <data name="Alert_HistogramTurnsPositive" xml:space="preserve">
+    <value>Histogram turned positive</value>
+  </data>
+  <data name="Alert_HistogramTurnsPositive_Desc" xml:space="preserve">
+    <value>The MACD histogram went from negative to positive; momentum is strengthening.</value>
+  </data>
+  <data name="Alert_HistogramTurnsNegative" xml:space="preserve">
+    <value>Histogram turned negative</value>
+  </data>
+  <data name="Alert_HistogramTurnsNegative_Desc" xml:space="preserve">
+    <value>The MACD histogram went from positive to negative; momentum is weakening.</value>
+  </data>
+  <data name="Alert_TouchUpperBand" xml:space="preserve">
+    <value>Touched upper band</value>
+  </data>
+  <data name="Alert_TouchUpperBand_Desc" xml:space="preserve">
+    <value>Close reached the upper Bollinger band at {0:N2}; may be short-term overheated.</value>
+  </data>
+  <data name="Alert_TouchLowerBand" xml:space="preserve">
+    <value>Touched lower band</value>
+  </data>
+  <data name="Alert_TouchLowerBand_Desc" xml:space="preserve">
+    <value>Close reached the lower Bollinger band at {0:N2}; may be short-term oversold.</value>
+  </data>
+  <data name="ScoreComponent_Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="ScoreComponent_Rsi" xml:space="preserve">
+    <value>RSI</value>
+  </data>
+  <data name="ScoreComponent_Kd" xml:space="preserve">
+    <value>KD</value>
+  </data>
+  <data name="ScoreComponent_Macd" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="ScoreComponent_Bollinger" xml:space="preserve">
+    <value>Bollinger</value>
+  </data>
+  <data name="Score_TrendCloseAboveMa20" xml:space="preserve">
+    <value>Close above MA20</value>
+  </data>
+  <data name="Score_TrendBullishAlignment" xml:space="preserve">
+    <value>Bullish alignment (MA5 &gt; MA10 &gt; MA20)</value>
+  </data>
+  <data name="Score_TrendMa5Rising" xml:space="preserve">
+    <value>MA5 rising</value>
+  </data>
+  <data name="Score_RsiStrong" xml:space="preserve">
+    <value>RSI between 50 and the overbought level</value>
+  </data>
+  <data name="Score_RsiOverbought" xml:space="preserve">
+    <value>RSI overbought</value>
+  </data>
+  <data name="Score_RsiWeak" xml:space="preserve">
+    <value>RSI between the oversold level and 50</value>
+  </data>
+  <data name="Score_RsiOversold" xml:space="preserve">
+    <value>RSI oversold</value>
+  </data>
+  <data name="Score_KdKAboveD" xml:space="preserve">
+    <value>K above D</value>
+  </data>
+  <data name="Score_KdNotExtreme" xml:space="preserve">
+    <value>K not overbought or oversold</value>
+  </data>
+  <data name="Score_KdGoldenCross" xml:space="preserve">
+    <value>KD golden cross today</value>
+  </data>
+  <data name="Score_MacdHistogramPositive" xml:space="preserve">
+    <value>MACD histogram positive</value>
+  </data>
+  <data name="Score_MacdHistogramRising" xml:space="preserve">
+    <value>Histogram higher than the day before</value>
+  </data>
+  <data name="Score_MacdDifPositive" xml:space="preserve">
+    <value>DIF above zero</value>
+  </data>
+  <data name="Score_BollingerUpperHalf" xml:space="preserve">
+    <value>Price between the middle and upper band</value>
+  </data>
+  <data name="Score_BollingerNearUpper" xml:space="preserve">
+    <value>Price at or near the upper band</value>
+  </data>
+  <data name="Score_BollingerLowerHalf" xml:space="preserve">
+    <value>Price between the lower and middle band</value>
+  </data>
+  <data name="Score_BollingerNearLower" xml:space="preserve">
+    <value>Price at or near the lower band</value>
+  </data>
+  <data name="Score_InsufficientData" xml:space="preserve">
+    <value>Not enough data; neutral points given</value>
+  </data>
+  <data name="Chip_Bias_NoData" xml:space="preserve">
+    <value>No institutional data</value>
+  </data>
+  <data name="Chip_Bias_Bearish" xml:space="preserve">
+    <value>Bearish</value>
+  </data>
+  <data name="Chip_Bias_Neutral" xml:space="preserve">
+    <value>Neutral</value>
+  </data>
+  <data name="Chip_Bias_Bullish" xml:space="preserve">
+    <value>Bullish</value>
+  </data>
+  <data name="Chip_Total5DayBuy" xml:space="preserve">
+    <value>Institutions net bought {0:N0} lots over 5 days</value>
+  </data>
+  <data name="Chip_Total5DaySell" xml:space="preserve">
+    <value>Institutions net sold {0:N0} lots over 5 days</value>
+  </data>
+  <data name="Chip_Total20DayBuy" xml:space="preserve">
+    <value>Institutions net bought {0:N0} lots over 20 days</value>
+  </data>
+  <data name="Chip_Total20DaySell" xml:space="preserve">
+    <value>Institutions net sold {0:N0} lots over 20 days</value>
+  </data>
+  <data name="Chip_ForeignBuyStreak" xml:space="preserve">
+    <value>Foreign investors bought {0} days in a row</value>
+  </data>
+  <data name="Chip_ForeignSellStreak" xml:space="preserve">
+    <value>Foreign investors sold {0} days in a row</value>
+  </data>
+  <data name="Chip_TrustBuyStreak" xml:space="preserve">
+    <value>Investment trusts bought {0} days in a row</value>
+  </data>
+  <data name="Chip_TrustSellStreak" xml:space="preserve">
+    <value>Investment trusts sold {0} days in a row</value>
+  </data>
 </root>

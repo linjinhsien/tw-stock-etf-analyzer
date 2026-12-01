@@ -1,0 +1,86 @@
+# key	en-US	zh-TW  (T-06: alert, score and chip-rating texts; {n} are format arguments)
+AlertKind_Bullish	Bullish	偏多
+AlertKind_Bearish	Bearish	偏空
+AlertKind_Warning	Caution	注意
+AlertKind_Neutral	Neutral	中性
+Alert_MaGoldenCross	MA golden cross	均線黃金交叉
+Alert_MaGoldenCross_Desc	MA5 crossed above MA20; the medium-term trend may turn up.	MA5 從下方穿越 MA20，中期趨勢可能轉多。
+Alert_MaDeathCross	MA death cross	均線死亡交叉
+Alert_MaDeathCross_Desc	MA5 crossed below MA20; the medium-term trend may turn down.	MA5 從上方跌破 MA20，中期趨勢可能轉空。
+Alert_MaBullishAlignment	Bullish MA alignment	多頭排列
+Alert_MaBullishAlignment_Desc	MA5 > MA10 > MA20.	MA5 > MA10 > MA20，均線呈現多頭排列。
+Alert_MaBearishAlignment	Bearish MA alignment	空頭排列
+Alert_MaBearishAlignment_Desc	MA5 < MA10 < MA20.	MA5 < MA10 < MA20，均線呈現空頭排列。
+Alert_BreakoutAboveResistance	Breakout above resistance	突破壓力位
+Alert_BreakoutAboveResistance_Desc	Close broke above the prior 20-day high of {0:N2}.	收盤價突破前 20 日高點 {0:N2} 元。
+Alert_BreakdownBelowSupport	Breakdown below support	跌破支撐位
+Alert_BreakdownBelowSupport_Desc	Close fell below the prior 20-day low of {0:N2}.	收盤價跌破前 20 日低點 {0:N2} 元。
+Alert_NearResistance	Near resistance	接近壓力位
+Alert_NearResistance_Desc	Price is within 3% of the prior 20-day high of {0:N2}; watch for a breakout or pullback.	股價接近前 20 日高點 {0:N2} 元，留意突破或回檔。
+Alert_NearSupport	Near support	接近支撐位
+Alert_NearSupport_Desc	Price is within 3% of the prior 20-day low of {0:N2}; watch for a breakdown or rebound.	股價接近前 20 日低點 {0:N2} 元，留意跌破或反彈。
+Alert_VolumeSurgeUp	Volume surge, price up	量增價漲
+Alert_VolumeSurgeUp_Desc	Volume is {0:N1}× the 20-day average and the price rose.	成交量為 20 日均量的 {0:N1} 倍，配合價格上漲。
+Alert_VolumeSurgeDown	Volume surge, price not up	量增價跌
+Alert_VolumeSurgeDown_Desc	Volume is {0:N1}× the 20-day average and the price did not rise; watch for selling pressure.	成交量為 20 日均量的 {0:N1} 倍，價格未上漲，留意賣壓。
+Alert_VolumeDryUp	Volume drying up	成交量萎縮
+Alert_VolumeDryUp_Desc	Volume is only {0:N1}× the 20-day average.	成交量僅為 20 日均量的 {0:N1} 倍，市場觀望。
+Alert_KdOverbought	KD overbought	KD 超買
+Alert_KdOverbought_Desc	K={0:N1}, D={1:N1}; a pullback is possible.	K={0:N1}，D={1:N1}，股價可能面臨回檔壓力。
+Alert_KdOversold	KD oversold	KD 超賣
+Alert_KdOversold_Desc	K={0:N1}, D={1:N1}; a rebound is possible.	K={0:N1}，D={1:N1}，股價可能出現反彈。
+Alert_KdGoldenCross	KD golden cross	KD 黃金交叉
+Alert_KdGoldenCross_Desc	K crossed above D (K={0:N1}, D={1:N1}); short-term strength.	K 值從下方穿越 D 值（K={0:N1}，D={1:N1}），短線轉強訊號。
+Alert_KdDeathCross	KD death cross	KD 死亡交叉
+Alert_KdDeathCross_Desc	K crossed below D (K={0:N1}, D={1:N1}); short-term weakness.	K 值從上方跌破 D 值（K={0:N1}，D={1:N1}），短線轉弱訊號。
+Alert_RsiOverbought	RSI overbought	RSI 超買
+Alert_RsiOverbought_Desc	RSI={0:N1}; the price may be overheated.	RSI={0:N1}，股價可能過熱。
+Alert_RsiOversold	RSI oversold	RSI 超賣
+Alert_RsiOversold_Desc	RSI={0:N1}; the price may be oversold.	RSI={0:N1}，股價可能超跌。
+Alert_MacdGoldenCross	MACD golden cross	MACD 黃金交叉
+Alert_MacdGoldenCross_Desc	DIF crossed above the signal line; the medium-term trend may turn up.	DIF 從下方穿越 MACD 訊號線，中期趨勢可能轉多。
+Alert_MacdDeathCross	MACD death cross	MACD 死亡交叉
+Alert_MacdDeathCross_Desc	DIF crossed below the signal line; the medium-term trend may turn down.	DIF 從上方跌破 MACD 訊號線，中期趨勢可能轉空。
+Alert_HistogramTurnsPositive	Histogram turned positive	柱狀體翻正
+Alert_HistogramTurnsPositive_Desc	The MACD histogram went from negative to positive; momentum is strengthening.	MACD 柱狀體由負轉正，動能轉強。
+Alert_HistogramTurnsNegative	Histogram turned negative	柱狀體翻負
+Alert_HistogramTurnsNegative_Desc	The MACD histogram went from positive to negative; momentum is weakening.	MACD 柱狀體由正轉負，動能轉弱。
+Alert_TouchUpperBand	Touched upper band	觸及布林上軌
+Alert_TouchUpperBand_Desc	Close reached the upper Bollinger band at {0:N2}; may be short-term overheated.	收盤價觸及布林通道上軌 {0:N2} 元，短線可能過熱。
+Alert_TouchLowerBand	Touched lower band	觸及布林下軌
+Alert_TouchLowerBand_Desc	Close reached the lower Bollinger band at {0:N2}; may be short-term oversold.	收盤價觸及布林通道下軌 {0:N2} 元，短線可能超跌。
+ScoreComponent_Trend	Trend	趨勢
+ScoreComponent_Rsi	RSI	RSI
+ScoreComponent_Kd	KD	KD
+ScoreComponent_Macd	MACD	MACD
+ScoreComponent_Bollinger	Bollinger	布林通道
+Score_TrendCloseAboveMa20	Close above MA20	收盤價在 MA20 之上
+Score_TrendBullishAlignment	Bullish alignment (MA5 > MA10 > MA20)	均線多頭排列（MA5 > MA10 > MA20）
+Score_TrendMa5Rising	MA5 rising	MA5 上升
+Score_RsiStrong	RSI between 50 and the overbought level	RSI 介於 50 與超買線之間
+Score_RsiOverbought	RSI overbought	RSI 超買
+Score_RsiWeak	RSI between the oversold level and 50	RSI 介於超賣線與 50 之間
+Score_RsiOversold	RSI oversold	RSI 超賣
+Score_KdKAboveD	K above D	K 值大於 D 值
+Score_KdNotExtreme	K not overbought or oversold	K 值不在超買或超賣區
+Score_KdGoldenCross	KD golden cross today	KD 今日黃金交叉
+Score_MacdHistogramPositive	MACD histogram positive	MACD 柱狀體為正
+Score_MacdHistogramRising	Histogram higher than the day before	柱狀體較前一日增加
+Score_MacdDifPositive	DIF above zero	DIF 大於 0
+Score_BollingerUpperHalf	Price between the middle and upper band	股價位於布林中軌與上軌之間
+Score_BollingerNearUpper	Price at or near the upper band	股價接近或高於布林上軌
+Score_BollingerLowerHalf	Price between the lower and middle band	股價位於布林下軌與中軌之間
+Score_BollingerNearLower	Price at or near the lower band	股價接近或低於布林下軌
+Score_InsufficientData	Not enough data; neutral points given	資料不足，給予中性分數
+Chip_Bias_NoData	No institutional data	暫無籌碼資料
+Chip_Bias_Bearish	Bearish	籌碼偏空
+Chip_Bias_Neutral	Neutral	籌碼中性
+Chip_Bias_Bullish	Bullish	籌碼偏多
+Chip_Total5DayBuy	Institutions net bought {0:N0} lots over 5 days	近 5 日三大法人合計買超 {0:N0} 張
+Chip_Total5DaySell	Institutions net sold {0:N0} lots over 5 days	近 5 日三大法人合計賣超 {0:N0} 張
+Chip_Total20DayBuy	Institutions net bought {0:N0} lots over 20 days	近 20 日三大法人合計買超 {0:N0} 張
+Chip_Total20DaySell	Institutions net sold {0:N0} lots over 20 days	近 20 日三大法人合計賣超 {0:N0} 張
+Chip_ForeignBuyStreak	Foreign investors bought {0} days in a row	外資連續買超 {0} 日
+Chip_ForeignSellStreak	Foreign investors sold {0} days in a row	外資連續賣超 {0} 日
+Chip_TrustBuyStreak	Investment trusts bought {0} days in a row	投信連續買超 {0} 日
+Chip_TrustSellStreak	Investment trusts sold {0} days in a row	投信連續賣超 {0} 日

@@ -1,36 +1,346 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 繁體中文（zh-TW）資源。鍵必須與 SharedResource.resx 完全一致（REQ-L10N-10）。 -->
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-
-  <data name="AppTitle" xml:space="preserve"><value>台股與 ETF 分析器</value></data>
-  <data name="Disclaimer" xml:space="preserve"><value>僅供參考，不構成投資建議。</value></data>
-  <data name="Language" xml:space="preserve"><value>語言</value></data>
-  <data name="Lang_zhTW" xml:space="preserve"><value>繁體中文</value></data>
-  <data name="Lang_enUS" xml:space="preserve"><value>English</value></data>
-  <data name="NotFound" xml:space="preserve"><value>找不到頁面。</value></data>
-  <data name="Placeholder_NotYet" xml:space="preserve"><value>此頁面尚未實作，預定於任務 {0} 完成。</value></data>
-  <data name="MainNavigation" xml:space="preserve"><value>主選單</value></data>
-
-  <data name="Nav_Analysis" xml:space="preserve"><value>個股分析</value></data>
-  <data name="Nav_Etf" xml:space="preserve"><value>ETF 專區</value></data>
-  <data name="Nav_Ranking" xml:space="preserve"><value>排行榜</value></data>
-  <data name="Nav_Watchlist" xml:space="preserve"><value>自選股</value></data>
-  <data name="Nav_Portfolio" xml:space="preserve"><value>投資組合</value></data>
-  <data name="Nav_Query" xml:space="preserve"><value>查詢主控台</value></data>
-  <data name="Nav_Valuations" xml:space="preserve"><value>本益比與殖利率</value></data>
-  <data name="Nav_Settings" xml:space="preserve"><value>設定</value></data>
-  <data name="Nav_Catalog" xml:space="preserve"><value>元件目錄</value></data>
-
-  <data name="Term_Etf" xml:space="preserve"><value>ETF</value></data>
-  <data name="Term_Nav" xml:space="preserve"><value>淨值</value></data>
-  <data name="Term_Premium" xml:space="preserve"><value>溢價</value></data>
-  <data name="Term_Discount" xml:space="preserve"><value>折價</value></data>
-  <data name="Term_Dividend" xml:space="preserve"><value>配息</value></data>
-  <data name="Term_Yield" xml:space="preserve"><value>殖利率</value></data>
-  <data name="Term_HighDividend" xml:space="preserve"><value>高股息</value></data>
-  <data name="Term_Bond" xml:space="preserve"><value>債券型</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>台股與 ETF 分析器</value>
+  </data>
+  <data name="Disclaimer" xml:space="preserve">
+    <value>僅供參考，不構成投資建議。</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="Lang_zhTW" xml:space="preserve">
+    <value>繁體中文</value>
+  </data>
+  <data name="Lang_enUS" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>找不到頁面。</value>
+  </data>
+  <data name="Placeholder_NotYet" xml:space="preserve">
+    <value>此頁面尚未實作，預定於任務 {0} 完成。</value>
+  </data>
+  <data name="MainNavigation" xml:space="preserve">
+    <value>主選單</value>
+  </data>
+  <data name="Nav_Analysis" xml:space="preserve">
+    <value>個股分析</value>
+  </data>
+  <data name="Nav_Etf" xml:space="preserve">
+    <value>ETF 專區</value>
+  </data>
+  <data name="Nav_Ranking" xml:space="preserve">
+    <value>排行榜</value>
+  </data>
+  <data name="Nav_Watchlist" xml:space="preserve">
+    <value>自選股</value>
+  </data>
+  <data name="Nav_Portfolio" xml:space="preserve">
+    <value>投資組合</value>
+  </data>
+  <data name="Nav_Query" xml:space="preserve">
+    <value>查詢主控台</value>
+  </data>
+  <data name="Nav_Valuations" xml:space="preserve">
+    <value>本益比與殖利率</value>
+  </data>
+  <data name="Nav_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Nav_Catalog" xml:space="preserve">
+    <value>元件目錄</value>
+  </data>
+  <data name="Term_Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Term_Nav" xml:space="preserve">
+    <value>淨值</value>
+  </data>
+  <data name="Term_Premium" xml:space="preserve">
+    <value>溢價</value>
+  </data>
+  <data name="Term_Discount" xml:space="preserve">
+    <value>折價</value>
+  </data>
+  <data name="Term_Dividend" xml:space="preserve">
+    <value>配息</value>
+  </data>
+  <data name="Term_Yield" xml:space="preserve">
+    <value>殖利率</value>
+  </data>
+  <data name="Term_HighDividend" xml:space="preserve">
+    <value>高股息</value>
+  </data>
+  <data name="Term_Bond" xml:space="preserve">
+    <value>債券型</value>
+  </data>
+  <data name="AlertKind_Bullish" xml:space="preserve">
+    <value>偏多</value>
+  </data>
+  <data name="AlertKind_Bearish" xml:space="preserve">
+    <value>偏空</value>
+  </data>
+  <data name="AlertKind_Warning" xml:space="preserve">
+    <value>注意</value>
+  </data>
+  <data name="AlertKind_Neutral" xml:space="preserve">
+    <value>中性</value>
+  </data>
+  <data name="Alert_MaGoldenCross" xml:space="preserve">
+    <value>均線黃金交叉</value>
+  </data>
+  <data name="Alert_MaGoldenCross_Desc" xml:space="preserve">
+    <value>MA5 從下方穿越 MA20，中期趨勢可能轉多。</value>
+  </data>
+  <data name="Alert_MaDeathCross" xml:space="preserve">
+    <value>均線死亡交叉</value>
+  </data>
+  <data name="Alert_MaDeathCross_Desc" xml:space="preserve">
+    <value>MA5 從上方跌破 MA20，中期趨勢可能轉空。</value>
+  </data>
+  <data name="Alert_MaBullishAlignment" xml:space="preserve">
+    <value>多頭排列</value>
+  </data>
+  <data name="Alert_MaBullishAlignment_Desc" xml:space="preserve">
+    <value>MA5 &gt; MA10 &gt; MA20，均線呈現多頭排列。</value>
+  </data>
+  <data name="Alert_MaBearishAlignment" xml:space="preserve">
+    <value>空頭排列</value>
+  </data>
+  <data name="Alert_MaBearishAlignment_Desc" xml:space="preserve">
+    <value>MA5 &lt; MA10 &lt; MA20，均線呈現空頭排列。</value>
+  </data>
+  <data name="Alert_BreakoutAboveResistance" xml:space="preserve">
+    <value>突破壓力位</value>
+  </data>
+  <data name="Alert_BreakoutAboveResistance_Desc" xml:space="preserve">
+    <value>收盤價突破前 20 日高點 {0:N2} 元。</value>
+  </data>
+  <data name="Alert_BreakdownBelowSupport" xml:space="preserve">
+    <value>跌破支撐位</value>
+  </data>
+  <data name="Alert_BreakdownBelowSupport_Desc" xml:space="preserve">
+    <value>收盤價跌破前 20 日低點 {0:N2} 元。</value>
+  </data>
+  <data name="Alert_NearResistance" xml:space="preserve">
+    <value>接近壓力位</value>
+  </data>
+  <data name="Alert_NearResistance_Desc" xml:space="preserve">
+    <value>股價接近前 20 日高點 {0:N2} 元，留意突破或回檔。</value>
+  </data>
+  <data name="Alert_NearSupport" xml:space="preserve">
+    <value>接近支撐位</value>
+  </data>
+  <data name="Alert_NearSupport_Desc" xml:space="preserve">
+    <value>股價接近前 20 日低點 {0:N2} 元，留意跌破或反彈。</value>
+  </data>
+  <data name="Alert_VolumeSurgeUp" xml:space="preserve">
+    <value>量增價漲</value>
+  </data>
+  <data name="Alert_VolumeSurgeUp_Desc" xml:space="preserve">
+    <value>成交量為 20 日均量的 {0:N1} 倍，配合價格上漲。</value>
+  </data>
+  <data name="Alert_VolumeSurgeDown" xml:space="preserve">
+    <value>量增價跌</value>
+  </data>
+  <data name="Alert_VolumeSurgeDown_Desc" xml:space="preserve">
+    <value>成交量為 20 日均量的 {0:N1} 倍，價格未上漲，留意賣壓。</value>
+  </data>
+  <data name="Alert_VolumeDryUp" xml:space="preserve">
+    <value>成交量萎縮</value>
+  </data>
+  <data name="Alert_VolumeDryUp_Desc" xml:space="preserve">
+    <value>成交量僅為 20 日均量的 {0:N1} 倍，市場觀望。</value>
+  </data>
+  <data name="Alert_KdOverbought" xml:space="preserve">
+    <value>KD 超買</value>
+  </data>
+  <data name="Alert_KdOverbought_Desc" xml:space="preserve">
+    <value>K={0:N1}，D={1:N1}，股價可能面臨回檔壓力。</value>
+  </data>
+  <data name="Alert_KdOversold" xml:space="preserve">
+    <value>KD 超賣</value>
+  </data>
+  <data name="Alert_KdOversold_Desc" xml:space="preserve">
+    <value>K={0:N1}，D={1:N1}，股價可能出現反彈。</value>
+  </data>
+  <data name="Alert_KdGoldenCross" xml:space="preserve">
+    <value>KD 黃金交叉</value>
+  </data>
+  <data name="Alert_KdGoldenCross_Desc" xml:space="preserve">
+    <value>K 值從下方穿越 D 值（K={0:N1}，D={1:N1}），短線轉強訊號。</value>
+  </data>
+  <data name="Alert_KdDeathCross" xml:space="preserve">
+    <value>KD 死亡交叉</value>
+  </data>
+  <data name="Alert_KdDeathCross_Desc" xml:space="preserve">
+    <value>K 值從上方跌破 D 值（K={0:N1}，D={1:N1}），短線轉弱訊號。</value>
+  </data>
+  <data name="Alert_RsiOverbought" xml:space="preserve">
+    <value>RSI 超買</value>
+  </data>
+  <data name="Alert_RsiOverbought_Desc" xml:space="preserve">
+    <value>RSI={0:N1}，股價可能過熱。</value>
+  </data>
+  <data name="Alert_RsiOversold" xml:space="preserve">
+    <value>RSI 超賣</value>
+  </data>
+  <data name="Alert_RsiOversold_Desc" xml:space="preserve">
+    <value>RSI={0:N1}，股價可能超跌。</value>
+  </data>
+  <data name="Alert_MacdGoldenCross" xml:space="preserve">
+    <value>MACD 黃金交叉</value>
+  </data>
+  <data name="Alert_MacdGoldenCross_Desc" xml:space="preserve">
+    <value>DIF 從下方穿越 MACD 訊號線，中期趨勢可能轉多。</value>
+  </data>
+  <data name="Alert_MacdDeathCross" xml:space="preserve">
+    <value>MACD 死亡交叉</value>
+  </data>
+  <data name="Alert_MacdDeathCross_Desc" xml:space="preserve">
+    <value>DIF 從上方跌破 MACD 訊號線，中期趨勢可能轉空。</value>
+  </data>
+  <data name="Alert_HistogramTurnsPositive" xml:space="preserve">
+    <value>柱狀體翻正</value>
+  </data>
+  <data name="Alert_HistogramTurnsPositive_Desc" xml:space="preserve">
+    <value>MACD 柱狀體由負轉正，動能轉強。</value>
+  </data>
+  <data name="Alert_HistogramTurnsNegative" xml:space="preserve">
+    <value>柱狀體翻負</value>
+  </data>
+  <data name="Alert_HistogramTurnsNegative_Desc" xml:space="preserve">
+    <value>MACD 柱狀體由正轉負，動能轉弱。</value>
+  </data>
+  <data name="Alert_TouchUpperBand" xml:space="preserve">
+    <value>觸及布林上軌</value>
+  </data>
+  <data name="Alert_TouchUpperBand_Desc" xml:space="preserve">
+    <value>收盤價觸及布林通道上軌 {0:N2} 元，短線可能過熱。</value>
+  </data>
+  <data name="Alert_TouchLowerBand" xml:space="preserve">
+    <value>觸及布林下軌</value>
+  </data>
+  <data name="Alert_TouchLowerBand_Desc" xml:space="preserve">
+    <value>收盤價觸及布林通道下軌 {0:N2} 元，短線可能超跌。</value>
+  </data>
+  <data name="ScoreComponent_Trend" xml:space="preserve">
+    <value>趨勢</value>
+  </data>
+  <data name="ScoreComponent_Rsi" xml:space="preserve">
+    <value>RSI</value>
+  </data>
+  <data name="ScoreComponent_Kd" xml:space="preserve">
+    <value>KD</value>
+  </data>
+  <data name="ScoreComponent_Macd" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="ScoreComponent_Bollinger" xml:space="preserve">
+    <value>布林通道</value>
+  </data>
+  <data name="Score_TrendCloseAboveMa20" xml:space="preserve">
+    <value>收盤價在 MA20 之上</value>
+  </data>
+  <data name="Score_TrendBullishAlignment" xml:space="preserve">
+    <value>均線多頭排列（MA5 &gt; MA10 &gt; MA20）</value>
+  </data>
+  <data name="Score_TrendMa5Rising" xml:space="preserve">
+    <value>MA5 上升</value>
+  </data>
+  <data name="Score_RsiStrong" xml:space="preserve">
+    <value>RSI 介於 50 與超買線之間</value>
+  </data>
+  <data name="Score_RsiOverbought" xml:space="preserve">
+    <value>RSI 超買</value>
+  </data>
+  <data name="Score_RsiWeak" xml:space="preserve">
+    <value>RSI 介於超賣線與 50 之間</value>
+  </data>
+  <data name="Score_RsiOversold" xml:space="preserve">
+    <value>RSI 超賣</value>
+  </data>
+  <data name="Score_KdKAboveD" xml:space="preserve">
+    <value>K 值大於 D 值</value>
+  </data>
+  <data name="Score_KdNotExtreme" xml:space="preserve">
+    <value>K 值不在超買或超賣區</value>
+  </data>
+  <data name="Score_KdGoldenCross" xml:space="preserve">
+    <value>KD 今日黃金交叉</value>
+  </data>
+  <data name="Score_MacdHistogramPositive" xml:space="preserve">
+    <value>MACD 柱狀體為正</value>
+  </data>
+  <data name="Score_MacdHistogramRising" xml:space="preserve">
+    <value>柱狀體較前一日增加</value>
+  </data>
+  <data name="Score_MacdDifPositive" xml:space="preserve">
+    <value>DIF 大於 0</value>
+  </data>
+  <data name="Score_BollingerUpperHalf" xml:space="preserve">
+    <value>股價位於布林中軌與上軌之間</value>
+  </data>
+  <data name="Score_BollingerNearUpper" xml:space="preserve">
+    <value>股價接近或高於布林上軌</value>
+  </data>
+  <data name="Score_BollingerLowerHalf" xml:space="preserve">
+    <value>股價位於布林下軌與中軌之間</value>
+  </data>
+  <data name="Score_BollingerNearLower" xml:space="preserve">
+    <value>股價接近或低於布林下軌</value>
+  </data>
+  <data name="Score_InsufficientData" xml:space="preserve">
+    <value>資料不足，給予中性分數</value>
+  </data>
+  <data name="Chip_Bias_NoData" xml:space="preserve">
+    <value>暫無籌碼資料</value>
+  </data>
+  <data name="Chip_Bias_Bearish" xml:space="preserve">
+    <value>籌碼偏空</value>
+  </data>
+  <data name="Chip_Bias_Neutral" xml:space="preserve">
+    <value>籌碼中性</value>
+  </data>
+  <data name="Chip_Bias_Bullish" xml:space="preserve">
+    <value>籌碼偏多</value>
+  </data>
+  <data name="Chip_Total5DayBuy" xml:space="preserve">
+    <value>近 5 日三大法人合計買超 {0:N0} 張</value>
+  </data>
+  <data name="Chip_Total5DaySell" xml:space="preserve">
+    <value>近 5 日三大法人合計賣超 {0:N0} 張</value>
+  </data>
+  <data name="Chip_Total20DayBuy" xml:space="preserve">
+    <value>近 20 日三大法人合計買超 {0:N0} 張</value>
+  </data>
+  <data name="Chip_Total20DaySell" xml:space="preserve">
+    <value>近 20 日三大法人合計賣超 {0:N0} 張</value>
+  </data>
+  <data name="Chip_ForeignBuyStreak" xml:space="preserve">
+    <value>外資連續買超 {0} 日</value>
+  </data>
+  <data name="Chip_ForeignSellStreak" xml:space="preserve">
+    <value>外資連續賣超 {0} 日</value>
+  </data>
+  <data name="Chip_TrustBuyStreak" xml:space="preserve">
+    <value>投信連續買超 {0} 日</value>
+  </data>
+  <data name="Chip_TrustSellStreak" xml:space="preserve">
+    <value>投信連續賣超 {0} 日</value>
+  </data>
 </root>
