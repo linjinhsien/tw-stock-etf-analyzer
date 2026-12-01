@@ -240,63 +240,63 @@ Core 的 record 直接以 Fluent API 對應資料表（Core 不需要 EF 屬性�
 EPS（REQ-PF-9）：個股為 收盤價 ÷ 本益比，標示「推算」；ETF 為 null。
 
 ## 9. LINQ 查詢主控台（TwStock.Query）
-
+狀態：已實作（T-17、T-18、T-19 部分、T-24 查詢頁）。程式：`QueryEngine`、`QuerySafety`、`LoopCancellationRewriter`、`QueryGlobals`、`QueryResult`、`QuerySamples`；資料來源 `EfQueryDataSourceFactory`（Infrastructure）；頁面 `Pages/Query.razor` 與 `Components/DataTable.razor`。
 ### 9.1 執行環境
-
 ```csharp
-public sealed class QueryGlobals
+public sealed class QueryGlobals(IQueryDataSource source, CancellationToken cancellation)
 {
-    public IQueryable<StockValuation>  STOCKJSONs  { get; }   // 最新一日 BWIBBU_ALL，AsNoTracking
-    public IQueryable<Instrument>      Instruments { get; }
-    public IQueryable<DailyPrice>      Prices      { get; }
-    public IQueryable<WatchlistEntry>  Watchlist   { get; }
-    public IQueryable<Holding>         Holdings    { get; }
-    public CancellationToken           __ct        { get; }
+    public IQueryable<StockValuation>    STOCKJSONs         { get; }   // 最新一日 BWIBBU_ALL，AsNoTracking
+    public IQueryable<Instrument>        Instruments        { get; }
+    public IQueryable<DailyPrice>        Prices             { get; }
+    public IQueryable<WatchlistEntry>    Watchlist          { get; }
+    public IQueryable<Holding>           Holdings           { get; }
+    public IQueryable<InstitutionalFlow> InstitutionalFlows { get; }   // 三大法人買賣超（股數）
+    public IReadOnlyList<PositionValuation> Positions       { get; }   // 持股以最新價估值，見下
+    public CancellationToken             __ct               { get; }   // 供迴圈改寫插入的取消檢查使用
 }
 ```
-
-以 `CSharpScript.Create<object>(code, options, typeof(QueryGlobals))` 編譯（REQ-QRY-1、REQ-QRY-3）。
-ScriptOptions：參考 `System.Runtime`、`System.Linq`、`System.Linq.Queryable`、`System.Collections`、`TwStock.Core`；Imports `System`、`System.Linq`、`System.Collections.Generic`、`TwStock.Core.Models`；`AllowUnsafe = false`。
-
+以 `CSharpScript.Create<object>(code, options, typeof(QueryGlobals))` 編譯（REQ-QRY-1、REQ-QRY-3）。查詢可為單一運算式或含 `return` 的陳述式區塊。
+ScriptOptions：參考 `System.Private.CoreLib`（`typeof(object).Assembly`）、`System.Runtime`、`System.Collections`、`System.Linq`、`System.Linq.Queryable`、`TwStock.Core`、`TwStock.Query`；Imports `System`、`System.Linq`、`System.Collections.Generic`、`TwStock.Core.Models`、`TwStock.Core.Portfolio`；`AllowUnsafe = false`、Release 最佳化、不輸出除錯資訊。
+`Positions` 是 `PortfolioService.GetAsync()` 的結果（與投資組合頁相同的計算）：每檔持股一列，含 Code、Name、Type、Market、IsEtf、Shares、Price、Change、MarketValue、Weight、AverageCost、UnrealizedPnl、ReturnPercent、PEratio、DerivedEps、QuoteDate 等。它在建立資料來源時算好，是記憶體中的清單，不經 EF Core 轉譯；沒有價格的持股不在其中。
+`EfQueryDataSourceFactory` 每次執行建立一個 `AppDbContext`，執行完即釋放。一般模式下 `IQueryable` 直接對 SQLite；「在記憶體中執行」模式（REQ-STO-5）先把各資料表 `ToListAsync` 後以 `AsQueryable()` 提供。
 ### 9.2 安全檢查（REQ-QRY-9）
-
-只限制參考組件不夠，因為 `System.IO.File` 等型別也在 `System.Runtime` 中。因此編譯後再以語意模型檢查：
-- 走訪語法樹中每個名稱、成員存取、物件建立節點，取得符號。
-- 符號所屬命名空間以 `System.IO`、`System.Diagnostics`、`System.Net`、`System.Reflection`、`System.Runtime.InteropServices`、`System.Threading`（`CancellationToken` 除外）、`Microsoft.Win32` 開頭時拒絕。
-- 拒絕 `typeof(...).Assembly`、`dynamic`、`unsafe`、`#r`、`#load` 指令。
-- 違規時以 REQ-QRY-5 的格式回報行列號。
-
+只限制參考組件不夠，因為 `System.IO.File` 等型別也在核心程式庫中。因此先以原文編譯（錯誤位置對應使用者輸入，REQ-QRY-5），編譯成功後再以語意模型檢查（`QuerySafety`）：
+- 走訪每個 `SimpleNameSyntax`、`ObjectCreationExpressionSyntax`、`ImplicitObjectCreationExpressionSyntax`，以 `GetSymbolInfo` 取得符號（含候選符號），找出所屬型別。
+- 封鎖的命名空間（含子命名空間）：`System.IO`、`System.Net`、`System.Diagnostics`、`System.Reflection`、`System.Runtime`、`System.Threading`、`System.Security`、`System.Linq.Expressions`、`System.Resources`、`System.CodeDom`、`Microsoft`。
+- 封鎖的型別：`System.Environment`、`AppDomain`、`AppContext`、`Activator`、`Type`、`GC`、`Console`、`Delegate`、`MulticastDelegate`、`RuntimeTypeHandle`、`TypedReference`。因此 `typeof(x).Assembly` 會被拒絕。
+- 封鎖的方法：`GetType`、`MemberwiseClone`、`Finalize`；封鎖 `dynamic`、`#r`、`#load`。`unsafe` 因 `AllowUnsafe = false` 無法編譯。
+- 例外：`System.Threading.CancellationToken` 允許。
+- 違規時回報 1 起算的行列號（`QueryDiagnostic`），同一位置只報一次，且查詢不執行。
 這是防誤用的限制，不是沙箱（需求第 9 節設計備註）。
-
 ### 9.3 取消與逾時（REQ-QRY-6、REQ-QRY-10）
-
-- 在背景執行緒執行（`Task.Run`）。
-- 以 `CSharpSyntaxRewriter` 在每個 `for`、`foreach`、`while`、`do` 迴圈本體開頭插入 `__ct.ThrowIfCancellationRequested();`。
-- 結果若為 `IEnumerable`，在主機端逐列列舉並在每列檢查取消，最多取 10,001 列（REQ-QRY-16）。
-- `IQueryable` 結果以 `ToListAsync(ct)` 交給 EF Core，SQL 端可被取消。
-- 逾時預設 10 秒，以 `CancellationTokenSource.CancelAfter` 實作。
-
+- 通過檢查後，`LoopCancellationRewriter`（`CSharpSyntaxRewriter`）在每個 `for`、`foreach`、`while`、`do` 迴圈本體開頭插入 `__ct.ThrowIfCancellationRequested();`（單一陳述式本體會包成區塊，巢狀迴圈也會處理），再以改寫後的文字重新編譯執行。
+- 在背景執行緒執行（`Task.Run`），逾時預設 10 秒（`QueryOptions.Timeout`），以連結呼叫端權杖的 `CancellationTokenSource.CancelAfter` 實作。
+- 若查詢不理會取消（例如一個很久的 SQL 陳述式），主機最多再等 2 秒（`WaitAsync`），之後放棄該工作並回報逾時。
+- 使用者按「取消」為 `Cancelled`；時間到為 `Timeout`。兩者都不會讓應用程式停住。
 ### 9.4 EF Core 轉譯（REQ-STO-5）
-
-查詢對 `IQueryable` 組合，EF Core 能轉譯的部分在 SQLite 執行。若 EF Core 擲出「無法轉譯」的 `InvalidOperationException`，主控台顯示原因並提供「改在記憶體中執行」按鈕；按下後以 `AsEnumerable()` 版本的集合重新執行。
-
-### 9.5 結果呈現（REQ-QRY-7、REQ-QRY-12）
-
-`ResultTableBuilder` 以反射取得 T 的公開屬性作為欄位（此反射在主機端，不受 9.2 限制）。匿名型別同樣適用。純量結果顯示單一值。
-匯出 CSV：UTF-8 含 BOM，Excel 可直接開啟中文；匯出 JSON：System.Text.Json，`JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 讓中文不被跳脫。
-
-### 9.6 編輯器
-
-v1 使用 `<textarea>` 加等寬字型與 Tab 縮排處理；F5 與 Ctrl+Enter 執行（REQ-QRY-3）。自動完成（REQ-QRY-13，選用）列入後續任務，候選方案為 Monaco Editor（MIT）。
-內建範例（REQ-QRY-14）：需求文件的 `STOCKJSONs` 範例，以及：
-
+查詢對 `IQueryable` 組合，EF Core 能轉譯的部分在 SQLite 執行。若例外（解開 `TargetInvocationException` 與單一內部例外的 `AggregateException` 後）是訊息含 "could not be translated" 的 `InvalidOperationException`，結果為 `TranslationError`，頁面顯示原因與「改在記憶體中執行」按鈕；按下後以記憶體資料來源重新執行。頁面上也有「在記憶體中執行」核取方塊可直接選用。
+### 9.5 結果呈現（REQ-QRY-7、REQ-QRY-12、REQ-QRY-16）
+`QueryEngine.Materialize` 把回傳值轉成 `QueryResult`：
+- `null`：`Empty`。字串或非 `IEnumerable`：`Scalar`，顯示單一值（例如 `Holdings.Count()`）。
+- 序列：`Table`。元素型別取自 `IEnumerable<T>`；若為 `object` 則以第一個非 null 元素的型別為準。簡單型別（基本型別、列舉、`string`、`decimal`、日期時間、`Guid` 等，含 Nullable）為單一 "Value" 欄；其他型別（含匿名型別）以反射取公開可讀、無索引參數的屬性，依宣告順序成為欄位。此反射在主機端，不受 9.2 限制。
+- 逐列列舉，每列檢查取消。最多保留 10,000 列顯示（`MaxRows`），繼續計數到 1,000,000 列（`MaxCount`）以回報總數；`Truncated` 表示有截斷，頁面顯示「顯示 X／共 Y 列」。剛好 10,000 列不算截斷。
+- 失敗結果：`CompileError`（含所有錯誤的行列號）、`Blocked`、`RuntimeError`（例外型別與訊息）、`Timeout`、`TranslationError`、`Cancelled`。每個結果都附執行時間。
+結果表格用 `DataTable`（投資組合頁共用）：點欄名排序，再點一次反向；數值欄第一次點為由大到小；null 一律排在最後；欄名按鈕有 `aria-sort`。數字以千分位顯示，null 顯示「—」。
+尚未實作：CSV（UTF-8 含 BOM）與 JSON（`UnsafeRelaxedJsonEscaping`）匯出、查詢儲存與 `.linq` 匯入匯出（T-19 剩餘部分）。
+### 9.6 編輯器與範例
+v1 使用 `<textarea>` 加等寬字型，Tab 插入 4 個空白；F5 與 Ctrl+Enter 執行（`wwwroot/js/query.js` 呼叫頁面的 `[JSInvokable]` 方法，REQ-QRY-3）；執行中按鈕停用並顯示「取消」。自動完成（REQ-QRY-13，選用）列入後續任務，候選方案為 Monaco Editor（MIT）。
+內建範例（`QuerySamples`，REQ-QRY-14；標題為 UI 資源鍵，隨語言切換），頁面開啟時載入第一個：
+- 持股依市值排序：`Positions` 依 `MarketValue` 由大到小，含張數（`Shares / 1000m`）與權重百分比。
+- 檔數統計：`Positions` 依 `Type` 分組，列出檔數與市值合計。
+- 高殖利率：需求文件的 `STOCKJSONs` 範例（本益比 < 30 且殖利率 > 5，依殖利率排序，REQ-QRY-15）。
+- 持股殖利率：`Holdings` 以代碼聯結 `STOCKJSONs`（REQ-PF-12）。
+- ETF 清單：`Instruments.Where(i => i.Type == InstrumentType.Etf).OrderBy(i => i.Code)`。
+- 持股檔數：`Holdings.Count()`（純量）。
 ```csharp
-from h in Holdings
-join p in Prices.Where(x => x.Date == Prices.Max(y => y.Date)) on h.Code equals p.Code
-orderby h.Shares * p.Close descending
-select new { h.Code, h.Shares, p.Close, MarketValue = h.Shares * p.Close }
+from p in Positions
+orderby p.MarketValue descending
+select new { p.Code, p.Name, p.Type, p.Shares, Lots = p.Shares / 1000m, p.Price, p.MarketValue, Weight = Math.Round(p.Weight * 100, 2) }
 ```
-
 ## 10. 介面（TwStock.UI）
 
 ### 10.1 頁面與路由（REQ-UI-1、REQ-UI-2）

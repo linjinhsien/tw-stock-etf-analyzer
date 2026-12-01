@@ -87,23 +87,27 @@
   `MarketRefreshService`、`QuoteHub`。
   需求：INS-2、DAT-4、DAT-9、NFR-1
   驗證：以假時鐘測試交易時段內才更新即時報價。
+  進度：部分完成。`MarketRefreshService` 已在啟動時執行一次每日參考資料更新（商品、本益比、收盤價），也可由投資組合頁的「更新」按鈕觸發，並回報執行中、完成時間與錯誤。交易時段的即時報價迴圈與 `QuoteHub` 尚未實作。
 
 ## 階段 4：查詢主控台
 
-- [ ] **T-17 Roslyn 主機**
+- [x] **T-17 Roslyn 主機**
   `QueryGlobals`、ScriptOptions、編譯錯誤行列號、背景執行。
   需求：QRY-1～QRY-5、QRY-8、QRY-10
   驗證：需求文件的範例查詢以樣本資料得到正確排序結果（QRY-15）。
+  完成：`QueryEngine`、`QueryGlobals`（另加 `InstitutionalFlows` 與 `Positions`）、`EfQueryDataSourceFactory`；見 design §9.1。
 
-- [ ] **T-18 安全檢查與取消**
+- [x] **T-18 安全檢查與取消**
   語意模型封鎖清單、迴圈插入取消檢查、10 秒逾時、10,000 列上限。
   需求：QRY-6、QRY-9、QRY-16
   驗證：`System.IO.File.ReadAllText`、`Process.Start`、`new HttpClient()`、`typeof(x).Assembly` 皆被拒絕；`while(true){}` 在逾時後停止。
+  完成：`QuerySafety`、`LoopCancellationRewriter`、10 秒逾時、10,000 列上限；見 design §9.2、§9.3。
 
 - [ ] **T-19 EF 轉譯與結果呈現**
   無法轉譯時提示並可改在記憶體執行；`ResultTableBuilder`；CSV（UTF-8 BOM）與 JSON 匯出；查詢儲存、開啟、`.linq` 匯入匯出。
   需求：QRY-7、QRY-11、QRY-12、QRY-14、STO-5、PF-12
   驗證：匿名型別欄位正確；CSV 以 BOM 開頭；Holdings 聯結範例可執行。
+  進度：部分完成。已完成：無法轉譯時提示並可改在記憶體執行、結果表格（匿名型別欄位、純量、可排序）、內建範例（含 Holdings 聯結、Positions 檔數統計）。尚未完成：CSV／JSON 匯出、查詢儲存與開啟、`.linq` 匯入匯出。
 
 ## 階段 5：介面
 
@@ -124,10 +128,12 @@
 - [ ] **T-23 自選股與投資組合頁**
   需求：WL-2、WL-3、PF-4、PF-8、PF-10、PF-11、PF-14、PF-16、PF-17
   驗證：手動新增 00955 以張輸入；重新匯入顯示差異且保留手動項目。
+  進度：部分完成。投資組合頁已顯示持股檔數（個股／ETF 分計）、有報價與未報價檔數、依市值排序且可點欄名排序的持股表（PF-8、PF-10）。自選股頁、手動新增、重新匯入差異尚未完成。
 
 - [ ] **T-24 查詢主控台頁、BWIBBU 表格頁、設定頁**
   需求：QRY-3、QRY-13（選用）、DAT-5、UI-5、STO-7、STO-8
   驗證：F5／Ctrl+Enter 執行；設定變更立即生效；備份成功。
+  進度：部分完成。查詢主控台頁已完成（範例選單、F5／Ctrl+Enter、取消、在記憶體中執行、錯誤行列號、結果表格）。BWIBBU 表格頁、設定頁尚未完成。
 
 ## 階段 6：收尾
 
