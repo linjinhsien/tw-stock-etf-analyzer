@@ -103,7 +103,7 @@
   驗證：`System.IO.File.ReadAllText`、`Process.Start`、`new HttpClient()`、`typeof(x).Assembly` 皆被拒絕；`while(true){}` 在逾時後停止。
   完成：`QuerySafety`、`LoopCancellationRewriter`、10 秒逾時、10,000 列上限；見 design §9.2、§9.3。
 
-- [ ] **T-19 EF 轉譯與結果呈現**
+- [x] **T-19 EF 轉譯與結果呈現**
   無法轉譯時提示並可改在記憶體執行；`ResultTableBuilder`；CSV（UTF-8 BOM）與 JSON 匯出；查詢儲存、開啟、`.linq` 匯入匯出。
   需求：QRY-7、QRY-11、QRY-12、QRY-14、STO-5、PF-12
   驗證：匿名型別欄位正確；CSV 以 BOM 開頭；Holdings 聯結範例可執行。

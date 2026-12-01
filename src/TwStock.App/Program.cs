@@ -27,6 +27,7 @@ internal static class Program
         builder.Services.AddTwStockHttp();
         builder.Services.AddTwStockProviders();
         builder.Services.AddSingleton(sp => new QueryEngine(sp.GetRequiredService<TwStock.Core.Abstractions.IQueryDataSourceFactory>()));
+        builder.Services.AddSingleton(sp => new QueryLibrary(sp.GetRequiredService<TwStock.Core.Abstractions.IQueryRepository>()));
         builder.Services.AddSingleton<MainForm>();
 
         using var host = builder.Build();
