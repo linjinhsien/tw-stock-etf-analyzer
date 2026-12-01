@@ -1,0 +1,11 @@
+@using TwStock.Core.Models
+@inject IStringLocalizer<SharedResource> L
+@* Marks ETFs. Stocks get no tag (REQ-INS-1, REQ-PF-8). *@
+@if (Type == InstrumentType.Etf)
+{
+    <span class="etf-tag" title="@L["Term_Etf"]">@L["Term_Etf"]</span>
+}
+
+@code {
+    [Parameter] public InstrumentType Type { get; set; } = InstrumentType.Stock;
+}

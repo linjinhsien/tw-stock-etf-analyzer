@@ -1,0 +1,34 @@
+@inject IStringLocalizer<SharedResource> L
+@* Loading, empty and error panel used by every component and page that loads data (REQ-NFR-5). Ready renders nothing. *@
+@switch (State)
+{
+    case ViewState.Loading:
+        <div class="state-panel state-loading" role="status" aria-busy="true" data-state="loading">@L["Loading"]</div>
+        break;
+    case ViewState.Empty:
+        <div class="state-panel state-empty" role="status" data-state="empty">@(Message ?? L["State_Empty"])</div>
+        break;
+    case ViewState.Error:
+        <div class="state-panel state-error" role="alert" data-state="error">
+            <span>@L["State_Error"]</span>
+            @if (!string.IsNullOrEmpty(Message))
+            {
+                <span class="state-detail">@Message</span>
+            }
+            @if (OnRetry.HasDelegate)
+            {
+                <button type="button" class="lang-btn" @onclick="OnRetry">@L["State_Retry"]</button>
+            }
+        </div>
+        break;
+}
+
+@code {
+    [Parameter] public ViewState State { get; set; } = ViewState.Loading;
+
+    /// <summary>Detail text: replaces the default text when empty, and is shown under the error title.</summary>
+    [Parameter] public string? Message { get; set; }
+
+    /// <summary>When set, the error panel shows a retry button.</summary>
+    [Parameter] public EventCallback OnRetry { get; set; }
+}

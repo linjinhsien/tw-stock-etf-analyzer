@@ -1,0 +1,11 @@
+@* One labelled state of a component in the catalog (design 10.6). *@
+<section class="card catalog-story" data-story="@Id">
+    <h3 class="catalog-story-title">@Title</h3>
+    <div class="catalog-story-body">@ChildContent</div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

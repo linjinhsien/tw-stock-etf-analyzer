@@ -1,0 +1,44 @@
+@inject IStringLocalizer<SharedResource> L
+@* Text area with Run and Cancel for the query console (REQ-QRY-3). It only edits and raises events; running a query is the page's job (T-17).
+   Ctrl+Enter runs. F5 and Tab handling need JavaScript and stay in the page. *@
+<section class="card query-editor" data-state="@StateName">
+    <textarea spellcheck="false" rows="8" aria-label="@L["Nav_Query"]" placeholder="@L["Query_Placeholder"]"
+              value="@Code" @oninput="OnInput" @onkeydown="OnKeyDown"></textarea>
+    <div class="query-actions">
+        <button type="button" class="action-btn" disabled="@(Running || string.IsNullOrWhiteSpace(Code))" @onclick="RunAsync">
+            @(Running ? L["Query_Running"] : L["Query_Run"])
+        </button>
+        @if (Running)
+        {
+            <button type="button" class="lang-btn" @onclick="OnCancel">@L["Query_Cancel"]</button>
+        }
+        <span class="muted">@L["Editor_Shortcut"]</span>
+    </div>
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <p class="state-error" role="alert">@Error</p>
+    }
+</section>
+
+@code {
+    [Parameter] public string Code { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> CodeChanged { get; set; }
+    [Parameter] public EventCallback<string> OnRun { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public bool Running { get; set; }
+
+    /// <summary>Error text from the last run, shown under the editor.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    private string StateName => Running ? "running" : !string.IsNullOrEmpty(Error) ? "error" : string.IsNullOrWhiteSpace(Code) ? "empty" : "ready";
+
+    private Task OnInput(ChangeEventArgs e)
+    {
+        Code = e.Value?.ToString() ?? string.Empty;
+        return CodeChanged.InvokeAsync(Code);
+    }
+
+    private Task OnKeyDown(KeyboardEventArgs e) => e.CtrlKey && e.Key == "Enter" ? RunAsync() : Task.CompletedTask;
+
+    private Task RunAsync() => Running || string.IsNullOrWhiteSpace(Code) ? Task.CompletedTask : OnRun.InvokeAsync(Code);
+}

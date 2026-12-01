@@ -1,3 +1,93 @@
-@* Route is declared in Catalog.razor.cs and exists only in Debug builds (REQ-CMP-5). *@
+@using TwStock.Core.Models
+@using TwStock.Core.Portfolio
+@using TwStock.UI.Components
+@inject IStringLocalizer<SharedResource> L
+@* Route is declared in Catalog.razor.cs and exists only in Debug builds (REQ-CMP-5). Every story uses SampleData; no provider is injected (REQ-CMP-4).
+   Switching language re-renders the layout, which resets the selected component. *@
+<div class="page-head">
+    <h1 class="page-title">@L["Catalog_Title"]</h1>
+    <LanguageSwitcher />
+</div>
+<p class="muted">@L["Catalog_Note"]</p>
+<div class="catalog">
+    <nav class="catalog-nav" aria-label="@L["Catalog_Components"]">
+        <ul class="nav-list">
+            @foreach (var name in ComponentNames)
+            {
+                var n = name;
+                <li>
+                    <button type="button" class="nav-link @(n == _selected ? "active" : null)" aria-current="@(n == _selected ? "true" : null)"
+                            data-component="@n" @onclick="() => _selected = n">@L[$"Catalog_Component_{n}"]</button>
+                </li>
+            }
+        </ul>
+    </nav>
+    <div class="catalog-stories" data-component="@_selected">
+        @switch (_selected)
+        {
+            case "PriceCard":
+                <CatalogStory Id="up" Title="@L["Catalog_State_Up"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" Price="SampleData.Price" Change="SampleData.Up" ChangePercent="SampleData.UpPercent" /></CatalogStory>
+                <CatalogStory Id="down" Title="@L["Catalog_State_Down"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" Price="SampleData.Price" Change="SampleData.Down" ChangePercent="SampleData.DownPercent" /></CatalogStory>
+                <CatalogStory Id="flat" Title="@L["Catalog_State_Flat"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" Price="SampleData.Price" Change="0m" ChangePercent="0m" /></CatalogStory>
+                <CatalogStory Id="stock" Title="@L["Catalog_State_Stock"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" Type="InstrumentType.Stock" Price="SampleData.Price" Change="SampleData.Up" ChangePercent="SampleData.UpPercent" /></CatalogStory>
+                <CatalogStory Id="etf" Title="@L["Catalog_State_Etf"]"><PriceCard Code="@SampleData.Etf.Code" Name="@SampleData.Etf.Name" Type="InstrumentType.Etf" Price="40.00m" Change="SampleData.Down" ChangePercent="SampleData.DownPercent" /></CatalogStory>
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" State="ViewState.Loading" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" State="ViewState.Empty" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><PriceCard Code="@SampleData.Stock.Code" Name="@SampleData.Stock.Name" State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></CatalogStory>
+                break;
+            case "ChangeBadge":
+                <CatalogStory Id="up" Title="@L["Catalog_State_Up"]"><ChangeBadge Change="SampleData.Up" Percent="SampleData.UpPercent" /></CatalogStory>
+                <CatalogStory Id="down" Title="@L["Catalog_State_Down"]"><ChangeBadge Change="SampleData.Down" Percent="SampleData.DownPercent" /></CatalogStory>
+                <CatalogStory Id="flat" Title="@L["Catalog_State_Flat"]"><ChangeBadge Change="0m" Percent="0m" /></CatalogStory>
+                break;
+            case "IndicatorChart":
+                <CatalogStory Id="ready" Title="@L["Catalog_State_Ready"]"><IndicatorChart Title="@L["Catalog_SampleChart"]" Spec="SampleData.Chart" /></CatalogStory>
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><IndicatorChart State="ViewState.Loading" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><IndicatorChart State="ViewState.Empty" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><IndicatorChart State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></CatalogStory>
+                break;
+            case "DataGrid":
+                <CatalogStory Id="ready" Title="@L["Catalog_State_Ready"]"><DataGrid T="PositionValuation" Columns="SampleData.GridColumns" Items="SampleData.Positions" /></CatalogStory>
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><DataGrid T="PositionValuation" Columns="SampleData.GridColumns" State="ViewState.Loading" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><DataGrid T="PositionValuation" Columns="SampleData.GridColumns" Items="@([])" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><DataGrid T="PositionValuation" Columns="SampleData.GridColumns" State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></CatalogStory>
+                break;
+            case "AlertList":
+                <CatalogStory Id="ready" Title="@L["Catalog_State_Ready"]"><AlertList Alerts="SampleData.Alerts" /></CatalogStory>
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><AlertList State="ViewState.Loading" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><AlertList Alerts="@([])" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><AlertList State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></CatalogStory>
+                break;
+            case "EtfTag":
+                <CatalogStory Id="etf" Title="@L["Catalog_State_Etf"]"><EtfTag Type="InstrumentType.Etf" /></CatalogStory>
+                <CatalogStory Id="stock" Title="@L["Catalog_State_Stock"]"><EtfTag Type="InstrumentType.Stock" /></CatalogStory>
+                break;
+            case "HoldingRow":
+                <CatalogStory Id="stock" Title="@L["Catalog_State_Stock"]"><table class="data-table"><tbody><HoldingRow Position="SampleData.StockPosition" /></tbody></table></CatalogStory>
+                <CatalogStory Id="etf" Title="@L["Catalog_State_Etf"]"><table class="data-table"><tbody><HoldingRow Position="SampleData.EtfPosition" /></tbody></table></CatalogStory>
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><table class="data-table"><tbody><HoldingRow State="ViewState.Loading" /></tbody></table></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><table class="data-table"><tbody><HoldingRow State="ViewState.Empty" /></tbody></table></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><table class="data-table"><tbody><HoldingRow State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></tbody></table></CatalogStory>
+                break;
+            case "QueryEditor":
+                <CatalogStory Id="ready" Title="@L["Catalog_State_Ready"]"><QueryEditor Code="@SampleData.QueryCode" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><QueryEditor /></CatalogStory>
+                <CatalogStory Id="running" Title="@L["Catalog_State_Running"]"><QueryEditor Code="@SampleData.QueryCode" Running="true" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><QueryEditor Code="@SampleData.QueryCode" Error="@SampleData.QueryError" /></CatalogStory>
+                break;
+            case "StatePanel":
+                <CatalogStory Id="loading" Title="@L["Catalog_State_Loading"]"><StatePanel State="ViewState.Loading" /></CatalogStory>
+                <CatalogStory Id="empty" Title="@L["Catalog_State_Empty"]"><StatePanel State="ViewState.Empty" /></CatalogStory>
+                <CatalogStory Id="error" Title="@L["Catalog_State_Error"]"><StatePanel State="ViewState.Error" Message="@L["Catalog_SampleError"]" /></CatalogStory>
+                break;
+        }
+    </div>
+</div>
 
-<PlaceholderPage TitleKey="Nav_Catalog" TaskId="T-20" />
+@code {
+    /// <summary>Component names in menu order; each has a <c>Catalog_Component_{name}</c> resource.</summary>
+    public static IReadOnlyList<string> ComponentNames { get; } =
+        ["PriceCard", "ChangeBadge", "IndicatorChart", "DataGrid", "AlertList", "EtfTag", "HoldingRow", "QueryEditor", "StatePanel"];
+
+    private string _selected = ComponentNames[0];
+}

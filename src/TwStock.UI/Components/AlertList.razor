@@ -1,0 +1,34 @@
+@using System.Globalization
+@using TwStock.Core.Analysis
+@inject IStringLocalizer<SharedResource> L
+@* Smart alerts with date, kind, priority and reason (REQ-TA-3). Text comes from Alert_{Rule} and Alert_{Rule}_Desc. *@
+@if (EffectiveState != ViewState.Ready)
+{
+    <StatePanel State="EffectiveState" Message="@Message" OnRetry="OnRetry" />
+}
+else
+{
+    <ul class="alert-list">
+        @foreach (var a in Alerts!)
+        {
+            <li class="alert-item kind-@a.Kind.ToString().ToLowerInvariant() priority-@a.Priority" data-rule="@a.Rule">
+                <div class="alert-head">
+                    <span class="alert-kind">@L[$"AlertKind_{a.Kind}"]</span>
+                    <strong>@L[$"Alert_{a.Rule}"]</strong>
+                    <span class="muted num">@a.Date.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)</span>
+                    <span class="muted">@L[$"Alert_Priority_{Math.Clamp(a.Priority, 1, 3)}"]</span>
+                </div>
+                <p class="alert-desc">@L[$"Alert_{a.Rule}_Desc", a.Args.Cast<object>().ToArray()]</p>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<Alert>? Alerts { get; set; }
+    [Parameter] public ViewState State { get; set; } = ViewState.Ready;
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    private ViewState EffectiveState => State != ViewState.Ready ? State : Alerts is { Count: > 0 } ? ViewState.Ready : ViewState.Empty;
+}

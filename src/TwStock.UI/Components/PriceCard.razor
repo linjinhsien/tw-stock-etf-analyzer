@@ -1,0 +1,30 @@
+@using TwStock.Core.Models
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+<section class="card price-card" aria-label="@Code @Name" data-state="@State.ToString().ToLowerInvariant()">
+    <div class="card-title">
+        <span class="num">@Code</span> @Name <EtfTag Type="Type" />
+    </div>
+    @if (State == ViewState.Ready)
+    {
+        <div class="card-value num @ChangeDirections.Css(ChangeDirections.Of(Change, ChangePercent))">@(Price?.ToString("N2", CultureInfo.CurrentCulture) ?? "—")</div>
+        <ChangeBadge Change="Change" Percent="ChangePercent" />
+    }
+    else
+    {
+        <StatePanel State="State" Message="@Message" />
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Code { get; set; } = string.Empty;
+    [Parameter] public string Name { get; set; } = string.Empty;
+    [Parameter] public InstrumentType Type { get; set; } = InstrumentType.Stock;
+    [Parameter] public decimal? Price { get; set; }
+    [Parameter] public decimal? Change { get; set; }
+    [Parameter] public decimal? ChangePercent { get; set; }
+    [Parameter] public ViewState State { get; set; } = ViewState.Ready;
+
+    /// <summary>Detail shown by the error panel.</summary>
+    [Parameter] public string? Message { get; set; }
+}

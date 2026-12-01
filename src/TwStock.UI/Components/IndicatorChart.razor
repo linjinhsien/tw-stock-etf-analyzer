@@ -1,0 +1,87 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject IStringLocalizer<SharedResource> L
+@* Chart.js canvas for price, KD and MACD charts (REQ-TA-7). Not-ready states show a StatePanel instead of the canvas. *@
+<div class="indicator-chart" data-state="@EffectiveState.ToString().ToLowerInvariant()">
+    @if (EffectiveState == ViewState.Ready)
+    {
+        <div class="chart-box">
+            <canvas id="@_canvasId" role="img" aria-label="@L["Chart_Aria", Title]"></canvas>
+        </div>
+    }
+    else
+    {
+        <StatePanel State="EffectiveState" Message="@Message" />
+    }
+</div>
+
+@code {
+    private readonly string _canvasId = "chart-" + Guid.NewGuid().ToString("N");
+    private ChartInterop? _interop;
+    private ChartInterop Interop => _interop ??= new ChartInterop(JS);
+    // Serializes JS calls: a parameter change can arrive while the first render call is still in flight.
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private bool _live;
+    private ChartSpec? _drawn;
+
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public ChartSpec? Spec { get; set; }
+    [Parameter] public ViewState State { get; set; } = ViewState.Ready;
+    [Parameter] public string? Message { get; set; }
+
+    private ViewState EffectiveState => State != ViewState.Ready ? State : Spec is { Series.Count: > 0 } ? ViewState.Ready : ViewState.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await _gate.WaitAsync();
+        try
+        {
+            if (EffectiveState == ViewState.Ready && Spec is { } spec)
+            {
+                if (!_live)
+                {
+                    await Interop.RenderAsync(_canvasId, spec);
+                    _live = true;
+                }
+                else if (!ReferenceEquals(_drawn, spec))
+                {
+                    await Interop.UpdateAsync(_canvasId, spec);
+                }
+                _drawn = spec;
+            }
+            else if (_live)
+            {
+                await Interop.DestroyAsync(_canvasId);
+                _live = false;
+                _drawn = null;
+            }
+        }
+        catch (JSException)
+        {
+            // The chart is optional; the rest of the page keeps working.
+        }
+        catch (InvalidOperationException)
+        {
+            // No JS runtime (pre-rendering).
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (_live)
+            {
+                await Interop.DestroyAsync(_canvasId);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        await Interop.DisposeAsync();
+    }
+}

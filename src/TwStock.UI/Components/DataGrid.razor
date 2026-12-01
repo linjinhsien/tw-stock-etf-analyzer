@@ -1,0 +1,124 @@
+@typeparam T
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@inject IStringLocalizer<SharedResource> L
+@* Typed grid with sorting, text filter and virtual scrolling (design 10.2). Header buttons and the filter box are keyboard operable (REQ-NFR-6). *@
+@if (State != ViewState.Ready)
+{
+    <StatePanel State="State" Message="@Message" OnRetry="OnRetry" />
+}
+else if (Items is not { Count: > 0 })
+{
+    <StatePanel State="ViewState.Empty" />
+}
+else
+{
+    <div class="data-grid">
+        @if (Filterable)
+        {
+            <input type="search" class="grid-filter" aria-label="@L["Grid_Filter"]" placeholder="@L["Grid_FilterPlaceholder"]"
+                   value="@_filter" @oninput="OnFilter" />
+        }
+        <div class="table-wrap" tabindex="0">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        @for (var i = 0; i < Columns.Count; i++)
+                        {
+                            var index = i;
+                            <th class="@(IsNumeric(index) ? "num" : null)" aria-sort="@AriaSort(index)">
+                                <button type="button" class="sort-btn" @onclick="() => SortBy(index)">
+                                    @Columns[i].Header<span class="sort-mark" aria-hidden="true">@Mark(index)</span>
+                                </button>
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    <Virtualize Items="_view" Context="row" ItemSize="@ItemSize" SpacerElement="tr">
+                        <tr>
+                            @for (var i = 0; i < Columns.Count; i++)
+                            {
+                                var value = Columns[i].Value(row);
+                                <td class="@CellClass(i, value)">@FormatCell(i, value)</td>
+                            }
+                        </tr>
+                    </Virtualize>
+                </tbody>
+            </table>
+        </div>
+        @if (_view.Count == 0)
+        {
+            <p class="muted" role="status" data-state="nomatch">@L["State_NoMatch"]</p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DataGridColumn<T>> Columns { get; set; } = [];
+    [Parameter] public IReadOnlyList<T>? Items { get; set; }
+    [Parameter] public ViewState State { get; set; } = ViewState.Ready;
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+    [Parameter] public bool Filterable { get; set; } = true;
+
+    /// <summary>Row height in pixels, used to compute the visible window.</summary>
+    [Parameter] public float ItemSize { get; set; } = 36;
+
+    private int _sortColumn = -1;
+    private bool _descending;
+    private string _filter = string.Empty;
+    private List<T> _view = [];
+
+    protected override void OnParametersSet() => Rebuild();
+
+    private void Rebuild()
+    {
+        IEnumerable<T> rows = Items ?? [];
+        if (_filter.Length > 0)
+        {
+            rows = rows.Where(r => Enumerable.Range(0, Columns.Count)
+                .Any(i => FormatCell(i, Columns[i].Value(r)).Contains(_filter, StringComparison.CurrentCultureIgnoreCase)));
+        }
+        if (_sortColumn >= 0)
+        {
+            var c = _sortColumn;
+            // Nulls always last, in both directions.
+            var withValue = rows.Where(r => Columns[c].Value(r) is not null).ToList();
+            var withoutValue = rows.Where(r => Columns[c].Value(r) is null);
+            var sorted = _descending
+                ? withValue.OrderByDescending(r => Columns[c].Value(r), GridValueComparer.Instance)
+                : withValue.OrderBy(r => Columns[c].Value(r), GridValueComparer.Instance);
+            rows = sorted.Concat(withoutValue);
+        }
+        _view = rows.ToList();
+    }
+
+    private void OnFilter(ChangeEventArgs e)
+    {
+        _filter = e.Value?.ToString() ?? string.Empty;
+        Rebuild();
+    }
+
+    private void SortBy(int column)
+    {
+        _descending = _sortColumn == column ? !_descending : IsNumeric(column);
+        _sortColumn = column;
+        Rebuild();
+    }
+
+    private bool IsNumeric(int column) =>
+        (Items ?? []).Select(r => Columns[column].Value(r)).FirstOrDefault(v => v is not null) is decimal or double or float or int or long or short or byte;
+
+    private string FormatCell(int column, object? value) =>
+        Columns[column].Format is { } f ? f(value) : GridValueComparer.DefaultFormat(value);
+
+    private string? CellClass(int column, object? value)
+    {
+        var css = Columns[column].Css?.Invoke(value);
+        return IsNumeric(column) ? $"num {css}".Trim() : css;
+    }
+
+    private string Mark(int column) => column != _sortColumn ? string.Empty : _descending ? " ▼" : " ▲";
+    private string AriaSort(int column) => column != _sortColumn ? "none" : _descending ? "descending" : "ascending";
+}

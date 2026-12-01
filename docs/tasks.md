@@ -107,7 +107,7 @@
 
 ## 階段 5：介面
 
-- [ ] **T-20 共用元件與元件目錄**
+- [x] **T-20 共用元件與元件目錄**
   `PriceCard`、`ChangeBadge`、`IndicatorChart`、`DataGrid<T>`、`AlertList`、`EtfTag`、`HoldingRow`、`QueryEditor`、`StatePanel`；`chartInterop.js`；打包 Chart.js；`/catalog` 頁（僅 DEBUG）。
   需求：CMP-1～CMP-6、PLT-6、NFR-5、NFR-6
   驗證：bUnit 測試每個元件的各狀態與兩種語言；Release 建置不含 `/catalog`。

@@ -1,0 +1,33 @@
+@using TwStock.Core.Models
+@using TwStock.Core.Portfolio
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+@* One table row per holding with the REQ-PF-8 columns. Place it inside a tbody. Weight is a fraction (0 to 1). *@
+@if (State != ViewState.Ready || Position is null)
+{
+    <tr class="holding-row" data-state="@(State == ViewState.Ready ? "empty" : State.ToString().ToLowerInvariant())">
+        <td colspan="@ColumnCount"><StatePanel State="@(State == ViewState.Ready ? ViewState.Empty : State)" Message="@Message" /></td>
+    </tr>
+}
+else
+{
+    var p = Position;
+    <tr class="holding-row" data-code="@p.Code">
+        <td class="num">@p.Code</td>
+        <td>@p.Name <EtfTag Type="p.Type" /></td>
+        <td>@L[p.IsEtf ? "Type_Etf" : "Type_Stock"]</td>
+        <td class="num">@p.Shares.ToString("N0", CultureInfo.CurrentCulture)</td>
+        <td class="num">@p.Price.ToString("N2", CultureInfo.CurrentCulture)</td>
+        <td class="num"><ChangeBadge Change="p.Change" /></td>
+        <td class="num">@p.MarketValue.ToString("N0", CultureInfo.CurrentCulture)</td>
+        <td class="num">@p.Weight.ToString("P1", CultureInfo.CurrentCulture)</td>
+    </tr>
+}
+
+@code {
+    public const int ColumnCount = 8;
+
+    [Parameter] public PositionValuation? Position { get; set; }
+    [Parameter] public ViewState State { get; set; } = ViewState.Ready;
+    [Parameter] public string? Message { get; set; }
+}

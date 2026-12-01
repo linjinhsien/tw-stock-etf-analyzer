@@ -1,0 +1,33 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+@* Signed change and percent. Up is red, down is green (REQ-TA-4). *@
+@{
+    var direction = ChangeDirections.Of(Change, Percent);
+}
+<span class="change-badge @ChangeDirections.Css(direction)" data-direction="@ChangeDirections.Css(direction)" title="@L[$"Change_{direction}"]">
+    <span aria-hidden="true">@Arrow(direction)</span>
+    @if (Change is null && Percent is null)
+    {
+        <span class="num">—</span>
+    }
+    else
+    {
+        @if (Change is { } c)
+        {
+            <span class="num">@c.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture)</span>
+        }
+        @if (Percent is { } p)
+        {
+            <span class="num">@(Change is null ? string.Empty : "(")@p.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture)%@(Change is null ? string.Empty : ")")</span>
+        }
+    }
+</span>
+
+@code {
+    [Parameter] public decimal? Change { get; set; }
+
+    /// <summary>Change in percent units, e.g. 1.52 for +1.52%.</summary>
+    [Parameter] public decimal? Percent { get; set; }
+
+    private static string Arrow(ChangeDirection d) => d switch { ChangeDirection.Up => "▲", ChangeDirection.Down => "▼", _ => "–" };
+}
