@@ -116,13 +116,14 @@ ETF 配息（REQ-INS-7）：v1 不實作，保留 `IEtfDividendProvider` 介面�
 
 ### 5.1 備援鏈（REQ-DAT-1、REQ-DAT-2、REQ-DAT-3）
 
-`PriceHistoryService.GetAsync(code, range, ct)`：
-1. 從資料庫讀取已有日期（REQ-DAT-4）。
-2. 算出缺少的月份，略過休市日（REQ-DAT-10）。
-3. 依市場依序嘗試：上市 `TwseStockDay → Yahoo`；上櫃 `TpexTradingStock → Yahoo`。
-4. 每個提供者失敗時記錄（REQ-NFR-2），換下一個；結果記下 `Source`。
-5. 全部失敗：回傳 `Result.Failure(原因清單)`，UI 保留舊資料並顯示錯誤。
-6. 成功：upsert 到資料庫（REQ-STO-4）。
+`PriceHistoryService.GetAsync(instrument, from, to, ct)`（Core，只依賴介面）：
+1. 預期交易日 = `from`～`to` 扣除週末與已存休市日（REQ-DAT-10）；今天只在台北時間 14:30 之後才算預期。
+2. 從資料庫讀取已有日期，只抓「有缺日的月份」（REQ-DAT-4）。已結束、且在月底之後抓過的月份不再重抓，剩下的缺日視為停牌。
+3. 每個缺少的月份依 `Priority` 嘗試支援該市場的來源：上市 `TWSE STOCK_DAY → Yahoo`；上櫃 `TPEx tradingStock → Yahoo`。
+4. 某來源失敗（`MarketDataException`，已記錄，REQ-NFR-2）就換下一個；成功即 upsert（REQ-STO-4）並寫入抓取紀錄。
+5. 回傳資料庫中該區間的所有資料（含先前資料）、每次嘗試的結果、失敗月份與資料來源（每列的 `Source`）。全部失敗時舊資料照常回傳（REQ-DAT-3）。
+
+已確認的來源差異：TWSE `STOCK_DAY` 成交量含零股、盤後與鉅額；Yahoo 不含（2330 於 2026-11-02：4,117 萬股對 3,438 萬股）。收盤價一致。TPEx `tradingStock` 成交量單位為張，已換算為股。Yahoo 價格為浮點數，四捨五入至 2 位小數。
 
 ### 5.2 HTTP 管線（REQ-PLT-3、REQ-DAT-7）
 
@@ -367,5 +368,5 @@ bUnit 測試直接使用同一份 `SampleData`，確保目錄與測試一致（R
 | R-3 | 查詢主控台可執行任意 C# | 本機桌面程式、無連接埠、語意檢查；文件註明不是沙箱 |
 | R-4 | ISIN 清單 10 MB、Big5 | 每日一次、串流解析、存入資料庫 |
 | R-5 | `all_etf.txt` 欄位無官方文件 | 選用功能；以樣本測試鎖定對應，欄位異常時隱藏折溢價 |
-| R-6 | TPEx 成交量單位 | OpenAPI `tpex_mainboard_quotes` 的 `TradingShares` 已確認為股（00679B 為 12,984,000）。`tradingStock` 端點（T-13）仍需確認是否為仟股 |
+| R-6 | TPEx 成交量單位 | 已解決：OpenAPI `tpex_mainboard_quotes` 的 `TradingShares` 為股；`tradingStock` 的「成交張數」為張，乘以 1,000 |
 | R-7 | ETF 配息資料來源未定（REQ-INS-7） | v1 不做，保留介面 |

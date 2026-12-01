@@ -61,5 +61,23 @@ function Trim-Isin($mode, $name, [string[]]$keep) {
     Write-Output "$name : $((Get-Item (Join-Path $out $name)).Length) bytes"
 }
 
+# T-13 monthly history (November 2026), saved as returned.
+function Save-Raw($name, $url, [switch]$AllowError) {
+    Start-Sleep 3
+    $r = Invoke-WebRequest $url -TimeoutSec 120 -UserAgent 'tw-stock-etf-analyzer/0.1' -SkipHttpErrorCheck:$AllowError
+    [IO.File]::WriteAllBytes((Join-Path $out $name), $r.RawContentStream.ToArray())
+    Write-Output "$name : HTTP $($r.StatusCode), $($r.RawContentLength) bytes"
+}
+
+$p1 = [DateTimeOffset]::new(2026, 11, 1, 0, 0, 0, [TimeSpan]::FromHours(8)).ToUnixTimeSeconds()
+$p2 = [DateTimeOffset]::new(2026, 12, 1, 0, 0, 0, [TimeSpan]::FromHours(8)).ToUnixTimeSeconds()
+Save-Raw 'twse_stock_day_2330_202611.json' 'https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=2330&response=json'
+Save-Raw 'twse_stock_day_nodata.json' 'https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=20261101&stockNo=6488&response=json'
+Save-Raw 'tpex_trading_stock_00679B_202611.json' 'https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=00679B&date=2026/11/01&response=json'
+Save-Raw 'tpex_trading_stock_nodata.json' 'https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code=2330&date=2026/11/01&response=json'
+Save-Raw 'yahoo_chart_2330_202611.json' "https://query1.finance.yahoo.com/v8/finance/chart/2330.TW?period1=$p1&period2=$p2&interval=1d&includePrePost=false"
+Save-Raw 'yahoo_chart_00679B_202611.json' "https://query1.finance.yahoo.com/v8/finance/chart/00679B.TWO?period1=$p1&period2=$p2&interval=1d&includePrePost=false"
+Save-Raw 'yahoo_chart_notfound.json' "https://query1.finance.yahoo.com/v8/finance/chart/9999X.TW?period1=$p1&period2=$p2&interval=1d" -AllowError
+
 Trim-Isin 2 'isin_twse.html' @('0050', '0056', '00878', '2330', '006208')
 Trim-Isin 4 'isin_tpex.html' @('00679B', '00720B', '6488')

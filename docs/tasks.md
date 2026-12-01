@@ -68,7 +68,7 @@
   需求：INS-2、INS-3、DAT-4、DAT-5、DAT-10、L10N-5、L10N-6、TST-2
   驗證：以樣本解析；BWIBBU 不含 ETF；STOCK_DAY_ALL 含 ETF。
 
-- [ ] **T-13 歷史價格與備援鏈**
+- [x] **T-13 歷史價格與備援鏈**
   `TwseStockDayProvider`、`TpexTradingStockProvider`（確認仟股單位）、`YahooChartProvider`、`PriceHistoryService`（先讀庫、只抓缺少月份）。
   需求：DAT-1～DAT-4、DAT-10、NFR-4
   驗證：第一來源失敗時改用第二來源並記錄 Source；全部失敗時回傳原因且不清除舊資料。

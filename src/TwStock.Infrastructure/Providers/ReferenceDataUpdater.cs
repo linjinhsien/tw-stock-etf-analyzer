@@ -22,7 +22,7 @@ public sealed class ReferenceDataUpdater(
     ISettingsRepository settings,
     IFetchLogRepository fetchLog,
     TimeProvider time,
-    ILogger<ReferenceDataUpdater> logger)
+    ILogger<ReferenceDataUpdater> logger) : IHolidayCalendar
 {
     public const string Provider = "reference";
     public const string HolidaySettingPrefix = "Holidays:";
@@ -60,6 +60,8 @@ public sealed class ReferenceDataUpdater(
 
         return results;
     }
+
+    public Task<IReadOnlySet<DateOnly>> GetClosedDaysAsync(CancellationToken ct = default) => GetStoredHolidaysAsync(ct);
 
     /// <summary>Closed market days stored by <see cref="UpdateAsync"/>, for <see cref="TradingClock"/>.</summary>
     public async Task<IReadOnlySet<DateOnly>> GetStoredHolidaysAsync(CancellationToken ct = default)

@@ -1,12 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TwStock.Core.Abstractions;
+using TwStock.Core.Services;
 
 namespace TwStock.Infrastructure.Providers;
 
 public static class ProviderServiceCollectionExtensions
 {
-    /// <summary>Registers the list and snapshot providers (T-12) and the daily reference-data updater. Requires AddTwStockHttp and AddTwStockStorage.</summary>
+    /// <summary>Registers list, snapshot and price-history providers (T-12, T-13), the daily reference-data updater and the price-history service. Requires AddTwStockHttp and AddTwStockStorage.</summary>
     public static IServiceCollection AddTwStockProviders(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
@@ -16,6 +17,13 @@ public static class ProviderServiceCollectionExtensions
         services.AddSingleton<IDailyQuoteSnapshotProvider, TpexMainboardQuotesProvider>();
         services.AddSingleton<IHolidayProvider, TwseHolidayProvider>();
         services.AddSingleton<ReferenceDataUpdater>();
+        services.AddSingleton<IHolidayCalendar>(sp => sp.GetRequiredService<ReferenceDataUpdater>());
+
+        // Price history (T-13): exchange sources first, Yahoo as fallback.
+        services.AddSingleton<IPriceHistoryProvider, TwseStockDayProvider>();
+        services.AddSingleton<IPriceHistoryProvider, TpexTradingStockProvider>();
+        services.AddSingleton<IPriceHistoryProvider, YahooChartProvider>();
+        services.AddSingleton<PriceHistoryService>();
         return services;
     }
 }

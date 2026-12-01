@@ -46,4 +46,22 @@ public sealed class LiveTests
         Assert.Contains(instruments, i => i is { Code: "00679B", Type: InstrumentType.Etf, Market: Market.Tpex });
         Assert.True((await services.GetRequiredService<IValuationRepository>().GetLatestAsync()).Count > 900);
     }
+
+    /// <req>REQ-DAT-1</req>
+    [LiveFact]
+    public async Task Live_price_history_from_each_source()
+    {
+        await using var services = new ServiceCollection().AddLogging().AddTwStockHttp().AddTwStockProviders()
+            .AddTwStockStorage(new DatabaseOptions(":memory:"))
+            .BuildServiceProvider();
+        var month = DateOnly.FromDateTime(DateTime.Today).AddMonths(-1);
+
+        foreach (var provider in services.GetServices<IPriceHistoryProvider>())
+        {
+            var (code, market) = provider.Supports(Market.Twse) ? ("2330", Market.Twse) : ("00679B", Market.Tpex);
+            var rows = await provider.GetMonthAsync(code, market, month.Year, month.Month);
+            Assert.True(rows.Count >= 15, $"{provider.Name} {code} {month:yyyy-MM}: {rows.Count} rows");
+            Assert.All(rows, r => Assert.True(r.Close > 0));
+        }
+    }
 }
