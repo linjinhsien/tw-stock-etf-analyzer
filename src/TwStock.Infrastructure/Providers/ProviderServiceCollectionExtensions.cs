@@ -34,6 +34,13 @@ public static class ProviderServiceCollectionExtensions
 
         // Excel import (T-15).
         services.AddSingleton<IHoldingsImporter, Excel.HoldingsWorkbookImporter>();
+
+        // Portfolio valuation, query-console data and the startup refresh.
+        services.AddSingleton<PortfolioService>();
+        services.AddSingleton<IQueryDataSourceFactory, Persistence.EfQueryDataSourceFactory>();
+        services.AddSingleton<MarketRefreshService>();
+        services.AddSingleton<IMarketDataRefresher>(sp => sp.GetRequiredService<MarketRefreshService>());
+        services.AddHostedService(sp => sp.GetRequiredService<MarketRefreshService>());
         return services;
     }
 }

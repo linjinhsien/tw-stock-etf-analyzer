@@ -179,3 +179,52 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 #blazor-error-ui .dismiss { cursor: pointer; float: right; }
 #blazor-error-ui a { color: #fff; }
+
+/* ---------- Page header, buttons, states ---------- */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-head .page-title { margin: 0; }
+.action-btn {
+    background: var(--gradient-blue);
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.action-btn:disabled { opacity: 0.6; cursor: progress; }
+.state-error { color: var(--accent-up); }
+.state-warning { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+.summary .card-value { font-size: 1.7rem; }
+section.card + section.card, .cards-grid + section.card { margin-top: 20px; }
+
+/* ---------- Data table (portfolio, query results) ---------- */
+.table-wrap { overflow: auto; max-height: 70vh; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); text-align: left; white-space: nowrap; }
+.data-table th { position: sticky; top: 0; background: var(--bg-card); z-index: 1; }
+.data-table th.num, .data-table td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.data-table tbody tr:hover { background: var(--bg-hover); }
+.sort-btn { background: none; border: none; color: var(--text-secondary); font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+.sort-btn:hover { color: var(--text-primary); }
+.sort-mark { color: var(--accent-blue); }
+
+/* ---------- Query console ---------- */
+.query-editor textarea {
+    width: 100%;
+    min-height: 160px;
+    resize: vertical;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    tab-size: 4;
+}
+.query-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+.sample-picker { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+.sample-picker select { background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 10px; font: inherit; }

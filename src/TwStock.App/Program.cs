@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using TwStock.Infrastructure.Http;
 using TwStock.Infrastructure.Persistence;
 using TwStock.Infrastructure.Providers;
+using TwStock.Query;
 using TwStock.UI;
 using TwStock.UI.Localization;
 
@@ -25,6 +26,7 @@ internal static class Program
         builder.Services.AddTwStockStorage();
         builder.Services.AddTwStockHttp();
         builder.Services.AddTwStockProviders();
+        builder.Services.AddSingleton(sp => new QueryEngine(sp.GetRequiredService<TwStock.Core.Abstractions.IQueryDataSourceFactory>()));
         builder.Services.AddSingleton<MainForm>();
 
         using var host = builder.Build();

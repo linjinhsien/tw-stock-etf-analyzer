@@ -583,4 +583,295 @@
   <data name="Db_Rebuilt_Message" xml:space="preserve">
     <value>已建立新的資料庫。損毀的檔案保留於：\n{0}</value>
   </data>
+  <data name="Loading" xml:space="preserve">
+    <value>載入中…</value>
+  </data>
+  <data name="Unit_Lot" xml:space="preserve">
+    <value>張</value>
+  </data>
+  <data name="Portfolio_Refresh" xml:space="preserve">
+    <value>更新行情</value>
+  </data>
+  <data name="Portfolio_Refreshing" xml:space="preserve">
+    <value>更新中…</value>
+  </data>
+  <data name="Portfolio_NoHoldings" xml:space="preserve">
+    <value>尚無持股。請匯入活頁簿或手動新增持股。</value>
+  </data>
+  <data name="Portfolio_Count" xml:space="preserve">
+    <value>持股檔數</value>
+  </data>
+  <data name="Portfolio_CountSplit" xml:space="preserve">
+    <value>個股 {0} 檔 · ETF {1} 檔</value>
+  </data>
+  <data name="Portfolio_Priced" xml:space="preserve">
+    <value>有報價</value>
+  </data>
+  <data name="Portfolio_UnpricedCount" xml:space="preserve">
+    <value>無報價 {0} 檔</value>
+  </data>
+  <data name="Portfolio_TotalValue" xml:space="preserve">
+    <value>總市值</value>
+  </data>
+  <data name="Portfolio_Split" xml:space="preserve">
+    <value>個股 {0} · ETF {1}</value>
+  </data>
+  <data name="Portfolio_DailyChange" xml:space="preserve">
+    <value>當日損益</value>
+  </data>
+  <data name="Portfolio_AsOf" xml:space="preserve">
+    <value>資料日 {0}</value>
+  </data>
+  <data name="Portfolio_RefreshErrors" xml:space="preserve">
+    <value>部分資料無法更新：</value>
+  </data>
+  <data name="Portfolio_UnpricedList" xml:space="preserve">
+    <value>無報價的持股</value>
+  </data>
+  <data name="Portfolio_NeedRefresh" xml:space="preserve">
+    <value>尚未儲存任何價格。請按「更新行情」；第一次更新需下載商品清單，約需一分鐘。</value>
+  </data>
+  <data name="Portfolio_UnpricedHint" xml:space="preserve">
+    <value>這些持股未計入合計。</value>
+  </data>
+  <data name="Col_Code" xml:space="preserve">
+    <value>代碼</value>
+  </data>
+  <data name="Col_Name" xml:space="preserve">
+    <value>名稱</value>
+  </data>
+  <data name="Col_Type" xml:space="preserve">
+    <value>類型</value>
+  </data>
+  <data name="Col_Shares" xml:space="preserve">
+    <value>股數</value>
+  </data>
+  <data name="Col_Lots" xml:space="preserve">
+    <value>張數</value>
+  </data>
+  <data name="Col_Price" xml:space="preserve">
+    <value>股價</value>
+  </data>
+  <data name="Col_Change" xml:space="preserve">
+    <value>漲跌</value>
+  </data>
+  <data name="Col_Value" xml:space="preserve">
+    <value>市值</value>
+  </data>
+  <data name="Col_Weight" xml:space="preserve">
+    <value>占比</value>
+  </data>
+  <data name="Col_PE" xml:space="preserve">
+    <value>本益比</value>
+  </data>
+  <data name="Col_Source" xml:space="preserve">
+    <value>來源</value>
+  </data>
+  <data name="Type_Stock" xml:space="preserve">
+    <value>個股</value>
+  </data>
+  <data name="Type_Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Source_Imported" xml:space="preserve">
+    <value>活頁簿</value>
+  </data>
+  <data name="Source_Manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="Query_Samples" xml:space="preserve">
+    <value>範例</value>
+  </data>
+  <data name="Query_Placeholder" xml:space="preserve">
+    <value>from p in Positions orderby p.MarketValue descending select p</value>
+  </data>
+  <data name="Query_Run" xml:space="preserve">
+    <value>執行</value>
+  </data>
+  <data name="Query_Running" xml:space="preserve">
+    <value>執行中…</value>
+  </data>
+  <data name="Query_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="Query_InMemory" xml:space="preserve">
+    <value>在記憶體中執行</value>
+  </data>
+  <data name="Query_RunInMemory" xml:space="preserve">
+    <value>改在記憶體中執行</value>
+  </data>
+  <data name="Query_Shortcut" xml:space="preserve">
+    <value>按 F5 或 Ctrl+Enter 執行。</value>
+  </data>
+  <data name="Query_Rows" xml:space="preserve">
+    <value>{0:N0} 列</value>
+  </data>
+  <data name="Query_Truncated" xml:space="preserve">
+    <value>只顯示前 {0:N0} 列，共 {1:N0} 列</value>
+  </data>
+  <data name="Query_Elapsed" xml:space="preserve">
+    <value>{0:N0} 毫秒</value>
+  </data>
+  <data name="Query_Diagnostic" xml:space="preserve">
+    <value>第 {0} 行第 {1} 欄：{2}</value>
+  </data>
+  <data name="Query_Outcome_Table" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Query_Outcome_Scalar" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Query_Outcome_Empty" xml:space="preserve">
+    <value>沒有結果</value>
+  </data>
+  <data name="Query_Outcome_CompileError" xml:space="preserve">
+    <value>查詢有錯誤</value>
+  </data>
+  <data name="Query_Outcome_Blocked" xml:space="preserve">
+    <value>查詢使用了不允許的功能</value>
+  </data>
+  <data name="Query_Outcome_RuntimeError" xml:space="preserve">
+    <value>查詢執行時發生錯誤</value>
+  </data>
+  <data name="Query_Outcome_Timeout" xml:space="preserve">
+    <value>查詢執行過久，已停止</value>
+  </data>
+  <data name="Query_Outcome_TranslationError" xml:space="preserve">
+    <value>此查詢無法在資料庫中執行</value>
+  </data>
+  <data name="Query_Outcome_Cancelled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="QuerySample_Positions" xml:space="preserve">
+    <value>持股依市值排序</value>
+  </data>
+  <data name="QuerySample_Count" xml:space="preserve">
+    <value>依類型統計檔數與市值</value>
+  </data>
+  <data name="QuerySample_HighYield" xml:space="preserve">
+    <value>本益比低於 30 且殖利率高於 5%</value>
+  </data>
+  <data name="QuerySample_HoldingsYield" xml:space="preserve">
+    <value>我的持股依殖利率排序</value>
+  </data>
+  <data name="QuerySample_Etfs" xml:space="preserve">
+    <value>所有 ETF</value>
+  </data>
+  <data name="QuerySample_HoldingCount" xml:space="preserve">
+    <value>持股檔數</value>
+  </data>
+  <data name="State_Empty" xml:space="preserve">
+    <value>沒有資料。</value>
+  </data>
+  <data name="State_Error" xml:space="preserve">
+    <value>發生錯誤。</value>
+  </data>
+  <data name="State_Retry" xml:space="preserve">
+    <value>重試</value>
+  </data>
+  <data name="State_NoMatch" xml:space="preserve">
+    <value>沒有符合篩選條件的資料。</value>
+  </data>
+  <data name="Grid_Filter" xml:space="preserve">
+    <value>篩選資料列</value>
+  </data>
+  <data name="Grid_FilterPlaceholder" xml:space="preserve">
+    <value>輸入文字篩選…</value>
+  </data>
+  <data name="Change_Up" xml:space="preserve">
+    <value>上漲</value>
+  </data>
+  <data name="Change_Down" xml:space="preserve">
+    <value>下跌</value>
+  </data>
+  <data name="Change_Flat" xml:space="preserve">
+    <value>持平</value>
+  </data>
+  <data name="Alert_Priority_1" xml:space="preserve">
+    <value>高優先</value>
+  </data>
+  <data name="Alert_Priority_2" xml:space="preserve">
+    <value>中優先</value>
+  </data>
+  <data name="Alert_Priority_3" xml:space="preserve">
+    <value>低優先</value>
+  </data>
+  <data name="Chart_Aria" xml:space="preserve">
+    <value>圖表：{0}</value>
+  </data>
+  <data name="Editor_Shortcut" xml:space="preserve">
+    <value>按 Ctrl+Enter 執行。</value>
+  </data>
+  <data name="Catalog_Title" xml:space="preserve">
+    <value>元件目錄</value>
+  </data>
+  <data name="Catalog_Note" xml:space="preserve">
+    <value>僅使用固定範例資料，不呼叫任何資料提供者。</value>
+  </data>
+  <data name="Catalog_Components" xml:space="preserve">
+    <value>元件</value>
+  </data>
+  <data name="Catalog_Component_PriceCard" xml:space="preserve">
+    <value>價格卡片</value>
+  </data>
+  <data name="Catalog_Component_ChangeBadge" xml:space="preserve">
+    <value>漲跌標籤</value>
+  </data>
+  <data name="Catalog_Component_IndicatorChart" xml:space="preserve">
+    <value>指標圖表</value>
+  </data>
+  <data name="Catalog_Component_DataGrid" xml:space="preserve">
+    <value>資料表格</value>
+  </data>
+  <data name="Catalog_Component_AlertList" xml:space="preserve">
+    <value>警示清單</value>
+  </data>
+  <data name="Catalog_Component_EtfTag" xml:space="preserve">
+    <value>ETF 標籤</value>
+  </data>
+  <data name="Catalog_Component_HoldingRow" xml:space="preserve">
+    <value>持股列</value>
+  </data>
+  <data name="Catalog_Component_QueryEditor" xml:space="preserve">
+    <value>查詢編輯器</value>
+  </data>
+  <data name="Catalog_Component_StatePanel" xml:space="preserve">
+    <value>載入／空白／錯誤面板</value>
+  </data>
+  <data name="Catalog_State_Ready" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="Catalog_State_Loading" xml:space="preserve">
+    <value>載入中</value>
+  </data>
+  <data name="Catalog_State_Empty" xml:space="preserve">
+    <value>空白</value>
+  </data>
+  <data name="Catalog_State_Error" xml:space="preserve">
+    <value>錯誤</value>
+  </data>
+  <data name="Catalog_State_Up" xml:space="preserve">
+    <value>上漲</value>
+  </data>
+  <data name="Catalog_State_Down" xml:space="preserve">
+    <value>下跌</value>
+  </data>
+  <data name="Catalog_State_Flat" xml:space="preserve">
+    <value>持平</value>
+  </data>
+  <data name="Catalog_State_Stock" xml:space="preserve">
+    <value>個股</value>
+  </data>
+  <data name="Catalog_State_Etf" xml:space="preserve">
+    <value>ETF</value>
+  </data>
+  <data name="Catalog_State_Running" xml:space="preserve">
+    <value>執行中</value>
+  </data>
+  <data name="Catalog_SampleError" xml:space="preserve">
+    <value>範例錯誤訊息</value>
+  </data>
+  <data name="Catalog_SampleChart" xml:space="preserve">
+    <value>範例價格</value>
+  </data>
 </root>

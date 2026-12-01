@@ -1,3 +1,156 @@
 @page "/portfolio"
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Models
+@using TwStock.Core.Portfolio
+@using TwStock.Core.Services
+@using TwStock.UI.Components
+@implements IDisposable
+@inject PortfolioService PortfolioSvc
+@inject IMarketDataRefresher Refresher
+@inject IStringLocalizer<SharedResource> L
 
-<PlaceholderPage TitleKey="Nav_Portfolio" TaskId="T-23" />
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Portfolio"]</h1>
+    <button type="button" class="action-btn" disabled="@Refresher.IsRunning" @onclick="RefreshAsync">
+        @(Refresher.IsRunning ? L["Portfolio_Refreshing"] : L["Portfolio_Refresh"])
+    </button>
+</div>
+
+@if (_error is not null)
+{
+    <section class="card state-error" role="alert">@_error</section>
+}
+else if (_value is null)
+{
+    <section class="card"><p class="muted">@L["Loading"]</p></section>
+}
+else if (_count == 0)
+{
+    <section class="card"><p class="muted">@L["Portfolio_NoHoldings"]</p></section>
+}
+else
+{
+    <div class="cards-grid summary">
+        <section class="card">
+            <div class="card-title">@L["Portfolio_Count"]</div>
+            <div class="card-value" data-testid="holding-count">@_count</div>
+            <div class="muted">@L["Portfolio_CountSplit", _stocks, _etfs]</div>
+        </section>
+        <section class="card">
+            <div class="card-title">@L["Portfolio_Priced"]</div>
+            <div class="card-value" data-testid="priced-count">@_value.Positions.Count</div>
+            <div class="muted">@L["Portfolio_UnpricedCount", _value.Unpriced.Count]</div>
+        </section>
+        <section class="card">
+            <div class="card-title">@L["Portfolio_TotalValue"]</div>
+            <div class="card-value num">@_value.TotalMarketValue.ToString("N0", CultureInfo.CurrentCulture)</div>
+            <div class="muted">@L["Portfolio_Split", Percent(_value.StockWeight), Percent(_value.EtfWeight)]</div>
+        </section>
+        <section class="card">
+            <div class="card-title">@L["Portfolio_DailyChange"]</div>
+            <div class="card-value num @UpDown(_value.TotalDailyChange)">@Signed(_value.TotalDailyChange, "N0")</div>
+            <div class="muted">@(_value.TotalDailyChangePercent is { } p ? Signed(p, "N2") + "%" : "—") · @L["Portfolio_AsOf", AsOf()]</div>
+        </section>
+    </div>
+
+    @if (Refresher.LastErrors.Count > 0)
+    {
+        <section class="card state-warning">
+            <p>@L["Portfolio_RefreshErrors"]</p>
+            <ul>@foreach (var e in Refresher.LastErrors) { <li>@e</li> }</ul>
+        </section>
+    }
+
+    <section class="card">
+        <DataTable Columns="_columns" Rows="_rows" InitialSortColumn="7" InitialDescending="true" />
+    </section>
+
+    @if (_value.Unpriced.Count > 0)
+    {
+        <section class="card">
+            <div class="card-title">@L["Portfolio_UnpricedList"]</div>
+            <p class="muted">@L[_value.Positions.Count == 0 ? "Portfolio_NeedRefresh" : "Portfolio_UnpricedHint"]</p>
+            <p>@string.Join("、", _value.Unpriced.Select(u => $"{u.Holding.Code} {u.Holding.Name} ({Lots(u.Holding.Shares)} {L["Unit_Lot"]})"))</p>
+        </section>
+    }
+}
+
+@code {
+    private PortfolioValuation? _value;
+    private string? _error;
+    private int _count, _stocks, _etfs;
+    private IReadOnlyList<DataTable.Column> _columns = [];
+    private IReadOnlyList<object?[]> _rows = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        Refresher.Changed += OnRefreshChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _value = await PortfolioSvc.GetAsync();
+            _error = null;
+            var types = _value.Positions.Select(p => p.Type).Concat(_value.Unpriced.Select(u => u.Type)).ToList();
+            _count = types.Count;
+            _stocks = types.Count(t => t == InstrumentType.Stock);
+            _etfs = types.Count(t => t == InstrumentType.Etf);
+            BuildTable(_value);
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+    }
+
+    private void BuildTable(PortfolioValuation v)
+    {
+        _columns =
+        [
+            new(L["Col_Code"]),
+            new(L["Col_Name"]),
+            new(L["Col_Type"], x => x is InstrumentType t ? L[$"Type_{t}"] : ""),
+            new(L["Col_Shares"]),
+            new(L["Col_Lots"]),
+            new(L["Col_Price"], x => x is decimal d ? d.ToString("N2", CultureInfo.CurrentCulture) : "—"),
+            new(L["Col_Change"], x => x is decimal d ? Signed(d, "N2") : "—", UpDown),
+            new(L["Col_Value"], x => x is decimal d ? d.ToString("N0", CultureInfo.CurrentCulture) : "—"),
+            new(L["Col_Weight"], x => x is decimal d ? Percent(d) : "—"),
+            new(L["Col_PE"], x => x is decimal d ? d.ToString("N2", CultureInfo.CurrentCulture) : "—"),
+            new(L["Col_Source"], x => x is HoldingSource s ? L[$"Source_{s}"] : ""),
+        ];
+
+        _rows = v.Positions
+            .Select(p => new object?[] { p.Code, p.Name, p.Type, p.Shares, p.Shares / (decimal)Holding.SharesPerLot, p.Price, p.Change, p.MarketValue, p.Weight, p.PEratio, p.Source })
+            .ToList();
+    }
+
+    private async Task RefreshAsync() => await Refresher.RefreshAsync(force: false);
+
+    private void OnRefreshChanged() => _ = InvokeAsync(async () =>
+    {
+        if (!Refresher.IsRunning)
+        {
+            await LoadAsync();
+        }
+
+        StateHasChanged();
+    });
+
+    private string AsOf() =>
+        _value is { Positions.Count: > 0 } ? _value.Positions.Max(p => p.QuoteDate).ToString("yyyy/MM/dd", CultureInfo.InvariantCulture) : "—";
+
+    private static string Percent(decimal fraction) => (fraction * 100).ToString("N2", CultureInfo.CurrentCulture) + "%";
+
+    private static string Lots(long shares) => (shares / (decimal)Holding.SharesPerLot).ToString("0.###", CultureInfo.CurrentCulture);
+
+    private static string Signed(decimal d, string format) => (d > 0 ? "+" : string.Empty) + d.ToString(format, CultureInfo.CurrentCulture);
+
+    private static string? UpDown(object? x) => x is decimal d ? d > 0 ? "up" : d < 0 ? "down" : "flat" : null;
+
+    public void Dispose() => Refresher.Changed -= OnRefreshChanged;
+}

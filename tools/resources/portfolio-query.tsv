@@ -1,0 +1,60 @@
+# key	en-US	zh-TW  (portfolio page and query console)
+Loading	Loading…	載入中…
+Unit_Lot	lots	張
+Portfolio_Refresh	Update prices	更新行情
+Portfolio_Refreshing	Updating…	更新中…
+Portfolio_NoHoldings	No holdings yet. Import a workbook or add a holding.	尚無持股。請匯入活頁簿或手動新增持股。
+Portfolio_Count	Holdings	持股檔數
+Portfolio_CountSplit	{0} stocks · {1} ETFs	個股 {0} 檔 · ETF {1} 檔
+Portfolio_Priced	Priced	有報價
+Portfolio_UnpricedCount	{0} without a quote	無報價 {0} 檔
+Portfolio_TotalValue	Market value	總市值
+Portfolio_Split	Stocks {0} · ETFs {1}	個股 {0} · ETF {1}
+Portfolio_DailyChange	Today	當日損益
+Portfolio_AsOf	as of {0}	資料日 {0}
+Portfolio_RefreshErrors	Some data could not be updated:	部分資料無法更新：
+Portfolio_UnpricedList	Holdings without a quote	無報價的持股
+Portfolio_NeedRefresh	No prices are stored yet. Choose "Update prices"; the first update downloads the instrument lists and takes about a minute.	尚未儲存任何價格。請按「更新行情」；第一次更新需下載商品清單，約需一分鐘。
+Portfolio_UnpricedHint	These are excluded from the totals.	這些持股未計入合計。
+Col_Code	Code	代碼
+Col_Name	Name	名稱
+Col_Type	Type	類型
+Col_Shares	Shares	股數
+Col_Lots	Lots	張數
+Col_Price	Price	股價
+Col_Change	Change	漲跌
+Col_Value	Market value	市值
+Col_Weight	Weight	占比
+Col_PE	P/E	本益比
+Col_Source	Source	來源
+Type_Stock	Stock	個股
+Type_Etf	ETF	ETF
+Source_Imported	Workbook	活頁簿
+Source_Manual	Manual	手動
+Query_Samples	Samples	範例
+Query_Placeholder	from p in Positions orderby p.MarketValue descending select p	from p in Positions orderby p.MarketValue descending select p
+Query_Run	Run	執行
+Query_Running	Running…	執行中…
+Query_Cancel	Cancel	取消
+Query_InMemory	Run in memory	在記憶體中執行
+Query_RunInMemory	Run in memory instead	改在記憶體中執行
+Query_Shortcut	F5 or Ctrl+Enter runs the query.	按 F5 或 Ctrl+Enter 執行。
+Query_Rows	{0:N0} rows	{0:N0} 列
+Query_Truncated	showing the first {0:N0} of {1:N0} rows	只顯示前 {0:N0} 列，共 {1:N0} 列
+Query_Elapsed	{0:N0} ms	{0:N0} 毫秒
+Query_Diagnostic	Line {0}, column {1}: {2}	第 {0} 行第 {1} 欄：{2}
+Query_Outcome_Table	Done	完成
+Query_Outcome_Scalar	Done	完成
+Query_Outcome_Empty	No result	沒有結果
+Query_Outcome_CompileError	The query has errors	查詢有錯誤
+Query_Outcome_Blocked	The query uses something that is not allowed	查詢使用了不允許的功能
+Query_Outcome_RuntimeError	The query failed while running	查詢執行時發生錯誤
+Query_Outcome_Timeout	The query took too long and was stopped	查詢執行過久，已停止
+Query_Outcome_TranslationError	This query cannot run in the database	此查詢無法在資料庫中執行
+Query_Outcome_Cancelled	Cancelled	已取消
+QuerySample_Positions	Holdings by market value	持股依市值排序
+QuerySample_Count	Count and value by type	依類型統計檔數與市值
+QuerySample_HighYield	P/E under 30 and yield over 5%	本益比低於 30 且殖利率高於 5%
+QuerySample_HoldingsYield	My holdings by dividend yield	我的持股依殖利率排序
+QuerySample_Etfs	All ETFs	所有 ETF
+QuerySample_HoldingCount	Number of holdings	持股檔數

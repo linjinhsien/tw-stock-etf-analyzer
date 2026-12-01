@@ -227,6 +227,9 @@ public class PriceHistoryServiceTests
         public Task<IReadOnlySet<DateOnly>> GetStoredDatesAsync(string code, DateOnly from, DateOnly to, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlySet<DateOnly>>(Rows.Where(r => r.Code == code && r.Date >= from && r.Date <= to).Select(r => r.Date).ToHashSet());
 
+        public Task<IReadOnlyList<DailyPrice>> GetLatestAsync(IReadOnlyCollection<string> codes, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<DailyPrice>>(Rows.Where(r => codes.Contains(r.Code)).GroupBy(r => r.Code).Select(g => g.OrderByDescending(r => r.Date).First()).ToList());
+
         public Task<int> UpsertAsync(IEnumerable<DailyPrice> prices, CancellationToken ct = default)
         {
             var list = prices.ToList();

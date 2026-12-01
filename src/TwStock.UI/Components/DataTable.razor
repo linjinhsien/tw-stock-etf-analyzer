@@ -1,0 +1,140 @@
+@using System.Globalization
+@inject IStringLocalizer<SharedResource> L
+
+@* Sortable table for both typed rows (portfolio) and query results (REQ-QRY-3, REQ-PF-8). Click a header to sort; click again to reverse. *@
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                @for (var i = 0; i < Columns.Count; i++)
+                {
+                    var index = i;
+                    var column = Columns[i];
+                    <th class="@(IsNumeric(index) ? "num" : null)" aria-sort="@AriaSort(index)">
+                        <button type="button" class="sort-btn" @onclick="() => SortBy(index)">
+                            @column.Header<span class="sort-mark" aria-hidden="true">@Mark(index)</span>
+                        </button>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in SortedRows)
+            {
+                <tr>
+                    @for (var i = 0; i < Columns.Count; i++)
+                    {
+                        var value = i < row.Length ? row[i] : null;
+                        <td class="@CellClass(i, value)">@Format(i, value)</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    /// <summary>Header text, optional formatter and optional CSS class per value (e.g. up/down colors).</summary>
+    public sealed record Column(string Header, Func<object?, string>? Format = null, Func<object?, string?>? Css = null);
+
+    [Parameter, EditorRequired] public IReadOnlyList<Column> Columns { get; set; } = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<object?[]> Rows { get; set; } = [];
+
+    /// <summary>Initial sort column, or -1 to keep the given order.</summary>
+    [Parameter] public int InitialSortColumn { get; set; } = -1;
+
+    [Parameter] public bool InitialDescending { get; set; }
+
+    private int _sortColumn = -1;
+    private bool _descending;
+    private bool _initialized;
+
+    protected override void OnParametersSet()
+    {
+        if (!_initialized)
+        {
+            _sortColumn = InitialSortColumn;
+            _descending = InitialDescending;
+            _initialized = true;
+        }
+    }
+
+    private IEnumerable<object?[]> SortedRows
+    {
+        get
+        {
+            if (_sortColumn < 0)
+            {
+                return Rows;
+            }
+
+            var c = _sortColumn;
+            // Nulls always last, in both directions.
+            var withValue = Rows.Where(r => Value(r, c) is not null);
+            var sorted = _descending
+                ? withValue.OrderByDescending(r => Value(r, c), ValueComparer.Instance)
+                : withValue.OrderBy(r => Value(r, c), ValueComparer.Instance);
+            return sorted.Concat(Rows.Where(r => Value(r, c) is null));
+        }
+    }
+
+    public void SortBy(int column)
+    {
+        _descending = _sortColumn == column ? !_descending : IsNumeric(column);
+        _sortColumn = column;
+    }
+
+    private static object? Value(object?[] row, int i) => i < row.Length ? row[i] : null;
+
+    private bool IsNumeric(int column) => Rows.Select(r => Value(r, column)).FirstOrDefault(v => v is not null) is
+        decimal or double or float or int or long or short or byte;
+
+    private string Format(int column, object? value) =>
+        Columns[column].Format is { } f ? f(value) : DefaultFormat(value);
+
+    private string? CellClass(int column, object? value)
+    {
+        var css = Columns[column].Css?.Invoke(value);
+        return IsNumeric(column) ? $"num {css}".Trim() : css;
+    }
+
+    private string Mark(int column) => column != _sortColumn ? string.Empty : _descending ? " ▼" : " ▲";
+
+    private string AriaSort(int column) => column != _sortColumn ? "none" : _descending ? "descending" : "ascending";
+
+    public static string DefaultFormat(object? value) => value switch
+    {
+        null => "—",
+        decimal d => d.ToString(d == decimal.Truncate(d) ? "N0" : "N2", CultureInfo.CurrentCulture),
+        double d => d.ToString("N2", CultureInfo.CurrentCulture),
+        int or long or short => string.Format(CultureInfo.CurrentCulture, "{0:N0}", value),
+        DateOnly d => d.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture),
+        DateTime d => d.ToString("yyyy/MM/dd HH:mm", CultureInfo.InvariantCulture),
+        bool b => b ? "✓" : "",
+        _ => Convert.ToString(value, CultureInfo.CurrentCulture) ?? string.Empty,
+    };
+
+    /// <summary>Compares values of the same type; falls back to text for mixed types.</summary>
+    private sealed class ValueComparer : IComparer<object?>
+    {
+        public static readonly ValueComparer Instance = new();
+
+        public int Compare(object? x, object? y)
+        {
+            if (x is IComparable a && y is not null && x.GetType() == y.GetType())
+            {
+                return a.CompareTo(y);
+            }
+
+            if (x is IConvertible && y is IConvertible && IsNumber(x) && IsNumber(y))
+            {
+                return Convert.ToDecimal(x, CultureInfo.InvariantCulture).CompareTo(Convert.ToDecimal(y, CultureInfo.InvariantCulture));
+            }
+
+            return string.Compare(Convert.ToString(x, CultureInfo.InvariantCulture), Convert.ToString(y, CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        }
+
+        private static bool IsNumber(object o) => o is decimal or double or float or int or long or short or byte;
+    }
+}

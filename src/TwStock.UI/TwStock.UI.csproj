@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\TwStock.Core\TwStock.Core.csproj" />
+    <ProjectReference Include="..\TwStock.Query\TwStock.Query.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="TwStock.UI.Tests" />

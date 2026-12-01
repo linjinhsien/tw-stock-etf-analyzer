@@ -19,6 +19,9 @@ public interface IPriceRepository
     /// <summary>Prices for <paramref name="code"/> from <paramref name="from"/> to <paramref name="to"/> inclusive, oldest first.</summary>
     Task<IReadOnlyList<DailyPrice>> GetAsync(string code, DateOnly from, DateOnly to, CancellationToken ct = default);
 
+    /// <summary>The most recent row for each of <paramref name="codes"/> (codes without data are omitted).</summary>
+    Task<IReadOnlyList<DailyPrice>> GetLatestAsync(IReadOnlyCollection<string> codes, CancellationToken ct = default);
+
     /// <summary>Dates already stored, used to fetch only missing dates (REQ-DAT-4).</summary>
     Task<IReadOnlySet<DateOnly>> GetStoredDatesAsync(string code, DateOnly from, DateOnly to, CancellationToken ct = default);
 

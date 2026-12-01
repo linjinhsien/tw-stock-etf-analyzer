@@ -42,6 +42,18 @@ internal sealed class PriceRepository(IDbContextFactory<AppDbContext> factory) :
             .ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<DailyPrice>> GetLatestAsync(IReadOnlyCollection<string> codes, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(codes);
+        var keys = codes.Select(InstrumentClassifier.Normalize).Distinct(StringComparer.Ordinal).ToList();
+        await using var db = await factory.CreateDbContextAsync(ct);
+        return await db.DailyPrices.AsNoTracking()
+            .Where(x => keys.Contains(x.Code))
+            .GroupBy(x => x.Code)
+            .Select(g => g.OrderByDescending(x => x.Date).First())
+            .ToListAsync(ct);
+    }
+
     public async Task<IReadOnlySet<DateOnly>> GetStoredDatesAsync(string code, DateOnly from, DateOnly to, CancellationToken ct = default)
     {
         var key = InstrumentClassifier.Normalize(code);
