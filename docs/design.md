@@ -106,10 +106,10 @@ ETF 判定（REQ-INS-3）：`InstrumentClassifier.Classify(code, isinSecurityTyp
 | `IPriceHistoryProvider` | `TwseStockDayProvider` | `https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?date=yyyyMMdd&stockNo={code}&response=json` | 一次一個月；欄位：日期（民國）、成交股數、成交金額、開、高、低、收、漲跌價差、成交筆數、註記。 |
 | 同上 | `TpexTradingStockProvider` | `https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code={code}&date=yyyy/MM/dd&response=json` | 一次一個月；`tables[0].data`。成交量單位為「仟股」，需乘以 1,000（以樣本測試確認）。 |
 | 同上（備援） | `YahooChartProvider` | `https://query1.finance.yahoo.com/v8/finance/chart/{code}.TW` 或 `.TWO` | REQ-DAT-1 的第三順位。非官方 API，可能變動。 |
-| `IRealtimeQuoteProvider` | `MisTwseProvider` | `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{code}.tw|otc_{code}.tw&json=1&delay=0` | 交易時段即時報價（REQ-DAT-9）。 |
-| `IInstitutionalProvider` | `TwseT86Provider` | `https://www.twse.com.tw/rwd/zh/fund/T86?date=yyyyMMdd&selectType=ALLBUT0999&response=json` | 上市三大法人，每日一次請求取得全市場。 |
-| 同上 | `TpexInstitutionalProvider` | `https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d={ROC yyy/MM/dd}` | 上櫃三大法人。 |
-| `IEtfNavProvider`（選用，D-3） | `MisTwseEtfNavProvider` | `https://mis.twse.com.tw/stock/data/all_etf.txt` | 欄位 a=代號、b=名稱、e=市價、f=預估淨值、g=折溢價%、h=前日淨值、i=日期、j=時間（以樣本確認對應）。 |
+| `IRealtimeQuoteProvider` | `MisRealtimeProvider` | `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_{code}.tw%7Cotc_{code}.tw&json=1&delay=0` | 交易時段即時報價（REQ-DAT-9），每批 50 檔。z=成交價（無成交為 `-`，改用最佳買價）、y=昨收、v=累計張數（換算為股）、a/b=五檔賣／買價（以 `_` 分隔）。時間用 d+t（一般交易最後成交時間）；tlong 可能是盤後定價（14:30），只當備用。未知代號回傳空項目，略過。 |
+| `IInstitutionalProvider` | `TwseT86Provider` | `https://www.twse.com.tw/rwd/zh/fund/T86?date=yyyyMMdd&selectType=ALLBUT0999&response=json` | 上市三大法人（股），一次請求取得全市場。外資 = 外陸資(不含外資自營商)[4] + 外資自營商[7]、投信[10]、自營商[11]；三者相加等於「三大法人買賣超」[18]（已用樣本驗證）。休市日回「沒有符合條件的資料」。 |
+| 同上 | `TpexInstitutionalProvider` | `https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=yyyy/MM/dd&response=json` | 上櫃三大法人（股）。外資合計[10]、投信[13]、自營商合計[22]；相加等於合計[23]。休市日回空表。原型用的舊端點 `3itrade_hedge_result.php` 內容相同。 |
+| `IEtfNavProvider`（選用，D-3） | `MisEtfNavProvider` | `https://mis.twse.com.tw/stock/data/all_etf.txt` | 欄位已確認：a=代號、b=名稱、c=發行單位數、d=單位數增減、e=市價、f=預估淨值、g=折溢價%、h=前日淨值（可能為「未結出」）、i=日期、j=時間。同一欄位在不同投信群組中可能是數字或字串，以轉換器同時接受。 |
 | `IHolidayProvider` | `TwseHolidayProvider` | `https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?date={yyyy}0101&response=json` | 休市日（REQ-DAT-10），西元日期。OpenAPI 版只列下一年度，因此改用此端點逐年取得。名稱含「開始交易」「最後交易」者是交易日公告，不算休市；「市場無交易，僅辦理結算交割作業」算休市。 |
 
 ETF 配息（REQ-INS-7）：v1 不實作，保留 `IEtfDividendProvider` 介面；資料來源待評估。
@@ -367,6 +367,6 @@ bUnit 測試直接使用同一份 `SampleData`，確保目錄與測試一致（R
 | R-2 | Yahoo API 非官方 | 只當第三順位 |
 | R-3 | 查詢主控台可執行任意 C# | 本機桌面程式、無連接埠、語意檢查；文件註明不是沙箱 |
 | R-4 | ISIN 清單 10 MB、Big5 | 每日一次、串流解析、存入資料庫 |
-| R-5 | `all_etf.txt` 欄位無官方文件 | 選用功能；以樣本測試鎖定對應，欄位異常時隱藏折溢價 |
+| R-5 | `all_etf.txt` 欄位無官方文件 | 已以樣本驗證對應（0056：(48.96 − 48.74) ÷ 48.74 = 0.45%）；仍無官方文件，欄位異常時為 null，UI 隱藏折溢價 |
 | R-6 | TPEx 成交量單位 | 已解決：OpenAPI `tpex_mainboard_quotes` 的 `TradingShares` 為股；`tradingStock` 的「成交張數」為張，乘以 1,000 |
 | R-7 | ETF 配息資料來源未定（REQ-INS-7） | v1 不做，保留介面 |

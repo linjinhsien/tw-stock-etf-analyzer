@@ -73,7 +73,7 @@
   需求：DAT-1～DAT-4、DAT-10、NFR-4
   驗證：第一來源失敗時改用第二來源並記錄 Source；全部失敗時回傳原因且不清除舊資料。
 
-- [ ] **T-14 即時報價、三大法人、ETF 淨值**
+- [x] **T-14 即時報價、三大法人、ETF 淨值**
   `MisTwseProvider`、`TwseT86Provider`、`TpexInstitutionalProvider`、`MisTwseEtfNavProvider`（選用）。
   需求：DAT-9、CHP-1、INS-6、SEC-2
   驗證：樣本解析；淨值欄位異常時回傳 null 而非例外；測試確認所有 HttpClient 只連到第 5 節列出的主機。

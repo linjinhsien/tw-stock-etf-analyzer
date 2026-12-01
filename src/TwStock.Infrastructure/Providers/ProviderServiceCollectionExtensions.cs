@@ -24,6 +24,13 @@ public static class ProviderServiceCollectionExtensions
         services.AddSingleton<IPriceHistoryProvider, TpexTradingStockProvider>();
         services.AddSingleton<IPriceHistoryProvider, YahooChartProvider>();
         services.AddSingleton<PriceHistoryService>();
+
+        // Realtime quotes, institutional flows and ETF NAV (T-14).
+        services.AddSingleton<IRealtimeQuoteProvider, MisRealtimeProvider>();
+        services.AddSingleton<IInstitutionalProvider, TwseT86Provider>();
+        services.AddSingleton<IInstitutionalProvider, TpexInstitutionalProvider>();
+        services.AddSingleton<IEtfNavProvider, MisEtfNavProvider>();
+        services.AddSingleton<InstitutionalService>();
         return services;
     }
 }

@@ -79,5 +79,21 @@ Save-Raw 'yahoo_chart_2330_202611.json' "https://query1.finance.yahoo.com/v8/fin
 Save-Raw 'yahoo_chart_00679B_202611.json' "https://query1.finance.yahoo.com/v8/finance/chart/00679B.TWO?period1=$p1&period2=$p2&interval=1d&includePrePost=false"
 Save-Raw 'yahoo_chart_notfound.json' "https://query1.finance.yahoo.com/v8/finance/chart/9999X.TW?period1=$p1&period2=$p2&interval=1d" -AllowError
 
+# T-14 realtime, institutional flows and ETF NAV. Trimmed to a few rows.
+Save-Raw 'mis_getstockinfo.json' 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=tse_2330.tw|tse_0050.tw|otc_00679B.tw|tse_9999.tw&json=1&delay=0'
+Save-Raw 't86_holiday.json' 'https://www.twse.com.tw/rwd/zh/fund/T86?date=20261009&selectType=ALLBUT0999&response=json'
+Save-Raw 'tpex_insti_holiday.json' 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=2026/10/09&response=json'
+$t86 = Get-Json 'https://www.twse.com.tw/rwd/zh/fund/T86?date=20261130&selectType=ALLBUT0999&response=json'
+$t86.data = @($t86.data | Where-Object { $_[0].Trim() -in '0050', '2330', '00878' })
+[IO.File]::WriteAllText((Join-Path $out 't86_20261130.json'), (ConvertTo-Json $t86 -Depth 10 -Compress), $utf8)
+$tpi = Get-Json 'https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date=2026/11/30&response=json'
+$tpi.tables[0].data = @($tpi.tables[0].data | Where-Object { $_[0] -in '00679B', '6488' })
+[IO.File]::WriteAllText((Join-Path $out 'tpex_insti_20261130.json'), (ConvertTo-Json $tpi -Depth 10 -Compress), $utf8)
+$nav = Get-Json 'https://mis.twse.com.tw/stock/data/all_etf.txt'
+foreach ($g in $nav.a1) { if ($g.msgArray) { $g.msgArray = @($g.msgArray | Where-Object { $_.a -in '0050', '0056', '00878', '00679B', '00955', '00423A' }) } }
+$nav.a1 = @($nav.a1 | Where-Object { $_.msgArray.Count -gt 0 })
+[IO.File]::WriteAllText((Join-Path $out 'all_etf.txt'), (ConvertTo-Json $nav -Depth 10 -Compress), $utf8)
+Write-Output 'T-14 samples written'
+
 Trim-Isin 2 'isin_twse.html' @('0050', '0056', '00878', '2330', '006208')
 Trim-Isin 4 'isin_tpex.html' @('00679B', '00720B', '6488')
