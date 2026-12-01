@@ -406,4 +406,166 @@
   <data name="Wave_Status_NoPattern" xml:space="preserve">
     <value>股價波動不足，無法形成波浪。</value>
   </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>{0} {1} 分析報告（{2:yyyy/MM/dd}）</value>
+  </data>
+  <data name="Report_Close" xml:space="preserve">
+    <value>收盤價：{0:N2} 元</value>
+  </data>
+  <data name="Report_Score" xml:space="preserve">
+    <value>技術分數：{0}/100</value>
+  </data>
+  <data name="Report_StanceLine" xml:space="preserve">
+    <value>多空立場：{0}</value>
+  </data>
+  <data name="Report_KeyResistance" xml:space="preserve">
+    <value>壓力（前 20 日高點）：{0:N2} 元</value>
+  </data>
+  <data name="Report_KeySupport" xml:space="preserve">
+    <value>支撐（前 20 日低點）：{0:N2} 元</value>
+  </data>
+  <data name="Report_Stance_StrongBullish" xml:space="preserve">
+    <value>極度偏多</value>
+  </data>
+  <data name="Report_Stance_Bullish" xml:space="preserve">
+    <value>偏多</value>
+  </data>
+  <data name="Report_Stance_Neutral" xml:space="preserve">
+    <value>中性</value>
+  </data>
+  <data name="Report_Stance_Bearish" xml:space="preserve">
+    <value>偏空</value>
+  </data>
+  <data name="Report_Stance_StrongBearish" xml:space="preserve">
+    <value>極度偏空</value>
+  </data>
+  <data name="Report_Section_Trend" xml:space="preserve">
+    <value>趨勢</value>
+  </data>
+  <data name="Report_Section_Momentum" xml:space="preserve">
+    <value>動能</value>
+  </data>
+  <data name="Report_Section_Chip" xml:space="preserve">
+    <value>籌碼面</value>
+  </data>
+  <data name="Report_Section_Prediction" xml:space="preserve">
+    <value>短線研判</value>
+  </data>
+  <data name="Report_Section_Suggestion" xml:space="preserve">
+    <value>操作建議</value>
+  </data>
+  <data name="Report_Section_Risks" xml:space="preserve">
+    <value>風險提醒</value>
+  </data>
+  <data name="Report_InsufficientData" xml:space="preserve">
+    <value>資料不足，無法判斷。</value>
+  </data>
+  <data name="Report_Trend_AboveMa20" xml:space="preserve">
+    <value>收盤價 {0:N2} 元位於 MA20（{1:N2} 元）之上。</value>
+  </data>
+  <data name="Report_Trend_BelowMa20" xml:space="preserve">
+    <value>收盤價 {0:N2} 元位於 MA20（{1:N2} 元）之下。</value>
+  </data>
+  <data name="Report_Trend_BullishAlignment" xml:space="preserve">
+    <value>均線呈多頭排列（MA5 &gt; MA10 &gt; MA20）。</value>
+  </data>
+  <data name="Report_Trend_BearishAlignment" xml:space="preserve">
+    <value>均線呈空頭排列（MA5 &lt; MA10 &lt; MA20）。</value>
+  </data>
+  <data name="Report_Trend_MixedAlignment" xml:space="preserve">
+    <value>均線糾結，排列不明確。</value>
+  </data>
+  <data name="Report_Trend_Wave" xml:space="preserve">
+    <value>波浪判讀：目前可能在{0}（{1}）。</value>
+  </data>
+  <data name="Report_Momentum_Rsi" xml:space="preserve">
+    <value>RSI(14) = {0:N1}。</value>
+  </data>
+  <data name="Report_Momentum_Kd" xml:space="preserve">
+    <value>K = {0:N1}，D = {1:N1}。</value>
+  </data>
+  <data name="Report_Momentum_MacdPositive" xml:space="preserve">
+    <value>MACD 柱狀體為正（{0:N2}）。</value>
+  </data>
+  <data name="Report_Momentum_MacdNegative" xml:space="preserve">
+    <value>MACD 柱狀體為負（{0:N2}）。</value>
+  </data>
+  <data name="Report_Momentum_Alert" xml:space="preserve">
+    <value>【{0}】{1}</value>
+  </data>
+  <data name="Report_Chip_NoData" xml:space="preserve">
+    <value>暫無籌碼資料，請參考技術面分析。</value>
+  </data>
+  <data name="Report_Chip_Bias" xml:space="preserve">
+    <value>{0}（依近 {1} 個交易日資料）。</value>
+  </data>
+  <data name="Report_Prediction_Up" xml:space="preserve">
+    <value>技術面站穩均線之上，配合均線多頭排列，預期維持多方走勢。</value>
+  </data>
+  <data name="Report_Prediction_Down" xml:space="preserve">
+    <value>技術面跌破均線，配合均線空頭排列，短線偏弱整理。</value>
+  </data>
+  <data name="Report_Prediction_Rebound" xml:space="preserve">
+    <value>KD 進入超賣區，有機會出現技術性反彈。</value>
+  </data>
+  <data name="Report_Prediction_Pullback" xml:space="preserve">
+    <value>KD 進入超買區，短線留意回檔壓力。</value>
+  </data>
+  <data name="Report_Prediction_Range" xml:space="preserve">
+    <value>目前處於均線糾結整理階段，建議等待方向明確。</value>
+  </data>
+  <data name="Report_Suggestion_Bullish" xml:space="preserve">
+    <value>策略：順勢偏多操作。</value>
+  </data>
+  <data name="Report_Suggestion_Entry" xml:space="preserve">
+    <value>進場：{0:N2} 元附近分批布局。</value>
+  </data>
+  <data name="Report_Suggestion_StopLoss" xml:space="preserve">
+    <value>停損：{0:N2} 元（支撐下方約 3%）。</value>
+  </data>
+  <data name="Report_Suggestion_Target" xml:space="preserve">
+    <value>停利：{0:N2} 元（距收盤價約 {1:+0.0;-0.0}%）。</value>
+  </data>
+  <data name="Report_Suggestion_Bearish" xml:space="preserve">
+    <value>策略：保守觀望或減碼。</value>
+  </data>
+  <data name="Report_Suggestion_Holders" xml:space="preserve">
+    <value>若持有：可於反彈時減碼。</value>
+  </data>
+  <data name="Report_Suggestion_Waiting" xml:space="preserve">
+    <value>空手者：等待止穩訊號。</value>
+  </data>
+  <data name="Report_Suggestion_WatchSupport" xml:space="preserve">
+    <value>關注 {0:N2} 元是否有效支撐。</value>
+  </data>
+  <data name="Report_Suggestion_Neutral" xml:space="preserve">
+    <value>策略：區間操作或觀望。</value>
+  </data>
+  <data name="Report_Suggestion_Resistance" xml:space="preserve">
+    <value>上檔壓力：{0:N2} 元。</value>
+  </data>
+  <data name="Report_Suggestion_Support" xml:space="preserve">
+    <value>下檔支撐：{0:N2} 元。</value>
+  </data>
+  <data name="Report_Suggestion_WaitBreakout" xml:space="preserve">
+    <value>等待突破方向明確後再行布局。</value>
+  </data>
+  <data name="Report_Risk_Market" xml:space="preserve">
+    <value>大盤系統性風險需持續關注。</value>
+  </data>
+  <data name="Report_Risk_KdOverbought" xml:space="preserve">
+    <value>KD 指標超買，留意短線回檔風險。</value>
+  </data>
+  <data name="Report_Risk_RsiOverbought" xml:space="preserve">
+    <value>RSI 超買，股價可能過熱。</value>
+  </data>
+  <data name="Report_Risk_LowVolume" xml:space="preserve">
+    <value>成交量萎縮，流動性風險較高。</value>
+  </data>
+  <data name="Report_Risk_VolumeSpike" xml:space="preserve">
+    <value>成交量異常放大，留意主力動向。</value>
+  </data>
+  <data name="Report_Risk_News" xml:space="preserve">
+    <value>本報告僅依價格與籌碼資料產生，請另行查詢公司消息與財報。</value>
+  </data>
 </root>

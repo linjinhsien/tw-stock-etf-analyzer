@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddLocalization(options => options.ResourcesPath = "Resources");
         services.AddSingleton<CultureState>();
+        services.AddTransient<Reports.ReportFormatter>();
         return services;
     }
 }

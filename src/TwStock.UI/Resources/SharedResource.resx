@@ -406,4 +406,166 @@
   <data name="Wave_Status_NoPattern" xml:space="preserve">
     <value>Price has not moved enough to form waves.</value>
   </data>
+  <data name="Report_Title" xml:space="preserve">
+    <value>{0} {1} analysis report ({2:yyyy-MM-dd})</value>
+  </data>
+  <data name="Report_Close" xml:space="preserve">
+    <value>Close: {0:N2}</value>
+  </data>
+  <data name="Report_Score" xml:space="preserve">
+    <value>Technical score: {0}/100</value>
+  </data>
+  <data name="Report_StanceLine" xml:space="preserve">
+    <value>Stance: {0}</value>
+  </data>
+  <data name="Report_KeyResistance" xml:space="preserve">
+    <value>Resistance (prior 20-day high): {0:N2}</value>
+  </data>
+  <data name="Report_KeySupport" xml:space="preserve">
+    <value>Support (prior 20-day low): {0:N2}</value>
+  </data>
+  <data name="Report_Stance_StrongBullish" xml:space="preserve">
+    <value>Strongly bullish</value>
+  </data>
+  <data name="Report_Stance_Bullish" xml:space="preserve">
+    <value>Bullish</value>
+  </data>
+  <data name="Report_Stance_Neutral" xml:space="preserve">
+    <value>Neutral</value>
+  </data>
+  <data name="Report_Stance_Bearish" xml:space="preserve">
+    <value>Bearish</value>
+  </data>
+  <data name="Report_Stance_StrongBearish" xml:space="preserve">
+    <value>Strongly bearish</value>
+  </data>
+  <data name="Report_Section_Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="Report_Section_Momentum" xml:space="preserve">
+    <value>Momentum</value>
+  </data>
+  <data name="Report_Section_Chip" xml:space="preserve">
+    <value>Institutional flow</value>
+  </data>
+  <data name="Report_Section_Prediction" xml:space="preserve">
+    <value>Short-term outlook</value>
+  </data>
+  <data name="Report_Section_Suggestion" xml:space="preserve">
+    <value>Suggestion</value>
+  </data>
+  <data name="Report_Section_Risks" xml:space="preserve">
+    <value>Risks</value>
+  </data>
+  <data name="Report_InsufficientData" xml:space="preserve">
+    <value>Not enough data for this section.</value>
+  </data>
+  <data name="Report_Trend_AboveMa20" xml:space="preserve">
+    <value>Close {0:N2} is above MA20 {1:N2}.</value>
+  </data>
+  <data name="Report_Trend_BelowMa20" xml:space="preserve">
+    <value>Close {0:N2} is below MA20 {1:N2}.</value>
+  </data>
+  <data name="Report_Trend_BullishAlignment" xml:space="preserve">
+    <value>Moving averages are in bullish order (MA5 &gt; MA10 &gt; MA20).</value>
+  </data>
+  <data name="Report_Trend_BearishAlignment" xml:space="preserve">
+    <value>Moving averages are in bearish order (MA5 &lt; MA10 &lt; MA20).</value>
+  </data>
+  <data name="Report_Trend_MixedAlignment" xml:space="preserve">
+    <value>Moving averages are tangled with no clear order.</value>
+  </data>
+  <data name="Report_Trend_Wave" xml:space="preserve">
+    <value>Elliott wave reading: {0} ({1}).</value>
+  </data>
+  <data name="Report_Momentum_Rsi" xml:space="preserve">
+    <value>RSI(14) = {0:N1}.</value>
+  </data>
+  <data name="Report_Momentum_Kd" xml:space="preserve">
+    <value>K = {0:N1}, D = {1:N1}.</value>
+  </data>
+  <data name="Report_Momentum_MacdPositive" xml:space="preserve">
+    <value>MACD histogram is positive ({0:N2}).</value>
+  </data>
+  <data name="Report_Momentum_MacdNegative" xml:space="preserve">
+    <value>MACD histogram is negative ({0:N2}).</value>
+  </data>
+  <data name="Report_Momentum_Alert" xml:space="preserve">
+    <value>[{0}] {1}</value>
+  </data>
+  <data name="Report_Chip_NoData" xml:space="preserve">
+    <value>Institutional data is not available; rely on the technical view.</value>
+  </data>
+  <data name="Report_Chip_Bias" xml:space="preserve">
+    <value>{0} (based on {1} trading days).</value>
+  </data>
+  <data name="Report_Prediction_Up" xml:space="preserve">
+    <value>Price holds above the moving averages in bullish order; the up move is likely to continue.</value>
+  </data>
+  <data name="Report_Prediction_Down" xml:space="preserve">
+    <value>Price is below the moving averages in bearish order; expect weak consolidation.</value>
+  </data>
+  <data name="Report_Prediction_Rebound" xml:space="preserve">
+    <value>KD is oversold; a technical rebound is possible.</value>
+  </data>
+  <data name="Report_Prediction_Pullback" xml:space="preserve">
+    <value>KD is overbought; watch for a short-term pullback.</value>
+  </data>
+  <data name="Report_Prediction_Range" xml:space="preserve">
+    <value>Moving averages are tangled; wait for a clear direction.</value>
+  </data>
+  <data name="Report_Suggestion_Bullish" xml:space="preserve">
+    <value>Strategy: follow the trend with a bullish bias.</value>
+  </data>
+  <data name="Report_Suggestion_Entry" xml:space="preserve">
+    <value>Entry: scale in near {0:N2}.</value>
+  </data>
+  <data name="Report_Suggestion_StopLoss" xml:space="preserve">
+    <value>Stop loss: {0:N2} (about 3% below support).</value>
+  </data>
+  <data name="Report_Suggestion_Target" xml:space="preserve">
+    <value>Target: {0:N2} (about {1:+0.0;-0.0}% from the close).</value>
+  </data>
+  <data name="Report_Suggestion_Bearish" xml:space="preserve">
+    <value>Strategy: stay defensive or reduce exposure.</value>
+  </data>
+  <data name="Report_Suggestion_Holders" xml:space="preserve">
+    <value>If holding: consider reducing on rebounds.</value>
+  </data>
+  <data name="Report_Suggestion_Waiting" xml:space="preserve">
+    <value>If not holding: wait for the price to stabilize.</value>
+  </data>
+  <data name="Report_Suggestion_WatchSupport" xml:space="preserve">
+    <value>Watch whether {0:N2} holds as support.</value>
+  </data>
+  <data name="Report_Suggestion_Neutral" xml:space="preserve">
+    <value>Strategy: trade the range or wait.</value>
+  </data>
+  <data name="Report_Suggestion_Resistance" xml:space="preserve">
+    <value>Upper resistance: {0:N2}.</value>
+  </data>
+  <data name="Report_Suggestion_Support" xml:space="preserve">
+    <value>Lower support: {0:N2}.</value>
+  </data>
+  <data name="Report_Suggestion_WaitBreakout" xml:space="preserve">
+    <value>Wait for a breakout before taking a position.</value>
+  </data>
+  <data name="Report_Risk_Market" xml:space="preserve">
+    <value>Market-wide (systematic) risk always applies.</value>
+  </data>
+  <data name="Report_Risk_KdOverbought" xml:space="preserve">
+    <value>KD is overbought; short-term pullback risk.</value>
+  </data>
+  <data name="Report_Risk_RsiOverbought" xml:space="preserve">
+    <value>RSI is overbought; the price may be overheated.</value>
+  </data>
+  <data name="Report_Risk_LowVolume" xml:space="preserve">
+    <value>Volume is low; liquidity risk is higher.</value>
+  </data>
+  <data name="Report_Risk_VolumeSpike" xml:space="preserve">
+    <value>Volume is unusually high; watch large players.</value>
+  </data>
+  <data name="Report_Risk_News" xml:space="preserve">
+    <value>This report uses prices and institutional flows only; check company news and financial reports separately.</value>
+  </data>
 </root>

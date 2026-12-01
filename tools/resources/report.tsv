@@ -1,0 +1,55 @@
+# key	en-US	zh-TW  (T-08: analysis report texts)
+Report_Title	{0} {1} analysis report ({2:yyyy-MM-dd})	{0} {1} 分析報告（{2:yyyy/MM/dd}）
+Report_Close	Close: {0:N2}	收盤價：{0:N2} 元
+Report_Score	Technical score: {0}/100	技術分數：{0}/100
+Report_StanceLine	Stance: {0}	多空立場：{0}
+Report_KeyResistance	Resistance (prior 20-day high): {0:N2}	壓力（前 20 日高點）：{0:N2} 元
+Report_KeySupport	Support (prior 20-day low): {0:N2}	支撐（前 20 日低點）：{0:N2} 元
+Report_Stance_StrongBullish	Strongly bullish	極度偏多
+Report_Stance_Bullish	Bullish	偏多
+Report_Stance_Neutral	Neutral	中性
+Report_Stance_Bearish	Bearish	偏空
+Report_Stance_StrongBearish	Strongly bearish	極度偏空
+Report_Section_Trend	Trend	趨勢
+Report_Section_Momentum	Momentum	動能
+Report_Section_Chip	Institutional flow	籌碼面
+Report_Section_Prediction	Short-term outlook	短線研判
+Report_Section_Suggestion	Suggestion	操作建議
+Report_Section_Risks	Risks	風險提醒
+Report_InsufficientData	Not enough data for this section.	資料不足，無法判斷。
+Report_Trend_AboveMa20	Close {0:N2} is above MA20 {1:N2}.	收盤價 {0:N2} 元位於 MA20（{1:N2} 元）之上。
+Report_Trend_BelowMa20	Close {0:N2} is below MA20 {1:N2}.	收盤價 {0:N2} 元位於 MA20（{1:N2} 元）之下。
+Report_Trend_BullishAlignment	Moving averages are in bullish order (MA5 > MA10 > MA20).	均線呈多頭排列（MA5 > MA10 > MA20）。
+Report_Trend_BearishAlignment	Moving averages are in bearish order (MA5 < MA10 < MA20).	均線呈空頭排列（MA5 < MA10 < MA20）。
+Report_Trend_MixedAlignment	Moving averages are tangled with no clear order.	均線糾結，排列不明確。
+Report_Trend_Wave	Elliott wave reading: {0} ({1}).	波浪判讀：目前可能在{0}（{1}）。
+Report_Momentum_Rsi	RSI(14) = {0:N1}.	RSI(14) = {0:N1}。
+Report_Momentum_Kd	K = {0:N1}, D = {1:N1}.	K = {0:N1}，D = {1:N1}。
+Report_Momentum_MacdPositive	MACD histogram is positive ({0:N2}).	MACD 柱狀體為正（{0:N2}）。
+Report_Momentum_MacdNegative	MACD histogram is negative ({0:N2}).	MACD 柱狀體為負（{0:N2}）。
+Report_Momentum_Alert	[{0}] {1}	【{0}】{1}
+Report_Chip_NoData	Institutional data is not available; rely on the technical view.	暫無籌碼資料，請參考技術面分析。
+Report_Chip_Bias	{0} (based on {1} trading days).	{0}（依近 {1} 個交易日資料）。
+Report_Prediction_Up	Price holds above the moving averages in bullish order; the up move is likely to continue.	技術面站穩均線之上，配合均線多頭排列，預期維持多方走勢。
+Report_Prediction_Down	Price is below the moving averages in bearish order; expect weak consolidation.	技術面跌破均線，配合均線空頭排列，短線偏弱整理。
+Report_Prediction_Rebound	KD is oversold; a technical rebound is possible.	KD 進入超賣區，有機會出現技術性反彈。
+Report_Prediction_Pullback	KD is overbought; watch for a short-term pullback.	KD 進入超買區，短線留意回檔壓力。
+Report_Prediction_Range	Moving averages are tangled; wait for a clear direction.	目前處於均線糾結整理階段，建議等待方向明確。
+Report_Suggestion_Bullish	Strategy: follow the trend with a bullish bias.	策略：順勢偏多操作。
+Report_Suggestion_Entry	Entry: scale in near {0:N2}.	進場：{0:N2} 元附近分批布局。
+Report_Suggestion_StopLoss	Stop loss: {0:N2} (about 3% below support).	停損：{0:N2} 元（支撐下方約 3%）。
+Report_Suggestion_Target	Target: {0:N2} (about {1:+0.0;-0.0}% from the close).	停利：{0:N2} 元（距收盤價約 {1:+0.0;-0.0}%）。
+Report_Suggestion_Bearish	Strategy: stay defensive or reduce exposure.	策略：保守觀望或減碼。
+Report_Suggestion_Holders	If holding: consider reducing on rebounds.	若持有：可於反彈時減碼。
+Report_Suggestion_Waiting	If not holding: wait for the price to stabilize.	空手者：等待止穩訊號。
+Report_Suggestion_WatchSupport	Watch whether {0:N2} holds as support.	關注 {0:N2} 元是否有效支撐。
+Report_Suggestion_Neutral	Strategy: trade the range or wait.	策略：區間操作或觀望。
+Report_Suggestion_Resistance	Upper resistance: {0:N2}.	上檔壓力：{0:N2} 元。
+Report_Suggestion_Support	Lower support: {0:N2}.	下檔支撐：{0:N2} 元。
+Report_Suggestion_WaitBreakout	Wait for a breakout before taking a position.	等待突破方向明確後再行布局。
+Report_Risk_Market	Market-wide (systematic) risk always applies.	大盤系統性風險需持續關注。
+Report_Risk_KdOverbought	KD is overbought; short-term pullback risk.	KD 指標超買，留意短線回檔風險。
+Report_Risk_RsiOverbought	RSI is overbought; the price may be overheated.	RSI 超買，股價可能過熱。
+Report_Risk_LowVolume	Volume is low; liquidity risk is higher.	成交量萎縮，流動性風險較高。
+Report_Risk_VolumeSpike	Volume is unusually high; watch large players.	成交量異常放大，留意主力動向。
+Report_Risk_News	This report uses prices and institutional flows only; check company news and financial reports separately.	本報告僅依價格與籌碼資料產生，請另行查詢公司消息與財報。
