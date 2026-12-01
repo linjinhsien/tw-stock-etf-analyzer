@@ -1,0 +1,14 @@
+# Personal data (REQ-SEC-3)
+*.xlsx
+*.xls
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# .NET build output
+bin/
+obj/
+.vs/
+*.user
+TestResults/
