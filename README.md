@@ -406,6 +406,104 @@ dotnet tool run dotnet-ef migrations add <MigrationName> --project src/TwStock.I
 
 ---
 
+## 8. 如何使用 LINQ 查詢
+
+本專案提供兩種 LINQ 查詢方式：**應用程式內建查詢主控台**適合日常查詢與匯出；**LINQPad 8** 適合直接檢查 SQLite 資料。
+
+### 8.1 應用程式內建查詢主控台
+
+1. 啟動應用程式，從導覽列開啟 **查詢主控台**（路由 `/query`）。
+2. 從「範例」下拉選單載入內建查詢，或直接輸入 C# LINQ。
+3. 按 **執行**、<kbd>F5</kbd> 或 <kbd>Ctrl</kbd>+<kbd>Enter</kbd>。
+4. 查詢成功後可將結果匯出為 CSV 或 JSON；查詢本文可另存、匯入或匯出為 `.linq`。
+
+查詢可使用下列全域資料來源：
+
+| 名稱 | 內容 |
+|---|---|
+| `Positions` | 依最新價格計算的持股市值、權重、損益等資料 |
+| `Holdings` | 目前持股 |
+| `STOCKJSONs` | 最新上市股票估值快照（本益比、殖利率、股價淨值比） |
+| `Instruments` | 上市、上櫃股票與 ETF 商品清單 |
+| `Prices` | 已儲存的每日 OHLC、成交量與漲跌資料 |
+| `InstitutionalFlows` | 三大法人每日買賣超 |
+| `Watchlist` | 自選股 |
+
+範例一：依市值列出目前持倉。
+
+```csharp
+from p in Positions
+orderby p.MarketValue descending
+select new
+{
+    p.Code,
+    p.Name,
+    p.Shares,
+    p.Price,
+    p.MarketValue,
+    Weight = Math.Round(p.Weight * 100, 2)
+}
+```
+
+範例二：尋找本益比低於 30、殖利率高於 5% 的股票。
+
+```csharp
+from s in STOCKJSONs
+where s.PEratio < 30 && s.DividendYield > 5
+orderby s.DividendYield descending
+select s
+```
+
+範例三：列出所有 ETF。
+
+```csharp
+Instruments
+    .Where(i => i.Type == InstrumentType.Etf)
+    .OrderBy(i => i.Code)
+```
+
+查詢有 10 秒執行上限，畫面最多顯示 10,000 列。系統會封鎖檔案、網路、反射等危險 API；若 EF Core 無法將查詢轉譯為 SQL，可勾選「在記憶體中執行」後重試。
+
+### 8.2 使用 LINQPad 8 查詢 `app.db`
+
+1. 建議先關閉本應用程式；若同時開啟，請使用唯讀連線，避免 SQLite 寫入鎖定。
+2. 在 LINQPad 8 按 **Add connection**，選擇 **SQLite**；若沒有此選項，從 **View more drivers** 安裝 SQLite driver。
+3. 資料庫路徑填入：
+
+   ```text
+   C:\Users\<你的帳號>\AppData\Local\TwStockEtfAnalyzer\app.db
+   ```
+
+   若使用 `Microsoft.Data.Sqlite` 並需填寫連線字串，可使用：
+
+   ```text
+   Data Source=C:\Users\<你的帳號>\AppData\Local\TwStockEtfAnalyzer\app.db;Mode=ReadOnly
+   ```
+
+4. 連線成功後，將語言設為 **C# Statements**，使用 `.Dump()` 輸出結果：
+
+   ```csharp
+   DailyPrices
+       .Where(x => x.Code == "2330")
+       .OrderByDescending(x => x.Date)
+       .Take(30)
+       .Dump();
+   ```
+
+   也可以改用 **SQL** 語言直接查詢：
+
+   ```sql
+   SELECT Code, Date, Close, Volume
+   FROM DailyPrices
+   WHERE Code = '2330'
+   ORDER BY Date DESC
+   LIMIT 30;
+   ```
+
+注意：LINQPad 直接連線 SQLite 時使用的是資料表名稱（例如 `DailyPrices`），不是內建查詢主控台的全域名稱（例如 `Prices`）。
+
+---
+
 # 🇺🇸 English Documentation
 
 > This section preserves the complete original English README and supplements it with the same architectural context.
@@ -630,6 +728,96 @@ A JS callback is not a Blazor UI event, so `RunFromShortcut` calls `StateHasChan
 
 ### WebView2
 WebView2 is Microsoft's control that embeds the Edge (Chromium) engine in a desktop app; `BlazorWebView` renders the Blazor output through it. The Evergreen Runtime is shared and updates itself. If the window starts blank or fails to start, check that the WebView2 Runtime is installed.
+
+---
+
+## How to use LINQ
+
+There are two ways to query with LINQ: the **built-in query console** for everyday queries and exports, and **LINQPad 8** for direct SQLite inspection.
+
+### Built-in query console
+
+1. Start the app and open **Query Console** from the navigation (`/query`).
+2. Pick a built-in sample or write your own C# LINQ query.
+3. Press **Run**, <kbd>F5</kbd>, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+4. Export results as CSV or JSON. Queries can be saved, imported, or exported as `.linq` files.
+
+Available globals:
+
+| Name | Contents |
+|---|---|
+| `Positions` | Holdings valued at the latest price, including market value, weight, and P&L |
+| `Holdings` | Current holdings |
+| `STOCKJSONs` | Latest TWSE valuation snapshot (P/E, dividend yield, P/B) |
+| `Instruments` | Listed stocks and ETFs |
+| `Prices` | Stored daily OHLC, volume, and change data |
+| `InstitutionalFlows` | Daily institutional net buy/sell |
+| `Watchlist` | Watchlist entries |
+
+Example: holdings ordered by market value.
+
+```csharp
+from p in Positions
+orderby p.MarketValue descending
+select new
+{
+    p.Code,
+    p.Name,
+    p.Shares,
+    p.Price,
+    p.MarketValue,
+    Weight = Math.Round(p.Weight * 100, 2)
+}
+```
+
+Example: stocks with P/E below 30 and dividend yield above 5%.
+
+```csharp
+from s in STOCKJSONs
+where s.PEratio < 30 && s.DividendYield > 5
+orderby s.DividendYield descending
+select s
+```
+
+Queries have a 10-second limit and display at most 10,000 rows. File, network, reflection, and other unsafe APIs are blocked. If EF Core cannot translate a query to SQL, enable **In-memory** and run it again.
+
+### Query `app.db` with LINQPad 8
+
+1. Close the app first when possible. If both are open, use a read-only connection to avoid SQLite write locks.
+2. In LINQPad 8, select **Add connection** and choose **SQLite**. Install a SQLite driver from **View more drivers** if needed.
+3. Use this database path:
+
+   ```text
+   C:\Users\<your-account>\AppData\Local\TwStockEtfAnalyzer\app.db
+   ```
+
+   For `Microsoft.Data.Sqlite`, the connection string is:
+
+   ```text
+   Data Source=C:\Users\<your-account>\AppData\Local\TwStockEtfAnalyzer\app.db;Mode=ReadOnly
+   ```
+
+4. Set the language to **C# Statements** and use `.Dump()`:
+
+   ```csharp
+   DailyPrices
+       .Where(x => x.Code == "2330")
+       .OrderByDescending(x => x.Date)
+       .Take(30)
+       .Dump();
+   ```
+
+   Or use **SQL**:
+
+   ```sql
+   SELECT Code, Date, Close, Volume
+   FROM DailyPrices
+   WHERE Code = '2330'
+   ORDER BY Date DESC
+   LIMIT 30;
+   ```
+
+Note: direct LINQPad connections use table names such as `DailyPrices`; the built-in console uses globals such as `Prices`.
 
 ---
 
