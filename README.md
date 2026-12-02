@@ -13,15 +13,26 @@ A modern **.NET 8** WinForms + Blazor Hybrid desktop rewrite of a WinForms TWSE 
 
 ## 文件索引 / Documents
 
+### `docs/` 規格與專案文件
 | 文件 / Document | 說明 / Description |
 |---|---|
 | [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md) | EARS 需求規格書（繁體中文） |
-| [docs/requirements-ears.md](docs/requirements-ears.md) | EARS requirements (English, authoritative) |
+| [docs/requirements-ears.md](docs/requirements-ears.md) | EARS requirements (English, authoritative, 125 `REQ-*` IDs) |
 | [docs/design.md](docs/design.md) | 系統設計規格（架構、資料來源、SQLite、指標公式、安全機制） |
 | [docs/tasks.md](docs/tasks.md) | 實作任務清單與驗收紀錄（T-01 ～ T-27） |
 | [docs/kiro-usage.md](docs/kiro-usage.md) | 如何使用 Kiro（steering、specs、hooks、agents、屬性測試）/ How Kiro is used |
-| [docs/manual-verification.md](docs/manual-verification.md) | 需求追溯：手動驗證與延後項目 / Manual and deferred requirements |
+| [docs/manual-verification.md](docs/manual-verification.md) | 需求追溯：手動驗證與延後項目 / Manual and deferred requirements (`T-25`) |
 | [docs/submission.md](docs/submission.md) | Kiroween 2026 投稿準備（Resurrection）/ Submission notes |
+
+### `.kiro/` 指引、規格、Hooks、Agents 與 `tools/` 腳本
+| 類別 / Category | 檔案超連結 / File Links |
+|---|---|
+| **Steering（常駐載入）** | [`product.md`](.kiro/steering/product.md) ｜ [`structure.md`](.kiro/steering/structure.md) ｜ [`tech.md`](.kiro/steering/tech.md) |
+| **Steering（檔案比對）** | [`core-purity.md`](.kiro/steering/core-purity.md) ｜ [`localization.md`](.kiro/steering/localization.md) ｜ [`testing.md`](.kiro/steering/testing.md) |
+| **Specs（專題規格）** | [`.kiro/specs/README.md`](.kiro/specs/README.md) ｜ [`requirement-traceability`](.kiro/specs/requirement-traceability/requirements.md) ｜ [`property-based-testing`](.kiro/specs/property-based-testing/requirements.md) ｜ [`etf-dividends`](.kiro/specs/etf-dividends/requirements.md) |
+| **Hooks（事件掛鉤）** | [`core-purity-guard`](.kiro/hooks/core-purity-guard.kiro.hook) ｜ [`localization-keys`](.kiro/hooks/localization-keys.kiro.hook) ｜ [`private-data-guard`](.kiro/hooks/private-data-guard.kiro.hook) ｜ [`trace-on-test-save`](.kiro/hooks/trace-on-test-save.kiro.hook) ｜ [`task-gate`](.kiro/hooks/task-gate.kiro.hook) |
+| **Agents（自訂代理）** | [`twstock-reviewer.json`](.kiro/agents/twstock-reviewer.json) ｜ [`property-test-writer.json`](.kiro/agents/property-test-writer.json) |
+| **Tools（驗證腳本）** | [`check-traceability.ps1`](tools/check-traceability.ps1) ｜ [`task-gate.ps1`](tools/task-gate.ps1) ｜ [`mutation-check.ps1`](tools/mutation-check.ps1) ｜ [`smoke-no-listen.ps1`](tools/smoke-no-listen.ps1) ｜ [`record-samples.ps1`](tools/record-samples.ps1) ｜ [`ta-reference.ps1`](tools/ta-reference.ps1) ｜ [`add-resources.ps1`](tools/add-resources.ps1) |
 
 ---
 
@@ -90,7 +101,7 @@ A modern **.NET 8** WinForms + Blazor Hybrid desktop rewrite of a WinForms TWSE 
 
 ## 2. 專案現況與實作進度
 
-目前依照 [docs/tasks.md](docs/tasks.md) 的規劃進度如下：
+目前依照 [docs/tasks.md](docs/tasks.md) 與 [docs/kiro-usage.md](docs/kiro-usage.md) 的實作與驗證進度如下：
 
 | 階段 | 任務範圍 | 狀態 | 重點成果 |
 |---|---|---|---|
@@ -99,7 +110,16 @@ A modern **.NET 8** WinForms + Blazor Hybrid desktop rewrite of a WinForms TWSE 
 | **階段 3：Infrastructure** | T-10 ～ T-16 | ✅ 完成 | EF Core SQLite（含批次 Upsert、損毀備份重建、線上備份）、HTTP 白名單/重試/節流、TWSE/TPEx/Yahoo/MIS 提供者、Excel 匯入、盤中背景更新 |
 | **階段 4：查詢主控台** | T-17 ～ T-19 | ✅ 完成 | Roslyn C# LINQ 執行器、AST 語意安全檢查、迴圈取消改寫、10 秒逾時、EF 轉譯失敗回退記憶體執行、`.linq`/CSV/JSON 匯出 |
 | **階段 5：介面** | T-20 ～ T-24 | ✅ 完成 | 共用元件與 `/catalog`（僅 Debug）、分析頁 8 頁籤、ETF 專區、排行榜、自選股、投資組合、查詢主控台、本益比表、設定頁 |
-| **階段 6：收尾** | T-25 ～ T-27 | ⏳ 進行中 | T-25 文件與需求追溯進行中；T-26（E2E 測試）與 T-27（ETF 配息 `IEtfDividendProvider`）為選用任務 |
+| **階段 6：收尾（T-25）** | T-25 需求追溯與屬性測試 | ✅ 完成 | [`tools/check-traceability.ps1`](tools/check-traceability.ps1) 驗證 **125 條 EARS 需求 0 缺漏**（117 條測試覆蓋 + 8 條人工／延後追蹤）；Core 14 條 **FsCheck 屬性測試**（[`tools/mutation-check.ps1`](tools/mutation-check.ps1) `4/4` 變異殺死，並修復 `RsiMethod.Simple` 精度 bug 與 ISIN Big5 樣本） |
+| **階段 6：選用項目** | T-26、T-27、`REQ-UI-4` | 📋 選用 / 待紀錄 | `REQ-UI-4`（1280–1920 px 手動縮放檢查）待補實測紀錄；`T-26`（WebView2 E2E）與 `T-27`（ETF 配息，已於 [`.kiro/specs/etf-dividends/`](.kiro/specs/etf-dividends/requirements.md) 規劃）為選用任務 |
+
+### 階段 6 測試與 `docs/` EARS 需求文件總覽
+
+- **全方案測試現況（[`tools/task-gate.ps1`](tools/task-gate.ps1) 實測）**：離線測試 **920 項通過**（Core 315、Infrastructure 121、Query 71、UI 413），4 項需真實網路或真實 Excel 的測試（`Category=Live` / `Category=Local`）預設略過。
+- **`docs/` EARS 與驗證文件分工**：
+  - [`docs/requirements-ears.md`](docs/requirements-ears.md)（v0.8，英文權威版）與 [`docs/requirements-ears.zh-TW.md`](docs/requirements-ears.zh-TW.md)（繁體中文）：定義第 1 ～ 15 節共 **125 條** `REQ-*` 需求與 9 項設計決策（`D-1` ～ `D-9`）。
+  - [`docs/manual-verification.md`](docs/manual-verification.md)：追蹤 4 項無法完全自動化的驗證（`REQ-PLT-7`、`REQ-NFR-3`、`REQ-TST-1`、`REQ-UI-4`）及 4 項延後／選用需求（`REQ-INS-7`、`REQ-QRY-13`、`REQ-STO-10`、`REQ-TST-3`）。
+  - [`docs/kiro-usage.md`](docs/kiro-usage.md) 與 [`docs/submission.md`](docs/submission.md)：盤點本專案使用的所有 Kiro 功能與 Kiroween 2026（Resurrection 類別）投稿檢查表。
 
 ---
 
@@ -520,6 +540,43 @@ Instruments
 
 ---
 
+## 10. 在哪裡與如何使用 Kiro？（`.kiro/` 完整機制與實測紀錄）
+
+本專案（Kiroween 2026 **Resurrection** 類別）除了以 `docs/` 作為階段 1 ～ 5（`T-01` ～ `T-24`）的規格基礎外，在階段 6 收尾與品質強化全面導入 `.kiro/` 自動化開發配置（詳見 [docs/kiro-usage.md](docs/kiro-usage.md)）：
+
+```text
+  .kiro/
+   ├── steering/ (6 份指引：均保留英文原文 + 繁體中文解說)
+   │     ├── [Always-on] product.md / structure.md / tech.md   ──> 全專案邊界、分層、DI、建置規範
+   │     └── [fileMatch] core-purity.md   (src/TwStock.Core/**/*.cs)        ──> 禁 I/O、禁 DateTime.Now、用 decimal
+   │                     localization.md  (src/TwStock.UI/**/*.{razor,cs,resx}) ──> 禁寫死字、雙語 .resx 同步
+   │                     testing.md       (tests/**/*.cs)                   ──> <req> 標籤、FsCheck 反例即停
+   ├── specs/    (3 個規格專題)
+   │     ├── requirement-traceability (T-25 ✅ 完成：125 條需求 0 缺漏)
+   │     ├── property-based-testing   (Core ✅ 完成 14 條 FsCheck 性質；Query/Infra 待擴充)
+   │     └── etf-dividends            (T-27 / REQ-INS-7 📋 已規劃：首步為資料源 Spike)
+   ├── hooks/    (5 個事件自動掛鉤 .kiro.hook)
+   │     ├── core-purity-guard   (Core 存檔 -> 檢查純淨度；已在 Kiro IDE 實測把 DateTime.Now 改寫為 TimeProvider)
+   │     ├── localization-keys   (Razor 存檔 -> 檢查寫死字串與缺鍵)
+   │     ├── private-data-guard  (建 .xlsx/.db -> 拒讀與隱私警告)
+   │     ├── trace-on-test-save  (存測試/需求 -> 執行 tools/check-traceability.ps1)
+   │     └── task-gate           (Spec 完成 -> 執行 tools/task-gate.ps1 全測試 + 追溯)
+   └── agents/   (2 支自訂代理：twstock-reviewer.json、property-test-writer.json)
+```
+
+### Kiro 功能使用狀態與檔案快速連結
+
+| 類別 | 使用情形 | 對應檔案超連結與補充說明 |
+|---|---|---|
+| **Steering（常駐 + 檔案比對）** | ✅ 已啟用並中文化 | 常駐：[`product.md`](.kiro/steering/product.md)、[`structure.md`](.kiro/steering/structure.md)、[`tech.md`](.kiro/steering/tech.md)；依檔案路徑載入：[`core-purity.md`](.kiro/steering/core-purity.md)、[`localization.md`](.kiro/steering/localization.md)、[`testing.md`](.kiro/steering/testing.md)。於 Kiro IDE 編輯 Core 與測試檔時已驗證自動套用。 |
+| **Specs（專題規格工作流）** | ✅ 2 完成 / 1 規劃 | 索引：[`.kiro/specs/README.md`](.kiro/specs/README.md) → [`requirement-traceability`](.kiro/specs/requirement-traceability/requirements.md)（`T-25`）、[`property-based-testing`](.kiro/specs/property-based-testing/requirements.md)、[`etf-dividends`](.kiro/specs/etf-dividends/requirements.md)（`T-27`）。產品總規格仍在 [`docs/requirements-ears.md`](docs/requirements-ears.md)。 |
+| **Hooks（自動化掛鉤）** | 🟡 部分實測通過 | [`core-purity-guard`](.kiro/hooks/core-purity-guard.kiro.hook)（已在 Kiro IDE 觸發）、[`trace-on-test-save`](.kiro/hooks/trace-on-test-save.kiro.hook)（呼叫 [`check-traceability.ps1`](tools/check-traceability.ps1)）、[`task-gate`](.kiro/hooks/task-gate.kiro.hook)（呼叫 [`task-gate.ps1`](tools/task-gate.ps1)，已於 PS 5.1 修正 `&&` 相容性通過）；[`localization-keys`](.kiro/hooks/localization-keys.kiro.hook) 與 [`private-data-guard`](.kiro/hooks/private-data-guard.kiro.hook) 待實測。 |
+| **Property-based Testing（FsCheck）** | ✅ 已立大功 | `tests/TwStock.Core.Tests/Properties/` 14 條性質搭配 [`tools/mutation-check.ps1`](tools/mutation-check.ps1) 殺死 4/4 變異，並抓出 **`RsiMethod.Simple` 除以週期 6 無法整除造成平盤 RSI=0（應為 50）** 的真實誤差 bug。 |
+| **Custom Agents（自訂代理）** | 🟡 已解析升級 | [`twstock-reviewer.json`](.kiro/agents/twstock-reviewer.json)、[`property-test-writer.json`](.kiro/agents/property-test-writer.json)（Kiro IDE 已解析並升級 `permissions` 與 `kiroUpgrade`），待實際交付審查任務。 |
+| **MCP / Powers / Workflows** | ⬜ **尚未使用** | 尚未掛載唯讀 SQLite MCP（`app.db`）或 `Powers`，詳見 [`docs/kiro-usage.md`](docs/kiro-usage.md)。 |
+
+---
+
 # 🇺🇸 English Documentation
 
 > This section preserves the complete original English README and supplements it with the same architectural context.
@@ -531,8 +588,14 @@ A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML st
 - [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md): EARS 需求（繁體中文）
 - [docs/design.md](docs/design.md): 設計規格
 - [docs/tasks.md](docs/tasks.md): 實作任務
+- [docs/kiro-usage.md](docs/kiro-usage.md): How Kiro is used (steering, specs, hooks, agents, FsCheck properties)
+- [docs/manual-verification.md](docs/manual-verification.md): Manual and deferred requirement verification (`T-25`)
+- [docs/submission.md](docs/submission.md): Kiroween 2026 submission notes (Resurrection)
+- `.kiro/` quick links: [Steering (`product`)](.kiro/steering/product.md) · [(`structure`)](.kiro/steering/structure.md) · [(`tech`)](.kiro/steering/tech.md) · [(`core-purity`)](.kiro/steering/core-purity.md) · [(`localization`)](.kiro/steering/localization.md) · [(`testing`)](.kiro/steering/testing.md) ｜ [Specs index](.kiro/specs/README.md) ｜ Hooks: [`core-purity-guard`](.kiro/hooks/core-purity-guard.kiro.hook), [`localization-keys`](.kiro/hooks/localization-keys.kiro.hook), [`private-data-guard`](.kiro/hooks/private-data-guard.kiro.hook), [`trace-on-test-save`](.kiro/hooks/trace-on-test-save.kiro.hook), [`task-gate`](.kiro/hooks/task-gate.kiro.hook) ｜ Agents: [`twstock-reviewer`](.kiro/agents/twstock-reviewer.json), [`property-test-writer`](.kiro/agents/property-test-writer.json)
 
-Status: T-01 to T-24 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage, HTTP pipeline, instrument/valuation/quote/holiday providers, price history with TWSE/TPEx → Yahoo fallback, realtime quotes, institutional flows, ETF NAV, Excel holdings import, background refresh with intraday quotes every 30 s during the session, Roslyn LINQ query console with API blocking, loop cancellation and a 10-second limit, shared components, query export to CSV with BOM and JSON, saved queries, .linq import/export, Analysis page with 8 tabs, ETF & Ranking pages, Watchlist & Portfolio pages with manual entry/import diff/asset chart/P&L, Query console page, Valuations BWIBBU table, and Settings/Backup page). Next: T-25 (README and requirement traceability check), plus optional T-26 (E2E tests) and T-27 (ETF dividends).
+Status: **T-01 to T-25 done**, with **T-26** (optional E2E tests) and **T-27** (optional ETF dividends, spec planned) remaining.
+- **T-01 to T-24:** solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage, HTTP pipeline, instrument/valuation/quote/holiday providers, price history with TWSE/TPEx → Yahoo fallback, realtime quotes, institutional flows, ETF NAV, Excel holdings import, background refresh with intraday quotes every 30 s during the session, Roslyn LINQ query console with API blocking, loop cancellation and a 10-second limit, shared components, query export to CSV with BOM and JSON, saved queries, .linq import/export, Analysis page with 8 tabs, ETF & Ranking pages, Watchlist & Portfolio pages with manual entry/import diff/asset chart/P&L, Query console page, Valuations BWIBBU table, and Settings/Backup page.
+- **T-25 (Phase 6 traceability & quality):** [`tools/check-traceability.ps1`](tools/check-traceability.ps1) passes with **0 gaps** across **125 EARS requirements** (117 automated test-covered + 8 manual/deferred in [`docs/manual-verification.md`](docs/manual-verification.md)); [`tools/task-gate.ps1`](tools/task-gate.ps1) runs 920 offline tests cleanly (Core 315 including 14 FsCheck property tests with 4/4 mutation kills via [`tools/mutation-check.ps1`](tools/mutation-check.ps1), Infrastructure 121 with 4 skipped Live/Local, Query 71, UI 413). `REQ-UI-4` (1280–1920 px layout) still awaits a recorded manual check.
 
 To check the importer against your own workbook (read locally, never copied into the repository):
 
@@ -708,6 +771,16 @@ The DI container is assembled exclusively at the `TwStock.App` composition root 
   `PortfolioTools.razor` injects `IServiceProvider` and checks `Services.GetService(typeof(PortfolioManager)) is not null`, allowing bUnit tests to render the read-only portfolio view without registering mutation/import services.
 - **Offline Test Substitution**:  
   `TryAddSingleton(TimeProvider.System)` yields to `FakeTimeProvider` in tests; `AddTwStockStorage(options, configureDb)` accepts shared in-memory SQLite connections; `AddTwStockHttp(options, primaryHandler)` swaps the network transport with recorded fixture handlers; and `TwStock.UI` tests stub Core interfaces and `IFileDialogService`.
+
+### Phase 6, EARS Docs & Where Kiro Is Used (`.kiro/` & `docs/`)
+
+- **EARS & Planning Docs (`docs/`)**: [`docs/requirements-ears.md`](docs/requirements-ears.md) (v0.8, 125 `REQ-*` IDs) is the authoritative English spec, paired with [`docs/requirements-ears.zh-TW.md`](docs/requirements-ears.zh-TW.md), [`docs/design.md`](docs/design.md), and [`docs/tasks.md`](docs/tasks.md). [`docs/manual-verification.md`](docs/manual-verification.md) records the 4 manual/tooling requirements and 4 deferred/optional ones so [`tools/check-traceability.ps1`](tools/check-traceability.ps1) verifies full coverage (`117` tested + `8` manual/deferred = `125`). [`docs/submission.md`](docs/submission.md) tracks the Kiroween 2026 (*Resurrection*) submission checklist.
+- **Kiro Workflow (`.kiro/`, detailed in [`docs/kiro-usage.md`](docs/kiro-usage.md))**:
+  - **Steering (`.kiro/steering/`)**: 3 always-on guides ([`product.md`](.kiro/steering/product.md), [`structure.md`](.kiro/steering/structure.md), [`tech.md`](.kiro/steering/tech.md)) plus 3 `fileMatch` guides ([`core-purity.md`](.kiro/steering/core-purity.md), [`localization.md`](.kiro/steering/localization.md), [`testing.md`](.kiro/steering/testing.md)), all preserved in English with Traditional Chinese explanations.
+  - **Specs ([`.kiro/specs/README.md`](.kiro/specs/README.md))**: [`requirement-traceability`](.kiro/specs/requirement-traceability/requirements.md) (Done, T-25), [`property-based-testing`](.kiro/specs/property-based-testing/requirements.md) (Done for Core with 14 FsCheck properties and 4/4 mutations killed via [`tools/mutation-check.ps1`](tools/mutation-check.ps1); fixed a real decimal-division residue bug in `RsiMethod.Simple`), and [`etf-dividends`](.kiro/specs/etf-dividends/requirements.md) (Planned, T-27 / `REQ-INS-7`).
+  - **Hooks (`.kiro/hooks/`)**: 5 `.kiro.hook` automations ([`core-purity-guard`](.kiro/hooks/core-purity-guard.kiro.hook), [`localization-keys`](.kiro/hooks/localization-keys.kiro.hook), [`private-data-guard`](.kiro/hooks/private-data-guard.kiro.hook), [`trace-on-test-save`](.kiro/hooks/trace-on-test-save.kiro.hook), [`task-gate`](.kiro/hooks/task-gate.kiro.hook)).
+  - **Custom Agents (`.kiro/agents/`)**: [`twstock-reviewer.json`](.kiro/agents/twstock-reviewer.json) and [`property-test-writer.json`](.kiro/agents/property-test-writer.json) (parsed and upgraded by Kiro IDE).
+  - **Not Used**: MCP servers, Powers, and multi-session `run_workflow`.
 
 ### Razor and Blazor
 Blazor is the UI framework: components, routing, rendering, dependency injection and JS interop. Razor is the syntax used to write the components in `.razor` files, and the `Microsoft.NET.Sdk.Razor` SDK compiles them and serves static assets under `_content/<project>/`. The app uses no Razor Pages, MVC or `.cshtml`.

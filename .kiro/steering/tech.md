@@ -63,8 +63,10 @@ dotnet tool run dotnet-ef migrations add <Name> --project src/TwStock.Infrastruc
 ## 4. 常用指令與測試／資料庫規則解說
 
 - **一般離線測試 vs Live / Local 測試**：
-  - `dotnet test TwStock.sln` 預設**完全離線**，使用 `tests/TwStock.Infrastructure.Tests/TestData/` 錄製樣本與記憶體 SQLite，不連外網。
-  - 若要驗證真實 TWSE / TPEx 回應格式，才設定 `$env:TWSTOCK_LIVE = '1'` 並執行 `--filter Category=Live`，必要時執行 `pwsh ./tools/record-samples.ps1` 更新樣本。
+  - `dotnet test TwStock.sln` 預設**完全離線**，使用 `tests/TwStock.Infrastructure.Tests/TestData/` 錄製樣本與記憶體 SQLite，不連外網（實測 920 項通過、4 項 Live/Local 略過：Core 315、Infrastructure 121、Query 71、UI 413）。
+  - **屬性測試與變異檢查（FsCheck）**：可用 `dotnet test --filter Properties` 專跑性質測試，並以 `pwsh tools/mutation-check.ps1` 驗證技術指標變異殺傷率（4/4）。
+  - **需求追溯與任務閘門**：執行 `pwsh -NoProfile -File tools/check-traceability.ps1`（確認 125 條需求覆蓋率、結束碼 0）或 `pwsh -NoProfile -File tools/task-gate.ps1`（Windows PowerShell 5.1 相容，避免使用 `&&`）。
+  - 若要驗證真實 TWSE / TPEx 回應格式，才設定 `$env:TWSTOCK_LIVE = '1'` 並執行 `--filter Category=Live`，必要時執行 `pwsh ./tools/record-samples.ps1` 更新樣本（ISIN MS950/Big5 樣本已在 `.gitattributes` 標記 `-text`，避免 UTF-8 或換行轉碼破壞）。
   - 若要用個人真實 Excel 檔驗證匯入器，設定 `$env:TWSTOCK_REAL_XLSX = 'C:\path\to\holdings.xlsx'` 並執行 `--filter Category=Local`。
 - **資安與無監聽埠煙霧測試**：建置後可執行 `.\tools\smoke-no-listen.ps1 -Exe .\src\TwStock.App\bin\Debug\net8.0-windows\TwStock.App.exe` 驗證 `REQ-SEC-1`。
 - **資料庫異動**：禁止手動改表結構，一律先 `dotnet tool restore`（使用 `.config/dotnet-tools.json` 鎖定版工具），再以 `dotnet-ef migrations add` 產生移轉檔；執行期會在 `DatabaseStartup.Run()` 自動套用。

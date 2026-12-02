@@ -48,13 +48,22 @@ One test project per source project: `TwStock.Core.Tests`, `TwStock.Infrastructu
 | **`TwStock.UI`** | `Routes.razor`、`Layout/`（`MainLayout`、`NavMenu`、`NavItems`、`LanguageSwitcher`）、`Pages/`（8 頁 + Debug `/catalog`）、`Components/`（`DataGrid`、`DataTable`、`StatePanel`、`ConfirmDialog`、`IndicatorChart`、`AssetHistoryChart`、`PortfolioTools` 等）、`Localization/`（`CultureState`、`ResourceKeyAudit`）、`Resources/`、`Reports/`、`Files/IFileDialogService`、`wwwroot/`、`ServiceCollectionExtensions.cs` | Razor Class Library。靜態資源（含離線打包的 Chart.js 與 `chartjs-plugin-annotation`）皆透過 `_content/TwStock.UI/` 提供；暴露 `AddTwStockUi()`。 |
 | **`TwStock.App`** | `Program.cs`、`DatabaseStartup.cs`、`MainForm.cs`、`WinFormsFileDialogService.cs`、`wwwroot/index.html` | 唯一耦合 Windows 桌面環境的 Composition Root：組裝 4 個 `AddTwStock*()` 擴充方法＋`QueryEngine`/`QueryLibrary`/`IFileDialogService`，在顯示視窗前套用 `CultureState`、稽核缺鍵與執行 `DatabaseStartup.Run()`。 |
 
-## 3. `tests/` 與其他輔助目錄解說
+## 3. `tests/`、`.kiro/` 與其他輔助目錄解說
 
-- **測試對應與白箱存取**：每個 `src` 專案都有同名 `.Tests` 專案（`Core`、`Infrastructure`、`Query`、`UI`），透過 `.csproj` 內的 `InternalsVisibleTo` 開放給測試專案驗證內部解析器、安全改寫器與架構規則。
-- **`docs/`**：存放 EARS 中英文需求（`requirements-ears*.md`）、系統設計規格（`design.md`）與任務清單（`tasks.md`）。
+- **測試對應與白箱存取**：每個 `src` 專案都有同名 `.Tests` 專案（`Core`、`Infrastructure`、`Query`、`UI`），透過 `.csproj` 內的 `InternalsVisibleTo` 開放給測試專案驗證內部解析器、安全改寫器與架構規則。其中 `TwStock.Core.Tests/Properties/` 另包含 14 條 **FsCheck 屬性測試**。
+- **`docs/`**：存放 EARS 中英文需求（`requirements-ears*.md`）、系統設計規格（`design.md`）、任務清單（`tasks.md`）、Kiro 使用盤點（`kiro-usage.md`）、手動驗證清單（`manual-verification.md`）與 Kiroween 投稿說明（`submission.md`）。
 - **`tools/`**：
-  - `record-samples.ps1`：連線真實 TWSE/TPEx 錄製最新回應至 `tests/TwStock.Infrastructure.Tests/TestData/`。
+  - `check-traceability.ps1`：檢查 `docs/requirements-ears.md` 與 `tests/**/*.cs`、`docs/manual-verification.md` 的需求覆蓋率（T-25）。
+  - `task-gate.ps1`：依序執行 4 個測試專案與追溯檢查（Windows PowerShell 5.1 相容）。
+  - `mutation-check.ps1`：對 `Indicators.cs` 刻意注入變異以檢驗 FsCheck 屬性測試的殺傷力（4/4 殺死）。
+  - `record-samples.ps1`：連線真實 TWSE/TPEx 錄製最新回應至 `tests/TwStock.Infrastructure.Tests/TestData/`（相關 Big5 ISIN 樣本於 `.gitattributes` 標記為 `-text` 防編碼損毀）。
   - `ta-reference.ps1`：產生或核對技術指標參考驗證值。
   - `smoke-no-listen.ps1`：啟動已編譯的 `TwStock.App.exe` 並檢查整個程序樹（含 `msedgewebview2.exe`）確認無任何監聽埠（驗證 `REQ-SEC-1`）。
   - `add-resources.ps1`：搭配 `tools/resources/` 輔助管理 `.resx` 多語系資源鍵。
+- **`.kiro/`（Kiro 開發自動化配置）**：
+  - `steering/`：3 份常駐規則（`product.md`、`structure.md`、`tech.md`）＋ 3 份依檔案路徑自動載入的規則（`core-purity.md`、`localization.md`、`testing.md`）。
+  - `specs/`：`requirement-traceability`（完成）、`property-based-testing`（Core 完成）、`etf-dividends`（規劃中）。
+  - `hooks/`：5 個 `.kiro.hook` 自動檢查掛鉤（存檔觸發 Core 純淨度、在地化資源鍵、測試追溯；建檔觸發隱私檢查；任務完成觸發 `task-gate`）。
+  - `agents/`：2 個自訂代理設定（`twstock-reviewer.json`、`property-test-writer.json`）。
 - **`.config/` 與 `.agents/`**：`.config/dotnet-tools.json` 鎖定本機 `dotnet-ef` 工具版本；`.agents/`（若於代理工作階段產生）屬代理任務產物，請勿手動修改。
+- **`README.md`**：中英文雙語技術文件、架構／DI ASCII 圖解與階段完成度總覽。

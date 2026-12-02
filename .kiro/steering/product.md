@@ -28,7 +28,7 @@ Taiwan Stock & ETF Analyzer (台股與 ETF 分析器). A .NET 8 desktop app: Win
 - **為什麼用桌面混合架構而不開本機網頁伺服器？**  
   依 `REQ-SEC-1` 安全規範，程式在單一 Windows 處理程序內透過 WebView2 虛擬主機提供 Razor 畫面，**不開啟任何對外或本機 TCP/HTTP 監聽連接埠**；同時保留傳統 HTML 技術分析圖表的彈性排版，又能直接以 C# 強型別呼叫 SQLite、Excel 匯入與背景輪詢服務。
 
-## 2. 功能與目前實作現況（依 `docs/tasks.md`：T-01 ～ T-24 已完成）
+## 2. 功能與目前實作現況（依 `docs/tasks.md`：T-01 ～ T-25 已完成）
 
 | 功能面向 | 英文原文摘要 | 現況與實作細節解說 |
 |---|---|---|
@@ -37,12 +37,11 @@ Taiwan Stock & ETF Analyzer (台股與 ETF 分析器). A .NET 8 desktop app: Win
 | **投資組合與自選股** | Excel holdings import, SQLite storage, portfolio calculations | 以 ClosedXML 匯入 `.xlsx`（只讀 `CachedValue`，不重算 `GOOGLEFINANCE` 公式，且永遠保留 `Source=Manual` 手動新增項目）；支援張／股輸入、重新匯入差異預覽（`HoldingDiff`）、未實現損益與報酬率、總資產歷史折線圖，以及 SQLite WAL 模式與線上備份。 |
 | **Roslyn 查詢主控台** | API blocking, 10-second limit, CSV/JSON export, `.linq` import/export | 內建 `QuerySafety` 語意封鎖（禁用 `System.IO`、`System.Net`、`System.Diagnostics`、`Reflection`、`Process` 等）與 `LoopCancellationRewriter` 迴圈取消檢查，強制 10 秒逾時；EF 無法轉譯時可一鍵改於記憶體執行；匯出支援 10,000 列上限、CSV（UTF-8 BOM + 防公式注入）、JSON 與 `.linq` 讀寫。 |
 | **語系與頁面導覽** | zh-TW UI by default, with en-US switching | 預設繁體中文（`zh-TW`），免重啟即時切換英文（`en-US`）與深色主題。已完成 8 個正式頁面（`/analysis`、`/etf`、`/ranking`、`/watchlist`、`/portfolio`、`/query`、`/valuations`、`/settings`）與 Debug 專用 `/catalog`。 |
-
-- **尚未完成／選用任務**：`T-25`（README 與需求追溯檢查，進行中）；`T-26`（端對端測試）與 `T-27`（ETF 配息 `IEtfDividendProvider`）為選用項目。
+| **階段 6 收尾與品質保證** | T-25 traceability + FsCheck property tests | **`T-25` 已完成**：`tools/check-traceability.ps1` 檢查全數 **125 條需求**（117 條具測試覆蓋 + 8 條列於 `docs/manual-verification.md`，結束碼 0）；Core 已導入 14 條 **FsCheck 屬性測試**並透過 `tools/mutation-check.ps1` 驗證殺死 4/4 變異（同時修復 `RsiMethod.Simple` 除法殘留誤差 bug）。`REQ-UI-4` 視窗寬度（1280–1920 px）尚待人工實測紀錄；`T-26`（E2E）與 `T-27`（ETF 配息，已建 Spec）為選用任務。 |
 
 ## 3. 權威文件、追溯與隱私解說
 
-- **權威順序（Source of Truth）**：所有規格爭議以英文版 `docs/requirements-ears.md` 為最終權威，對照中文版 `docs/requirements-ears.zh-TW.md`、系統設計 `docs/design.md` 與任務清單 `docs/tasks.md`。
+- **權威順序（Source of Truth）**：所有規格爭議以英文版 `docs/requirements-ears.md`（v0.8，共 125 條需求）為最終權威，對照中文版 `docs/requirements-ears.zh-TW.md`、系統設計 `docs/design.md` 與任務清單 `docs/tasks.md`；Kiro 工作流細節與實測狀態則記錄在 `docs/kiro-usage.md`、`docs/manual-verification.md` 與 `docs/submission.md`。
 - **為什麼要求標註 `REQ-*` 與 `T-xx`？**  
-  本專案在收尾階段（`T-25`）會檢查「每條需求編號都有對應實作與測試」，因此在程式碼註解、測試名稱／XML 註解及 commit 訊息（`feat(T-xx): 說明`）保留編號，能讓追溯腳本與 code review 一眼確認需求覆蓋率。開工前先讀 `docs/tasks.md`，完成任務需確保 `dotnet build` 零警告且 `dotnet test` 全數通過。
-- **隱私保護邊界**：個人真實持股 `.xlsx` 屬於高度敏感資產資訊，嚴禁寫入 repo、TestData 或 log（`%LOCALAPPDATA%\TwStockEtfAnalyzer\logs\`）；本機驗證真實 Excel 格式只能透過 `$env:TWSTOCK_REAL_XLSX` 暫時指定外部路徑。
+  `T-25` 的自動化追溯腳本 `tools/check-traceability.ps1` 會掃描所有測試檔中的 `REQ-XXX-n` 標籤並比對 `docs/requirements-ears.md`。在程式碼註解、測試名稱／XML 註解及 commit 訊息（`feat(T-xx): 說明`）保留編號，能確保每次異動皆可追溯且 `task-gate` 檢查通過。
+- **隱私保護邊界**：個人真實持股 `.xlsx` 屬於高度敏感資產資訊，嚴禁寫入 repo、TestData 或 log（`%LOCALAPPDATA%\TwStockEtfAnalyzer\logs\`），並透過 `.kiro/hooks/private-data-guard.kiro.hook` 即時警戒；本機驗證真實 Excel 格式只能透過 `$env:TWSTOCK_REAL_XLSX` 暫時指定外部路徑。

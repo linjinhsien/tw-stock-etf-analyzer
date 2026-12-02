@@ -192,3 +192,13 @@ select s
 - 下單或交易。
 - 多人使用或雲端同步。
 - 手機版面。
+
+---
+
+## 階段 6 需求追溯與驗證進度（`T-25`）
+
+- 透過 `pwsh tools/check-traceability.ps1` 比對英文權威版 `docs/requirements-ears.md`（v0.8，共 **125 條需求**）與所有測試程式碼：
+  - **117 條需求**已完成自動化測試覆蓋（xUnit 單元測試、Core 14 條 FsCheck 屬性測試、bUnit UI 測試）。
+  - **8 條需求**列於 [docs/manual-verification.md](manual-verification.md)（含 4 項人工／工具驗證：`REQ-PLT-7`、`REQ-NFR-3`、`REQ-TST-1`、`REQ-UI-4`〔待補測紀錄〕；以及 4 項選用／延後需求：`REQ-INS-7`、`REQ-QRY-13`、`REQ-STO-10`、`REQ-TST-3`）。
+  - 目前追溯腳本結果為 **0 缺漏（exit 0）**。
+

@@ -48,8 +48,16 @@ Judges need something they can open and test until 2027-01-29. The app is a Wind
 
 Neither is done. Publishing a release is a public action, so the author should confirm it first.
 
-## 中文摘要
+## 中文摘要與完整對照（zh-TW）
 
-**台股與 ETF 分析器**屬於 Resurrection 類別:把兩個已無法維護的舊工具(.NET Framework 4.7.2 的 WinForms 表格檢視器,與單頁 HTML 分析原型)重建為一個 .NET 8 桌面程式。
+**台股與 ETF 分析器**屬於 Kiroween 2026 **Resurrection（經典重生）**類別：將兩個已無法維護的舊工具（`.NET Framework 4.7.2` + CefSharp + Newtonsoft.Json 的 WinForms 表格檢視器，以及無本地儲存且無 ETF 功能的單頁式 HTML 分析原型）重構並整合為單一 **.NET 8 WinForms + Blazor Hybrid（WebView2）** 桌面應用程式。
 
-待辦:錄製 3 分鐘內的英文示範影片、發佈 GitHub Release 供評審下載測試(須開放到 2027-01-29)、在 Devpost 送出。這三項只有作者能完成。
+### 投稿準備檢查表對照
+- **類別選定**：Resurrection（已完成）
+- **專案介紹與目標對象**：已完成英文草稿（上方 `Description (draft)`）— 專為希望將持股與資料留在自己電腦、可離線查詢分析的台灣個股與 ETF 投資人打造；所有報告固定標示「僅供參考、不構成投資建議」。
+- **Kiro 使用方式說明**：詳見 `docs/kiro-usage.md`。
+- **尚未完成（僅作者本人可執行）**：
+  1. 錄製 3 分鐘內公開 YouTube 英文示範影片（含 `2330`/`0050`、即時切換 `zh-TW`/`en-US`、Excel 匯入差異預覽、Roslyn LINQ 查詢與 API 封鎖、`.kiro/specs` 與 `check-traceability.ps1` + `FsCheck` 展示）。
+  2. 發佈含自包含 Windows 執行檔（`dotnet publish src/TwStock.App -c Release -r win-x64 --self-contained`）與範例 `holdings.xlsx` 的 GitHub Release，供評審免費下載測試至 `2027-01-29`。
+  3. 於 Devpost 正式送出投稿。
+

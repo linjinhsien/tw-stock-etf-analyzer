@@ -193,3 +193,13 @@ None. O-1 to O-3 were resolved as D-6 to D-8.
 - Trading or order placement.
 - Multi-user access or cloud sync.
 - Mobile layout.
+
+---
+
+## 中文導讀與需求追溯現況（zh-TW）
+
+- **繁體中文完整對照版**：請參閱 [docs/requirements-ears.zh-TW.md](requirements-ears.zh-TW.md)（本文件英文版為規格爭議時之最終權威來源，兩份文件的 `REQ-*` 編號一一對應）。
+- **階段 6 需求追溯覆蓋狀態（`T-25`）**：透過 `pwsh tools/check-traceability.ps1` 統計，本文件第 1 ～ 15 節共包含 **125 條需求編號**，目前達成 **0 缺漏**：
+  - **117 條**已由 `tests/` 四個測試專案的自動化單元測試／屬性測試（FsCheck）／bUnit UI 測試涵蓋（含 `/// <req>REQ-XXX-n</req>` 標記）。
+  - **8 條**記錄於 [docs/manual-verification.md](manual-verification.md)（其中 `REQ-PLT-7`、`REQ-NFR-3`、`REQ-TST-1`、`REQ-UI-4` 為人工／建置工具驗證；`REQ-INS-7`、`REQ-QRY-13`、`REQ-STO-10`、`REQ-TST-3` 為選用或未來延後項目）。
+
