@@ -1,194 +1,414 @@
-# 台股與 ETF 分析器（Taiwan Stock & ETF Analyzer）
+# 台股與 ETF 分析器 / Taiwan Stock & ETF Analyzer
 
-以 **.NET 8** 打造的 Windows 桌面應用程式（WinForms + Blazor Hybrid），重構並擴充自傳統 WinForms 台股行情檢視器與單頁式 HTML 技術分析工具。整合台灣上市（TWSE）與上櫃（TPEx）個股及 ETF 行情、技術指標與波浪分析、三大法人籌碼、投資組合管理、Excel 持股匯入與 LINQ 查詢主控台，介面預設為繁體中文（`zh-TW`），並支援即時切換英文（`en-US`）。
+> **繁體中文（zh-TW）與 English 雙語技術文件**  
+> 快速導覽：[繁體中文完整指南（架構圖解 × 核心原理解析）](#-繁體中文技術指南zh-tw) ｜ [English Documentation (Original + Architecture Guide)](#-english-documentation)
 
-> **免責聲明**：本專案所提供之行情、技術指標、波浪判讀、分析報告與試算結果僅供資訊參考，不構成任何投資建議。
+A modern **.NET 8** WinForms + Blazor Hybrid desktop rewrite of a WinForms TWSE grid viewer and a single-file HTML stock analyzer. It adds Taiwan ETF support, technical & Elliott Wave analysis, institutional chip tracking, a LINQPad-style Roslyn query console, SQLite storage, and Excel portfolio import—with a **zh-TW** UI by default and instant **en-US** switching.
 
----
+本專案是一個以 **.NET 8** 重構的 **WinForms + Blazor Hybrid** 桌面應用程式，將原本分離的「WinForms 台股行情表格檢視器」與「單頁式 HTML 技術分析工具」整併為單一桌面程式，並加入台灣 ETF 專區、技術評分與波浪理論、三大法人籌碼、LINQPad 風格 Roslyn 查詢主控台、SQLite 持久化儲存與 Excel 持股匯入。介面預設為繁體中文（`zh-TW`），支援免重啟即時切換英文（`en-US`）。
 
-## 目錄
-
-- [相關設計與需求文件](#相關設計與需求文件)
-- [目前實作狀態](#目前實作狀態)
-- [環境需求、建置與測試](#環境需求建置與測試)
-- [主要功能說明](#主要功能說明)
-- [資料來源與備援機制](#資料來源與備援機制)
-- [本機資料庫與檔案位置](#本機資料庫與檔案位置)
-- [系統架構與 Blazor Hybrid 運作方式](#系統架構與-blazor-hybrid-運作方式)
-- [授權條款](#授權條款)
+> **免責聲明 / Disclaimer**：本專案僅供資訊參考，不構成任何投資建議。 / *This project is for information only and is not investment advice.*
 
 ---
 
-## 相關設計與需求文件
+## 文件索引 / Documents
 
-- [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md)：EARS 需求規格書（繁體中文）
-- [docs/requirements-ears.md](docs/requirements-ears.md)：EARS 需求規格書（英文基準版）
-- [docs/design.md](docs/design.md)：系統設計規格
-- [docs/tasks.md](docs/tasks.md)：實作任務清單與驗收紀錄
-
----
-
-## 目前實作狀態
-
-依據 [docs/tasks.md](docs/tasks.md)，目前已完成 **T-01 ～ T-24**：
-
-- **基礎建設與核心邏輯（T-01 ～ T-09）**：方案骨架、WinForms 內嵌 `BlazorWebView`、深色金融主題（紅漲綠跌）與中英文即時切換、領域模型與民國日期／商品分類解析、技術指標（MA 5/10/20/60、RSI、KD、MACD、布林通道）、23 條技術警示、五面向技術評分（0–100）、三大法人籌碼評等、Elliott 波浪判讀、六段式文字報告產生器、投資組合與損益計算。
-- **資料層與背景更新（T-10 ～ T-16）**：EF Core + SQLite 儲存與損毀修復／線上備份、HTTPS 主機白名單與節流重試管線、ISIN／BWIBBU／日行情／休市日提供者、月歷史價格與 `TWSE/TPEx → Yahoo Finance` 備援鏈、MIS 即時報價、T86／TPEx 三大法人、ETF 預估淨值與折溢價、ClosedXML Excel（`.xlsx`）持股與資產歷史匯入、盤中背景即時更新（`MarketRefreshService` 與 `QuoteHub`）。
-- **LINQ 查詢主控台（T-17 ～ T-19）**：Roslyn `CSharpScript` 執行引擎、語意安全封鎖清單、迴圈自動插入取消檢查與 10 秒逾時保護、10,000 列顯示上限、EF 無法轉譯時可一鍵改在記憶體執行、內建範例、查詢儲存／刪除、`.linq` 匯入匯出、CSV（UTF-8 BOM）與 JSON 匯出。
-- **UI 頁面與元件（T-20 ～ T-24）**：共用元件庫與 Debug 專用元件目錄（`/catalog`）、個股／ETF 分析頁（8 個頁籤）、ETF 專區與排行榜、自選股與投資組合頁（手動新增、重新匯入差異預覽、總資產折線圖、未實現損益）、查詢主控台頁、本益比與殖利率頁、設定頁。
-- **收尾與選用項目**：T-25（README 與需求追溯檢查）進行中；T-26（端對端測試）與 T-27（ETF 配息）列為選用項目。
+| 文件 / Document | 說明 / Description |
+|---|---|
+| [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md) | EARS 需求規格書（繁體中文） |
+| [docs/requirements-ears.md](docs/requirements-ears.md) | EARS requirements (English, authoritative) |
+| [docs/design.md](docs/design.md) | 系統設計規格（架構、資料來源、SQLite、指標公式、安全機制） |
+| [docs/tasks.md](docs/tasks.md) | 實作任務清單與驗收紀錄（T-01 ～ T-27） |
 
 ---
 
-## 環境需求、建置與測試
+# 🇹🇼 繁體中文技術指南（zh-TW）
 
-### 執行與開發環境
+> 本節採用技術筆記導讀風格，透過 **ASCII 圖解** 拆解「為什麼這樣設計」與「資料如何在各層之間流動」，幫助你快速掌握整個方案的脈絡、上手建置與除錯。
 
-- **作業系統**：Windows 10 / Windows 11（專案目標框架為 `net8.0-windows`）
-- **SDK**：.NET 8 SDK（版本鎖定於 `global.json`，基準 `8.0.428` 並設為 `latestFeature`）
-- **執行期元件**：Microsoft Edge **WebView2 Runtime**（Windows 10 / 11 多已內建 Evergreen Runtime；若視窗啟動空白或無法開啟，請先確認已安裝 WebView2 Runtime）
+## 1. 為什麼是 Blazor Hybrid？從執行程序模型看懂整體架構
 
-### 建置、測試與啟動
+很多人第一眼看到 `TwStock.App`（WinForms）搭配 `TwStock.UI`（Razor / Blazor）會好奇：「這到底有沒有開一個本機 Web Server？」
+
+答案是：**沒有。整個程式只是一個 Windows 桌面程序，沒有任何監聽的 TCP/HTTP 連接埠（`REQ-SEC-1`）。**
+
+`BlazorWebView` 透過 Windows 的 Edge **WebView2** 控制項，在程序內部以虛擬主機提供 HTML/CSS/JS 與 Razor 元件輸出；UI 點擊事件直接透過同一個 DI 容器呼叫 C# 領域服務，完全省去序列化與本機 HTTP API 往返：
+
+```text
++=============================================================================+
+|  Windows 桌面處理程序：TwStock.App.exe (net8.0-windows, WinForms)             |
+|                                                                             |
+|  +-----------------------------------------------------------------------+  |
+|  | MainForm (WinForms Form, 深色背景防白閃)                               |  |
+|  |  +-----------------------------------------------------------------+  |  |
+|  |  | BlazorWebView (WebView2 控制項, Dock = Fill, 無對外監聽埠)        |  |  |
+|  |  |   HostPage: wwwroot/index.html  -->  RootComponent: Routes      |  |  |
+|  |  |   靜態資源: _content/TwStock.UI/{theme.css, chart.umd.js, ...}  |  |  |
+|  |  +-----------------------------------------------------------------+  |  |
+|  +----------------------------------+------------------------------------+  |
+|                                     | 同程序 DI 直接呼叫 (零 HTTP API 往返)  |
+|                                     v                                       |
+|  +-----------------------------------------------------------------------+  |
+|  | TwStock.UI (Razor Class Library)                                      |  |
+|  |   Routes -> MainLayout (@key=Culture) -> 8 個頁面 + Debug /catalog     |  |
+|  +-----------------+-----------------------------------+-----------------+  |
+|                    | @inject                           | @inject            |
+|                    v                                   v                    |
+|  +-----------------------------------+  +--------------------------------+  |
+|  | TwStock.Core (純領域邏輯, 零外部套件) |  | TwStock.Query (Roslyn 腳本引擎) |  |
+|  |   Models / Analysis / Portfolio   |  |   QuerySafety / LoopRewriter   |  |
+|  |   Reports / Services / Interfaces |  |   ResultExporter (CSV/JSON)    |  |
+|  +-----------------+-----------------+  +----------------+---------------+  |
+|                    ^                                     |                  |
+|                    | 實作 Core 抽象介面                   | IQueryDataSource |
+|  +-----------------+-------------------------------------+---------------+  |
+|  | TwStock.Infrastructure                                                |  |
+|  |   Providers (TWSE/TPEx/MIS/Yahoo) | EF Core + SQLite | ClosedXML      |  |
+|  +---------+----------------------------------+-------------------+------+  |
++============|==================================|===================|=========+
+             | HTTPS 白名單 + 節流/重試          | WAL 模式          | 只讀快取值
+             v                                  v                   v
+     [TWSE / TPEx / Yahoo]              [SQLite app.db]      [holdings.xlsx]
+```
+
+### 為什麼這樣分層？（依賴反轉的好處）
+
+```text
+  TwStock.App ──┬──> TwStock.UI ──────────┬──> TwStock.Core (不參考任何外部套件)
+                ├──> TwStock.Query ───────┘
+                └──> TwStock.Infrastructure ──> TwStock.Core
+```
+
+- **`TwStock.Core` 是乾淨的領域核心**：不依賴 EF Core、不依賴 HTTP、也不依賴 Windows Forms。所有技術指標、波浪判讀、技術分數、投資組合估值、歷史價格備援演算法都能在毫秒內跑完純記憶體單元測試。
+- **`TwStock.UI` 看不到 `Infrastructure`**：Razor 頁面只透過 `IAnalysisService`、`IPriceRepository`、`IMarketDataRefresher` 等 Core 介面運作，所以 bUnit UI 測試可以輕鬆注入假資料，不用起資料庫或連外網。
+- **`TwStock.App` 是唯一知道「桌面環境」的地方**：負責組合 DI、在視窗出現前跑 `DatabaseStartup` 檢查 SQLite 完整性，並透過 `WinFormsFileDialogService` 實作 `IFileDialogService`（因為程序內沒有 HTTP 下載端點，匯出 `.csv`/`.json`/`.linq` 必須叫出原生的 `SaveFileDialog`）。
+
+---
+
+## 2. 專案現況與實作進度
+
+目前依照 [docs/tasks.md](docs/tasks.md) 的規劃進度如下：
+
+| 階段 | 任務範圍 | 狀態 | 重點成果 |
+|---|---|---|---|
+| **階段 1：骨架** | T-01 ～ T-03 | ✅ 完成 | `.NET 8` 方案結構、`Directory.Build.props` 嚴格檢查、WinForms + `BlazorWebView`、深色主題、`zh-TW` / `en-US` 即時切換 |
+| **階段 2：Core** | T-04 ～ T-09 | ✅ 完成 | 民國日期、ETF 分類、MA/RSI/KD/MACD/BB、23 條警示、5 大技術評分、籌碼評等、Elliott 波浪、6 段式報告、投資組合估值與差異 |
+| **階段 3：Infrastructure** | T-10 ～ T-16 | ✅ 完成 | EF Core SQLite（含批次 Upsert、損毀備份重建、線上備份）、HTTP 白名單/重試/節流、TWSE/TPEx/Yahoo/MIS 提供者、Excel 匯入、盤中背景更新 |
+| **階段 4：查詢主控台** | T-17 ～ T-19 | ✅ 完成 | Roslyn C# LINQ 執行器、AST 語意安全檢查、迴圈取消改寫、10 秒逾時、EF 轉譯失敗回退記憶體執行、`.linq`/CSV/JSON 匯出 |
+| **階段 5：介面** | T-20 ～ T-24 | ✅ 完成 | 共用元件與 `/catalog`（僅 Debug）、分析頁 8 頁籤、ETF 專區、排行榜、自選股、投資組合、查詢主控台、本益比表、設定頁 |
+| **階段 6：收尾** | T-25 ～ T-27 | ⏳ 進行中 | T-25 文件與需求追溯進行中；T-26（E2E 測試）與 T-27（ETF 配息 `IEtfDividendProvider`）為選用任務 |
+
+---
+
+## 3. 環境需求、建置與測試實戰
+
+### 必備環境
+1. **Windows 10 / Windows 11**：專案目標為 `net8.0-windows`（`UseWindowsForms = true`）。
+2. **.NET 8 SDK**：版本由 `global.json` 鎖定於 `8.0.428`（`rollForward: latestFeature`）。
+3. **Microsoft Edge WebView2 Runtime**：Windows 10/11 通常已預載 Evergreen Runtime；若啟動後視窗呈現全黑/空白，請先確認系統已安裝 WebView2 Runtime。
+
+### 常用指令一覽
 
 ```powershell
-# 建置整個方案（Directory.Build.props 已開啟 Nullable 與 TreatWarningsAsErrors）
+# 1. 建置整個方案（已開啟 Nullable=enable 與 TreatWarningsAsErrors=true）
 dotnet build TwStock.sln
 
-# 執行全部離線單元與元件測試（預設不連線外部網站）
+# 2. 執行所有離線測試（核心演算法、錄製樣本解析、記憶體 SQLite、Roslyn 安全檢查、bUnit UI）
 dotnet test TwStock.sln
 
-# 啟動桌面應用程式
+# 3. 啟動桌面應用程式
 dotnet run --project src/TwStock.App
 ```
 
-### 進階開發與驗證指令
+### 進階驗證與維護腳本（`tools/`）
 
-- **使用個人 Excel 活頁簿驗證匯入器**（僅本機讀取，不會複製檔案進版本庫）：
+```powershell
+# A. 用自己的真實 Excel 活頁簿測試匯入器（只在本機讀取，絕對不會複製到 repo 內）
+$env:TWSTOCK_REAL_XLSX = 'C:\path\to\holdings.xlsx'
+dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Local --logger "console;verbosity=detailed"
+$env:TWSTOCK_REAL_XLSX = $null
 
-  ```powershell
-  $env:TWSTOCK_REAL_XLSX = 'C:\path\to\holdings.xlsx'
-  dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Local --logger "console;verbosity=detailed"
-  $env:TWSTOCK_REAL_XLSX = $null
-  ```
+# B. 連線真實 TWSE / TPEx 伺服器進行 Live 測試，並重新錄製 TestData 樣本
+$env:TWSTOCK_LIVE = '1'
+dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Live
+$env:TWSTOCK_LIVE = $null
+pwsh ./tools/record-samples.ps1
 
-- **測試真實 TWSE / TPEx 端點並重新錄製測試樣本**：
+# C. 驗證 REQ-SEC-1：啟動桌面程式並檢查整個程序樹（含 msedgewebview2.exe）沒有開啟任何 TCP/UDP 監聽埠
+.\tools\smoke-no-listen.ps1 -Exe .\src\TwStock.App\bin\Debug\net8.0-windows\TwStock.App.exe -Shot $env:TEMP\shot.png
 
-  ```powershell
-  $env:TWSTOCK_LIVE = '1'
-  dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Live
-  $env:TWSTOCK_LIVE = $null
-
-  pwsh ./tools/record-samples.ps1
-  ```
-
-- **驗證程式未開啟任何本機網路監聽埠（REQ-SEC-1）**：
-
-  ```powershell
-  .\tools\smoke-no-listen.ps1 -Exe .\src\TwStock.App\bin\Debug\net8.0-windows\TwStock.App.exe -Shot $env:TEMP\shot.png
-  ```
-
-- **新增 EF Core 資料庫移轉**（專案使用 `.config/dotnet-tools.json` 鎖定 `dotnet-ef` 版本）：
-
-  ```powershell
-  dotnet tool restore
-  dotnet tool run dotnet-ef migrations add <MigrationName> --project src/TwStock.Infrastructure --output-dir Persistence/Migrations
-  ```
+# D. 更新 SQLite EF Core 資料庫結構（使用 .config/dotnet-tools.json 鎖定的 dotnet-ef）
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add <MigrationName> --project src/TwStock.Infrastructure --output-dir Persistence/Migrations
+```
 
 ---
 
-## 主要功能說明
+## 4. 核心機制圖解（ASCII Plots & Pipelines）
 
-### 1. 個股與 ETF 分析（`/`、`/analysis/{Code?}`）
-- 輸入股票代碼（如 `2330`、`0050`、`00679B`）或名稱即時搜尋建議，系統依商品清單自動判定上市（TWSE）或上櫃（TPEx），無須手動選擇市場。
-- 支援日期範圍快捷鍵：**1 個月、3 個月、6 個月、12 個月**與**自訂起迄日**。
-- **8 個分析頁籤**：
-  1. **總覽**：價格走勢圖（收盤價、MA5/10/20/60、布林通道、前 20 日壓力／支撐線）與五面向技術分數（趨勢、RSI、KD、MACD、布林 %B，總分 0–100）。
-  2. **技術指標表**：可排序與篩選的每日 OHLCV 及各項指標明細（由新到舊排列）。
-  3. **KD**：KD(9,3,3) 雙線圖與 80／20 超買超賣基準線。
-  4. **MACD**：MACD(12,26,9) 的 DIF、訊號線與柱狀體（OSC）。
-  5. **波浪理論**：以收盤價 ZigZag 轉折點自動推演 1–5 浪與 A–B–C 修正浪、檢核經典波浪規則與可信度（固定標註為經驗法則、僅供參考）。
-  6. **智能警示**：依 23 條技術規則評估多頭、空頭、注意與中性訊號，並標註高／中／低優先度。
-  7. **籌碼面**：顯示外資、投信、自營商與三大法人合計買賣超（張／股）、連續買賣超天數與近 5／20 日籌碼評等。
-  8. **報告**：純規則產生六節結構化分析報告（趨勢、動能、籌碼面、短線研判、操作建議、風險提醒），支援一鍵複製至剪貼簿。
-- **ETF 專屬處理**：ETF（代碼 `00` 開頭或 ISIN 標示為 ETF）自動於基本面卡片隱藏本益比與 EPS 並顯示「不適用」。
+### 4.1 HTTP 安全與節流管線（為什麼不會被交易所封鎖？）
 
-### 2. ETF 專區（`/etf`）與排行榜（`/ranking`）
-- **ETF 專區**：提供**市值型**（`0050`、`006208`）、**高股息**（`0056`、`00878`、`00919`、`00929`）與**債券型**（`00679B`、`00720B`）快速導覽；下表列出全部已上市櫃 ETF 的成交價、漲跌幅、成交量及預估淨值折溢價（超過設定門檻即標記 `⚠` 提醒）。
-- **排行榜**：可依**成交量、漲幅、跌幅**排行前 50 名，並搭配**全部／個股／ETF** 與 **全部／上市（TWSE）／上櫃（TPEx）** 交叉篩選；點擊代碼可直接跳轉至分析頁。
+台股爬蟲最怕兩件事：**打太快被交易所鎖 IP**、以及**程式不小心連到不信任的網址**。因此 `AddTwStockHttp` 在每個具名 `HttpClient` 上依序串接三道防線：
 
-### 3. 自選股（`/watchlist`）與投資組合（`/portfolio`）
-- **自選股**：檢視追蹤標的之最新收盤價與漲跌，提供單筆移除與全部清空前之二次確認對話框。
-- **投資組合**：
-  - 總覽卡片顯示持股檔數（個股／ETF 分計）、有報價／無報價檔數、總市值與占比、當日損益及資料日期。
-  - **手動新增持股**：支援以「張」或「股」為單位輸入，並可填寫平均成本以自動計算**未實現損益**與**報酬率**。
-  - **Excel（`.xlsx`）匯入與重匯**：透過 ClosedXML 僅讀取儲存格 `CachedValue`（不重算 `GOOGLEFINANCE` 等公式），自動處理前導零警告與 `#N/A`／`#REF!` 等錯誤值；重新匯入時先顯示新增／移除／股數變動預覽，且**保留所有手動新增持股不被覆蓋**。若活頁簿同時包含「日期」與「資產」欄，會一併繪製**總資產走勢折線圖**。
-  - **盤中即時報價**：於台股交易時段（台北時間交易日 `09:00–13:30`）依設定間隔（預設 30 秒，可調範圍 10 秒～10 分鐘）自動更新持股與自選股即時價。
+```text
+  Provider 請求
+       |
+       v
+  [1. AllowedHostsHandler]  --> 只放行 HTTPS 且主機屬於白名單的請求：
+       |                        openapi.twse.com.tw / www.twse.com.tw / isin.twse.com.tw
+       |                        mis.twse.com.tw / www.tpex.org.tw / query1.finance.yahoo.com
+       v                        (其他網址在送出封包前直接拒絕並寫入 Log)
+  [2. ResilienceHandler]    --> 針對 5xx / 408 / 429 / Timeout 自動重試 3 次（指數退避 + 抖動）
+       |                        單次逾時 15 秒、總逾時 60 秒；4xx 錯誤不重試
+       v
+  [3. ThrottlingHandler]    --> 故意放在重試層「裡面」，確保連重試都會被節流！
+       |                        twse.com.tw >= 2 秒 | tpex.org.tw >= 1 秒 | 其他 >= 0.5 秒
+       v
+   外部 HTTPS 伺服器
+```
 
-### 4. LINQ 查詢主控台（`/query`）
-- 內嵌 Roslyn C# 腳本引擎，可直接撰寫 LINQ 查詢或敘述區塊操作資料集：`Positions`、`Holdings`、`STOCKJSONs`、`Instruments`、`Prices`、`InstitutionalFlows`、`Watchlist`。
-- **操作與安全保護**：
-  - 支援 `F5`／`Ctrl+Enter` 執行、`Tab` 插入 4 個空白、即時中斷取消。
-  - 靜態語意檢查封鎖 `System.IO`、`System.Net`、`System.Diagnostics`、`System.Reflection` 等敏感 API，並在所有迴圈自動注入 `CancellationToken` 檢查，搭配預設 **10 秒逾時**與 **10,000 列**顯示上限。
-  - 支援「在記憶體中執行」切換；若 EF Core 無法將特定 LINQ 轉譯為 SQLite 查詢，會提示並提供一鍵改於記憶體執行。
-  - 支援內建範例、查詢儲存／更新／刪除、`.linq` 檔案匯入／匯出（含 UTF-8 與 1 MB 上限檢查），以及查詢結果匯出為 **CSV（UTF-8 BOM，防試算表公式注入）** 與 **JSON**。
+### 4.2 歷史日 K 線備援鏈與缺漏月補齊（`PriceHistoryService`）
 
-### 5. 本益比與殖利率（`/valuations`）與設定（`/settings`）
-- **本益比與殖利率**：瀏覽並篩選 TWSE `BWIBBU_ALL` 全市場個股本益比、殖利率（%）與股價淨值比，支援手動觸發更新行情。
-- **設定**：切換介面語言（繁體中文／English）、調整即時報價更新間隔、ETF 折溢價警示門檻、同一網站請求最短節流間隔（變更後立即生效無須重啟），以及執行執行中安全的 SQLite 線上備份。
-- **元件目錄（`/catalog`，僅 Debug 建置）**：展示共用元件於各種資料狀態（正常、載入中、空白、錯誤、漲跌與標籤）下的外觀，供開發與 bUnit 測試對照使用。
+使用者切換 1 個月、3 個月、6 個月或 12 個月時，程式不會每次都把全部月份重抓一遍，而是依照「**先查庫 → 算缺日 → 多路備援**」的流程運作：
+
+```text
+  查詢區間 [From .. To]
+       |
+       v
+  計算預期交易日 (扣除週末 + TwseHolidayProvider 休市日；今日需台北時間 >= 14:30)
+       |
+       v
+  比對 SQLite DailyPrices 已存日期 ──> 找出「仍有缺日」的月份
+       |
+       +--> (若缺少 > 1 個月) 先嘗試 YahooChartProvider 一次抓完整區間（省去逐月請求）
+       |
+       +--> 仍缺少的月份，逐月依市場優先順序嘗試：
+              上市 (TWSE): [1] TWSE STOCK_DAY  --失敗--> [2] Yahoo Finance (.TW)
+              上櫃 (TPEx): [1] TPEx tradingStock --失敗--> [2] Yahoo Finance (.TWO)
+                                                               |
+       +<-- (任一成功即寫入 SQLite Upsert + 更新 FetchLog) <----+
+       |    (全部失敗也不清空既有資料，回傳已存歷史 + 警告訊息)
+       v
+  回傳合併後的完整 DailyPrice[] 與資料來源標記 (Sources)
+```
+
+> **細節差異提醒**：TWSE `STOCK_DAY` 的成交量包含零股、盤後定價與鉅額交易；TPEx `tradingStock` 原始欄位為「張」，解析時已自動乘以 `1,000` 換算為「股」；Yahoo Finance 為純普通交易量且浮點價四捨五入至小數 2 位。
+
+### 4.3 技術分析、五面向評分與波浪理論（`TwStock.Core.Analysis`）
+
+所有分析函式皆為**純函式（Pure Functions）**，輸入 `PriceSeries`，輸出等長陣列，歷史筆數不足的位置以 `null` 表示，不會拿零值硬湊：
+
+```text
+  PriceSeries (Dates, Highs, Lows, Closes, Volumes)
+       |
+       +---> 技術指標計算 (IndicatorCalculator)
+       |       MA5/10/20/60 | RSI(14, Wilder) | KD(9,3,3) | MACD(12,26,9, OSC=DIF-MACD) | BB(20,2)
+       |
+       +---> 技術評分 (TechnicalScore: 0 ~ 100 分，5 大面向各 0~20 分；資料不足給中性 10 分)
+       |       [趨勢 20] + [RSI 20] + [KD 20] + [MACD 20] + [布林 %B 20]
+       |         └─> 90+: 極度偏多 | 70~89: 偏多 | 31~69: 中性 | 11~30: 偏空 | <=10: 極度偏空
+       |
+       +---> 智能警示 (AlertEngine: 23 條規則，含均線交叉、突破壓力、量增價漲、KD/RSI/MACD/BB)
+       |
+       +---> 波浪理論 (ElliottWave: 取近 120 筆、最少 30 筆)
+               收盤價 ZigZag (預設 5% 反轉確認) -> 取近 9 個高低轉折點 (8 段波浪)
+               -> 對齊 1-2-3-4-5-A-B-C 循環並檢驗三大鐵律：
+                  (1) 浪2不破浪1起點 (2) 浪3非1/3/5中最短 (3) 浪4低點不重疊浪1高點
+               -> 固定標記 IsHeuristic=true，UI 強制顯示「經驗法則、僅供參考」
+```
+
+#### 波浪判讀 ASCII 示意（上升推動浪 1-2-3-4-5 與修正浪 A-B-C）
+
+```text
+  價格
+   ^             (5) 高點
+   |              /\
+   |       (3)   /  \    (B)
+   |        /\  /    \   /\
+   |   (1) /  \/(4)   \ /  \
+   |    /\/            V    \
+   |   /  (2)         (A)    \ (C)
+   +--------------------------------> 時間
+      起點   (浪2 > 起點, 浪4 > 浪1頂)
+```
+
+### 4.4 盤中即時行情與投資組合計價流程
+
+```text
+  MarketRefreshService (BackgroundService)
+    ├─ 啟動時 & 每日換日後：更新 ISIN 商品清單 + BWIBBU_ALL + STOCK_DAY_ALL + tpex_mainboard_quotes
+    └─ 交易日 09:00 ~ 13:30 (台北時間)：依設定間隔 (預設 30s) 輪詢
+          │
+          ▼
+     IntradayQuoteUpdater.PollAsync()
+       收集目標 = [持股] ∪ [自選股] ∪ [頁面追蹤代碼]
+       ──> 呼叫 TWSE MIS (每批 50 檔) ──> 推送變動到 QuoteHub
+                                               │
+                                               ▼
+     PortfolioService 合併計價 (當 MIS 報價日 >= 收盤價日時覆蓋為即時價)
+       ├─ 無報價者列入 Unpriced，不計入總市值與權重
+       ├─ 未實現損益 = (現價 - 平均成本) × 股數
+       └─ Excel (.xlsx) 重新匯入只讀取 CachedValue（不觸發 GOOGLEFINANCE），且永遠保留 Source=Manual 手動持股
+```
+
+### 4.5 Roslyn LINQ 查詢主控台安全與執行管線（`TwStock.Query`）
+
+在桌面程式內直接編譯並執行使用者輸入的 C# LINQ 程式碼，必須防呆與防惡意呼叫：
+
+```text
+  使用者輸入 C# 運算式或陳述式 (可用 Globals: Positions, Holdings, STOCKJSONs, Instruments, Prices, InstitutionalFlows, Watchlist)
+       |
+       v
+  [1] 初次 Roslyn 編譯 (AllowUnsafe = false；有語法錯誤直接回報 1 起算之行/欄號)
+       |
+       v
+  [2] QuerySafety 語意模型掃描 (SemanticModel)
+       |   封鎖 System.IO / System.Net / System.Diagnostics / System.Reflection / System.Threading /
+       |   Environment / Activator / Type / GetType() / #r / #load / dynamic
+       v
+  [3] LoopCancellationRewriter 改寫 AST
+       |   自動在所有 for / foreach / while / do 迴圈開頭插入：__ct.ThrowIfCancellationRequested();
+       v
+  [4] 背景執行 (逾時上限 10 秒)
+       |   一般模式：IQueryable 直接轉譯為 SQLite SQL 執行
+       |   若出現 EF "could not be translated" --> 提示「改在記憶體中執行」一鍵重跑
+       v
+  [5] ResultTableBuilder 物化結果
+       └─ 最多顯示 10,000 列 (計數上限 1,000,000)，支援排序與匯出 CSV (含 UTF-8 BOM + 防公式注入) / JSON / .linq
+```
+
+### 4.6 為什麼切換語言能免重啟即時更新？（`CultureState` 的陷阱與解法）
+
+在 WinForms + `BlazorWebView` 中，按鈕點擊是由 WinForms `ExecutionContext.Run` 觸發的，非同步結束後 Thread 的 `CurrentCulture` 會被還原。若只設定 `CultureInfo.CurrentCulture`，會出現「切換英文後，點一下別的按鈕又跳回中文」的 Bug。
+
+```text
+  點擊切換語言 (zh-TW <-> en-US)
+       |
+       v
+  CultureState.Set(culture)
+    ├─ 修改行程層級：CultureInfo.DefaultThreadCurrentCulture & DefaultThreadCurrentUICulture
+    ├─ 寫入 SQLite Settings（下次開啟自動套用）
+    └─ 觸發 Changed 事件 ──> MainLayout 以 @key="Culture.Current.Name" 整棵重建元件樹
+                               └─ 所有頁面文字立即由 .resx 重新載入（缺鍵自動回退 en-US 並記錄）
+```
 
 ---
 
-## 資料來源與備援機制
+## 5. 頁面與功能導覽
 
-所有 HTTP 請求均經由 `AllowedHostsHandler`（強制 HTTPS 且限定下列官方／指定主機白名單）、`Microsoft.Extensions.Http.Resilience`（暫時性錯誤指數退避重試與逾時控制）及 `ThrottlingHandler`（依主機自動節流，避免觸發交易所限流）：
-
-| 資料類型 | 主要來源 | 備援 / 補充說明 |
+| 路由 | 頁面名稱 | 核心功能 |
 |---|---|---|
-| 上市／上櫃商品清單 | TWSE ISIN 清單（`strMode=2` / `strMode=4`） | MS950（Big5）編碼串流解析；每日最多更新一次 |
-| 本益比／殖利率／淨值比 | TWSE OpenAPI `BWIBBU_ALL` | 僅含個股，不含 ETF |
-| 每日收盤快照 | TWSE `STOCK_DAY_ALL`、TPEx `tpex_mainboard_quotes` | 含 ETF；用於排行榜與投資組合盤後計價 |
-| 歷史日 K 線 | 上市：`TWSE STOCK_DAY`；上櫃：`TPEx tradingStock` | 缺漏月份依序自動退回 **Yahoo Finance Chart API**（`.TW` / `.TWO`）；僅抓取缺少月份，保留既有一切歷史資料 |
-| 盤中即時報價 | TWSE MIS `getStockInfo.jsp` | 交易時段內每批 50 檔輪詢 |
-| 三大法人買賣超 | TWSE `T86`、TPEx `dailyTrade` | 自動換算並彙整外資、投信、自營商淨買賣超（股） |
-| ETF 預估淨值 | TWSE MIS `all_etf.txt` | 選用資料；若格式異常則安全回傳空值而不中斷流程 |
-| 休市行事曆 | TWSE `holidaySchedule` | 判斷交易日與盤中輪詢時段 |
+| `/`、`/analysis/{Code?}` | **個股分析** | 代碼／名稱搜尋自動判別上市櫃、日期區間（1M/3M/6M/12M/自訂）、8 大頁籤（總覽與技術分數、指標明細表、KD、MACD、波浪理論、智能警示、籌碼面、報告複製）、ETF 自動隱藏本益比／EPS |
+| `/etf` | **ETF 專區** | 市值型（`0050`、`006208`）、高股息（`0056`、`00878`、`00919`、`00929`）、債券型（`00679B`、`00720B`）快速導覽；全市場 ETF 清單與預估淨值折溢價門檻警示（`⚠`） |
+| `/ranking` | **排行榜** | 成交量／漲幅／跌幅 Top 50，支援「全部／個股／ETF」與「全部／上市／上櫃」篩選，點擊代碼直達分析頁 |
+| `/watchlist` | **自選股** | 追蹤標的最新報價與漲跌，移除單筆或全部清空前跳出內嵌確認對話框 |
+| `/portfolio` | **投資組合** | 總市值、個股／ETF 占比、當日損益、盤中即時狀態、可排序持股表、未實現損益表、手動新增（張／股與平均成本）、Excel 匯入差異預覽、總資產歷史折線圖 |
+| `/query` | **查詢主控台** | 6 組內建範例、`F5`/`Ctrl+Enter` 執行、`Tab` 縮排、儲存／另存／刪除查詢、`.linq` 匯入匯出、CSV（UTF-8 BOM）／JSON 匯出 |
+| `/valuations` | **本益比與殖利率** | TWSE `BWIBBU_ALL` 個股本益比、殖利率（%）、股價淨值比篩選與排序 |
+| `/settings` | **設定** | 語言切換、即時更新秒數（5–3600）、ETF 折溢價警示門檻、主機節流秒數（皆即時生效），以及 SQLite 執行中線上備份 |
+| `/catalog` | **元件目錄** | **僅於 Debug 建置註冊**，以固定 `SampleData` 展示各共用元件與狀態，與 bUnit 測試共用同一份樣本 |
 
 ---
 
-## 本機資料庫與檔案位置
+## 6. 本機資料儲存與記錄檔路徑
 
-應用程式不在本機開啟任何 HTTP/TCP 監聽埠，所有資料皆儲存於目前使用者的本機資料夾（`%LOCALAPPDATA%\TwStockEtfAnalyzer`）：
+所有執行期檔案統一存放於使用者目錄下的 `%LOCALAPPDATA%\TwStockEtfAnalyzer\`：
 
-- **SQLite 資料庫**：`%LOCALAPPDATA%\TwStockEtfAnalyzer\app.db`
-  - 啟動時自動套用 EF Core 移轉並啟用 WAL 模式。
-  - 啟動前執行 `PRAGMA quick_check`；若檔案損毀，將自動提示並將舊檔保留為 `.corrupt-{時間}.db` 後重建新庫。
-  - 設定頁提供線上備份功能（`SqliteConnection.BackupDatabase`），可直接於執行期間安全匯出備份檔。
-- **WebView2 使用者資料**：`%LOCALAPPDATA%\TwStockEtfAnalyzer\WebView2`
-- **執行紀錄檔**：`%LOCALAPPDATA%\TwStockEtfAnalyzer\logs\app-{date}.log`（自動保留 7 天；不記錄個人持股明細）
+- **SQLite 資料庫**：`app.db`（WAL 模式；啟動時執行 `PRAGMA quick_check` 並自動套用 EF Core 移轉；若損毀會將舊檔保留為 `app.corrupt-{時間}.db` 後重建）
+- **WebView2 快取設定檔**：`WebView2\`（避免安裝目錄唯讀導致無法啟動）
+- **應用程式記錄檔**：`logs\app-{date}.log`（保留 7 天；嚴格不記錄個人持股明細）
 
 ---
 
-## 系統架構與 Blazor Hybrid 運作方式
+# 🇺🇸 English Documentation
 
-### 專案相依拓撲
+> This section preserves the complete original English README and supplements it with the same architectural context.
 
-相依方向為 `App → UI / Infrastructure / Query → Core`；`TwStock.Core` 不相依任何外部套件或其他專案，`TwStock.UI` 僅透過 `Core` 介面存取資料，最終由 `TwStock.App` 於啟動時透過相依性注入（DI）組合。
+A modern .NET 8 rewrite of a WinForms TWSE grid viewer and a single-file HTML stock analyzer. It adds Taiwan ETF support, a LINQPad-style query console, SQLite storage and portfolio import, with a zh-TW UI by default.
+
+## Documents
+- [docs/requirements-ears.md](docs/requirements-ears.md): EARS requirements (English, authoritative)
+- [docs/requirements-ears.zh-TW.md](docs/requirements-ears.zh-TW.md): EARS 需求（繁體中文）
+- [docs/design.md](docs/design.md): 設計規格
+- [docs/tasks.md](docs/tasks.md): 實作任務
+
+Status: T-01 to T-24 done (solution skeleton, WinForms window hosting Blazor, dark theme, navigation, zh-TW/en-US switching, domain models and parsing, technical indicators, alerts, technical score, chip rating, Elliott wave, analysis report, portfolio calculations, SQLite storage, HTTP pipeline, instrument/valuation/quote/holiday providers, price history with TWSE/TPEx → Yahoo fallback, realtime quotes, institutional flows, ETF NAV, Excel holdings import, background refresh with intraday quotes every 30 s during the session, Roslyn LINQ query console with API blocking, loop cancellation and a 10-second limit, shared components, query export to CSV with BOM and JSON, saved queries, .linq import/export, Analysis page with 8 tabs, ETF & Ranking pages, Watchlist & Portfolio pages with manual entry/import diff/asset chart/P&L, Query console page, Valuations BWIBBU table, and Settings/Backup page). Next: T-25 (README and requirement traceability check), plus optional T-26 (E2E tests) and T-27 (ETF dividends).
+
+To check the importer against your own workbook (read locally, never copied into the repository):
+
+```powershell
+$env:TWSTOCK_REAL_XLSX = 'C:\path\to\holdings.xlsx'; dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Local --logger "console;verbosity=detailed"; $env:TWSTOCK_REAL_XLSX = $null
+```
+
+Tests never call live endpoints by default. To check the providers against the real TWSE and TPEx servers, and to re-record the samples:
+
+```powershell
+$env:TWSTOCK_LIVE = '1'; dotnet test tests/TwStock.Infrastructure.Tests --filter Category=Live; $env:TWSTOCK_LIVE = $null
+pwsh ./tools/record-samples.ps1
+```
+
+The database is created at `%LOCALAPPDATA%\TwStockEtfAnalyzer\app.db` on first start. Schema changes use EF Core migrations:
+
+```powershell
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add <Name> --project src/TwStock.Infrastructure --output-dir Persistence/Migrations
+```
+
+## Build and test
+Requires the .NET 8 SDK (pinned in `global.json`, 8.0.4xx or later feature band).
+
+```powershell
+dotnet build TwStock.sln
+dotnet test TwStock.sln
+dotnet run --project src/TwStock.App
+```
+
+The app needs the Microsoft Edge WebView2 Runtime, which Windows 10 and 11 include.
+
+## How Blazor runs inside WinForms
+The window is a WinForms `Form`, but everything visible is Blazor. This is Blazor Hybrid: the Razor components run in the same .NET process as the form, not on a web server.
+
+```text
+TwStock.App (WinForms)
+  MainForm ── BlazorWebView (WebView2 control, Dock = Fill)
+                 HostPage  = wwwroot/index.html   (page shell with <div id="app">)
+                 RootComponent = Routes  → "#app"
+                         │
+                         ▼
+TwStock.UI (Razor class library): Routes → MainLayout → Pages and Components
+                         │  dependency injection (same container as the form)
+                         ▼
+Core / Infrastructure / Query services
+```
+
+- **Host (`TwStock.App`).** `Program.cs` builds a generic host, calls `AddWindowsFormsBlazorWebView()`, registers the app services, and runs `MainForm`. `MainForm` only creates the `BlazorWebView`, points it at `wwwroot/index.html`, and adds `Routes` as the root component for `#app`. It also sets the form's dark background to avoid a white flash while WebView2 starts.
+- **UI (`TwStock.UI`).** A Razor class library that holds `Routes.razor` (the router), `Layout/`, `Pages/` and `Components/`. Its static assets (`theme.css`, `chartInterop.js`, Chart.js) load from `_content/TwStock.UI/...`.
+- **No network port.** `BlazorWebView` serves the page from an in-process virtual host, so the app opens no HTTP listener (REQ-SEC-1). Components call services directly through dependency injection, with no HTTP API in between.
+- **Services.** Components take `Core`, `Infrastructure` and `Query` services with `@inject`. The WinForms side supplies platform services, such as `WinFormsFileDialogService` for the `IFileDialogService` interface that the UI declares.
+- **JavaScript.** Charts use Chart.js through `ChartInterop` (JS interop to `chartInterop.js`). The query console uses `query.js`.
+- **Language.** `CultureState` holds the current culture (zh-TW by default). Switching the language in the header also updates the window title and saves the choice to settings. Text comes from `SharedResource.resx` and `SharedResource.zh-TW.resx`.
+- **WebView2 data.** The WebView2 profile is stored in `%LOCALAPPDATA%\TwStockEtfAnalyzer\WebView2`, because the install folder may be read-only.
+- **Debugging.** Debug builds call `AddBlazorWebViewDeveloperTools()`, so you can open the browser developer tools in the running window.
+
+## Architecture
+
+### Topology
+Solid arrows are project references. The dependency direction is `App → UI / Infrastructure / Query → Core`, and Core references nothing else (REQ-PLT-5). `TwStock.UI` never references Infrastructure; it reaches data only through Core interfaces, and `TwStock.App` wires the implementations together with dependency injection.
 
 ```mermaid
 flowchart TB
-    subgraph Desktop["Windows 桌面處理程序（net8.0-windows）"]
+    subgraph Desktop["Windows desktop process (net8.0-windows)"]
         direction TB
-        App["TwStock.App<br/>WinForms 外殼、DI 組合、<br/>啟動檢查（DatabaseStartup）、檔案對話框"]
-        WV["BlazorWebView<br/>（WebView2 程序內虛擬主機，<br/>不開啟網路連接埠）"]
-        UI["TwStock.UI<br/>Razor 類別庫：Routes、MainLayout、<br/>頁面、共用元件與多語系資源"]
-        Query["TwStock.Query<br/>Roslyn C# LINQ 腳本引擎"]
-        Infra["TwStock.Infrastructure<br/>TWSE/TPEx/Yahoo 資料提供者、HTTP 管線、<br/>EF Core + SQLite、Excel 匯入"]
-        Core["TwStock.Core<br/>領域模型、技術指標、波浪、報告、<br/>投資組合計算、服務與介面"]
+        App["TwStock.App<br/>WinForms host, DI composition,<br/>DatabaseStartup, file dialogs"]
+        WV["BlazorWebView<br/>(WebView2, in-process virtual host,<br/>no network port)"]
+        UI["TwStock.UI<br/>Razor class library<br/>Routes, Layout, Pages, Components, l10n"]
+        Query["TwStock.Query<br/>Roslyn scripting engine"]
+        Infra["TwStock.Infrastructure<br/>Providers, Http pipeline,<br/>EF Core + SQLite, Excel import"]
+        Core["TwStock.Core<br/>Models, Analysis, Portfolio, Reports,<br/>Services, Abstractions (interfaces)"]
     end
-    DB[("SQLite app.db<br/>(%LOCALAPPDATA%/TwStockEtfAnalyzer)")]
-    Web["TWSE / TPEx / Yahoo<br/>HTTPS 端點"]
-    XLSX[/"持股活頁簿 (.xlsx)"/]
+    DB[("SQLite app.db<br/>(LocalAppData / TwStockEtfAnalyzer)")]
+    Web["TWSE / TPEx / Yahoo<br/>HTTPS endpoints"]
+    XLSX[/"Holdings workbook (.xlsx)"/]
     App --> WV
     WV -->|"RootComponent Routes → #app"| UI
     App --> UI
@@ -203,28 +423,76 @@ flowchart TB
     Infra --> XLSX
 ```
 
-### 各專案職責與套件管理
+### Data & Query Pipelines (ASCII Overview)
 
-套件版本集中管理於 `Directory.Packages.props`，所有專案統一於 `Directory.Build.props` 啟用 `Nullable`、`ImplicitUsings`、`Deterministic` 與 `TreatWarningsAsErrors`：
+```text
+[Price History Fallback Chain]
+  SQLite DailyPrices (fetch only missing months on trading days after 14:30 Taipei time)
+    ├─ Missing > 1 month ──> YahooChartProvider (range fetch)
+    └─ Remaining months  ──> TWSE STOCK_DAY / TPEx tradingStock ──(fail)──> YahooChartProvider
 
-| 專案 | SDK / 類型 | 主要相依套件 | 職責說明 |
+[HTTP Resilience & Safety Pipeline]
+  AllowedHostsHandler (HTTPS + 6-host allowlist)
+    ──> AddStandardResilienceHandler (3x exp backoff, 15s attempt / 60s total)
+    ──> ThrottlingHandler (inside retry: twse.com.tw 2s, tpex.org.tw 1s, others 0.5s)
+
+[Roslyn Query Pipeline]
+  User C# / LINQ ──> Compile ──> QuerySafety (block IO/Net/Reflection/Diagnostics)
+    ──> LoopCancellationRewriter (inject __ct check) ──> 10s Timeout Run (EF SQL or In-Memory fallback)
+    ──> Materialize (10,000 rows max) ──> CSV (UTF-8 BOM) / JSON / .linq
+```
+
+### Projects and packages
+
+| Project | SDK | Key packages | References |
 |---|---|---|---|
-| `TwStock.Core` | `Microsoft.NET.Sdk` | 無外部套件 | 純領域模型、指標計算、警示／評分、波浪理論、報告產生、投資組合試算、抽象介面 |
-| `TwStock.Infrastructure` | `Microsoft.NET.Sdk` | EF Core Sqlite、Http.Resilience、ClosedXML、Encoding.CodePages | 資料提供者解析、HTTP 節流重試管線、SQLite 儲存庫與移轉、Excel 匯入、背景更新 |
-| `TwStock.Query` | `Microsoft.NET.Sdk` | Roslyn `Microsoft.CodeAnalysis.CSharp.Scripting` | LINQ 腳本編譯、語意安全檢查、迴圈取消改寫、結果表格化與匯出 |
-| `TwStock.UI` | `Microsoft.NET.Sdk.Razor` | AspNetCore.Components.Web、Extensions.Localization | Blazor 頁面與元件、`theme.css`、打包式 Chart.js、中英文 `.resx` 資源 |
-| `TwStock.App` | `Microsoft.NET.Sdk.Razor` | Components.WebView.WindowsForms、Extensions.Hosting | WinForms `MainForm`、Generic Host 組態、資料庫啟動作業、原生檔案對話框 |
-| `tests/*.Tests` | 對應 4 個測試專案 | xUnit、bUnit | 離線單元測試、錄製樣本解析測試、SQLite 記憶體測試、UI 元件與語系測試 |
+| `TwStock.Core` | `Microsoft.NET.Sdk` | none | none |
+| `TwStock.Infrastructure` | `Microsoft.NET.Sdk` | EF Core Sqlite, Http.Resilience, ClosedXML, Hosting.Abstractions | Core |
+| `TwStock.Query` | `Microsoft.NET.Sdk` | Roslyn `CSharp.Scripting` | Core |
+| `TwStock.UI` | `Microsoft.NET.Sdk.Razor` | AspNetCore.Components.Web, Extensions.Localization | Core, Query |
+| `TwStock.App` | `Microsoft.NET.Sdk.Razor` | Components.WebView.WindowsForms, Extensions.Hosting | all four |
 
-### Blazor Hybrid 運作重點
+Package versions live in `Directory.Packages.props` (central package management). `Directory.Build.props` turns on nullable, implicit usings and `TreatWarningsAsErrors` for every project. Each source project has a matching test project (xUnit; bUnit for `TwStock.UI`).
 
-- **同程序執行與無連接埠設計**：`MainForm` 僅包含一個填滿視窗的 `BlazorWebView`（`HostPage = wwwroot/index.html`，掛載 `Routes` 至 `#app`）。Razor 元件與背景服務執行於同一個 .NET 程序中，透過 DI 直接呼叫核心服務，不需額外架設本機 Web Server。
-- **離線靜態資源**：圖表使用內建打包於 `TwStock.UI/wwwroot/lib/` 的 **Chart.js** 與 **chartjs-plugin-annotation**（不從外部 CDN 載入），透過 `ChartInterop` 呼叫 `chartInterop.js`。
-- **JS Interop 範圍**：全程式僅三處使用 JS Interop——Chart.js 圖表渲染更新、查詢主控台快捷鍵偵測（`query.js` 呼叫 `[JSInvokable] RunFromShortcut`），以及報告頁面複製文字到剪貼簿。
-- **即時多語系切換**：`CultureState` 更新應用程式預設語系並通知 `MainLayout` 透過 `@key` 重建元件樹，讓所有頁面文字即時由 `SharedResource.zh-TW.resx` 與 `SharedResource.resx` 切換，無須重新啟動程式。
+### Razor and Blazor
+Blazor is the UI framework: components, routing, rendering, dependency injection and JS interop. Razor is the syntax used to write the components in `.razor` files, and the `Microsoft.NET.Sdk.Razor` SDK compiles them and serves static assets under `_content/<project>/`. The app uses no Razor Pages, MVC or `.cshtml`.
+
+### UI structure (`TwStock.UI`)
+- **Routing.** `Routes.razor` hosts a `Router` that discovers every `@page` in the assembly and wraps pages in `MainLayout`. `NotFound` is localized.
+
+  | Route | Page |
+  |---|---|
+  | `/`, `/analysis/{Code?}` | Analysis |
+  | `/etf` | ETF |
+  | `/ranking` | Ranking |
+  | `/watchlist` | Watchlist |
+  | `/portfolio` | Portfolio |
+  | `/query` | Query console |
+  | `/valuations` | Valuations |
+  | `/settings` | Settings |
+  | `/catalog` | Component catalog (Debug builds only) |
+
+- **Layout.** `MainLayout` sets `@key` to the current culture name, so a language switch rebuilds the whole tree and every string updates without a restart (REQ-L10N-3). Page state is reset by that rebuild.
+- **Components.** `Components/` holds `DataGrid`, `DataTable`, `StatePanel`, `ConfirmDialog`, `ChangeBadge`, `EtfTag`, the portfolio components (`HoldingAddForm`, `HoldingRow`, `HoldingsImportPanel`, `PositionPnlSummary`, `PortfolioTools`) and the chart components (`IndicatorChart`, `AssetHistoryChart`, `AlertList`, `PriceCard`, `QueryEditor`).
+- **DataGrid.** `DataGrid<T>` is a typed grid with sorting, a text filter and virtual scrolling (`<Virtualize>`). Columns are `DataGridColumn<T>(Header, Value, Format?, Css?)`. The `State` parameter (`Ready`, `Loading`, `Empty`, `Error`) swaps the grid for a `StatePanel` (REQ-CMP-2, REQ-NFR-5). Header buttons carry `aria-sort` and the filter box has an `aria-label` (REQ-NFR-6). `ItemSize` (default 36 px) must match the real row height for the virtual window to scroll correctly. `Portfolio` and `Query` use `DataTable`, not `DataGrid`.
+
+### JavaScript interop
+Three places only.
+
+| Use | C# side | JS side |
+|---|---|---|
+| Charts | `ChartInterop` (`render`, `update`, `destroy`) | `wwwroot/js/chartInterop.js`, with Chart.js and its annotation plugin bundled in `wwwroot/lib` (no CDN, REQ-PLT-6) |
+| Query shortcuts (F5, Ctrl+Enter, Tab) | `[JSInvokable] RunFromShortcut` on `Query.razor` | `wwwroot/js/query.js` |
+| Copy report | `navigator.clipboard.writeText` from `Analysis.razor.cs` | none |
+
+A JS callback is not a Blazor UI event, so `RunFromShortcut` calls `StateHasChanged()` when the run finishes.
+
+### WebView2
+WebView2 is Microsoft's control that embeds the Edge (Chromium) engine in a desktop app; `BlazorWebView` renders the Blazor output through it. The Evergreen Runtime is shared and updates itself. If the window starts blank or fails to start, check that the WebView2 Runtime is installed.
 
 ---
 
-## 授權條款
+## License
+MIT. See [LICENSE](LICENSE).
 
-本專案採用 **MIT License** 授權，詳情請見 [LICENSE](LICENSE)。
+This project is for information only and is not investment advice.
