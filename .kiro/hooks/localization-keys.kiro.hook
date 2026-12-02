@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Localization keys",
+  "description": "After a Razor page or component is saved, check for hard-coded text and missing zh-TW or en-US resource keys.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/TwStock.UI/**/*.razor"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A Razor file in src/TwStock.UI changed. Check only that file against .kiro/steering/localization.md. Replace any hard-coded user-facing text with an IStringLocalizer<SharedResource> key, and add the key to both SharedResource.resx and SharedResource.zh-TW.resx. If nothing needs fixing, reply with one line and change nothing."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Private data guard",
+  "description": "When a workbook or database file is created, stop it from being committed. Real holdings must stay local (product.md, Privacy).",
+  "version": "1",
+  "when": {
+    "type": "fileCreated",
+    "patterns": ["**/*.xlsx", "**/*.xls", "**/*.db", "**/*.db-wal", "**/*.db-shm"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A workbook or database file was just created in the workspace. Do not open or read it. Check whether it is the sample workbook under tests/**/resources or a file the user asked for. If it is neither, tell the user the exact path and ask them to move it outside the repository or add it to .gitignore. Never stage, commit or push it."
+  }
+}

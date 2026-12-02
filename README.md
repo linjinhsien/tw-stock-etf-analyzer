@@ -19,6 +19,9 @@ A modern **.NET 8** WinForms + Blazor Hybrid desktop rewrite of a WinForms TWSE 
 | [docs/requirements-ears.md](docs/requirements-ears.md) | EARS requirements (English, authoritative) |
 | [docs/design.md](docs/design.md) | 系統設計規格（架構、資料來源、SQLite、指標公式、安全機制） |
 | [docs/tasks.md](docs/tasks.md) | 實作任務清單與驗收紀錄（T-01 ～ T-27） |
+| [docs/kiro-usage.md](docs/kiro-usage.md) | 如何使用 Kiro（steering、specs、hooks、agents、屬性測試）/ How Kiro is used |
+| [docs/manual-verification.md](docs/manual-verification.md) | 需求追溯：手動驗證與延後項目 / Manual and deferred requirements |
+| [docs/submission.md](docs/submission.md) | Kiroween 2026 投稿準備（Resurrection）/ Submission notes |
 
 ---
 

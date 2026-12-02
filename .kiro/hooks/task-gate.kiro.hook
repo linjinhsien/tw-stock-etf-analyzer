@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Task gate: build, test, trace",
+  "description": "After a spec task finishes, run the four test projects and the traceability check so a task is only done when both pass. Each test project builds its own dependencies.",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pwsh -NoProfile -File tools/task-gate.ps1"
+  }
+}

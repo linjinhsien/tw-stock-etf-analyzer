@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Check requirement traceability on test save",
+  "description": "When a test file is saved, list requirement IDs that no test mentions (T-25, REQ-TST-1).",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["tests/**/*.cs", "docs/requirements-ears.md", "docs/manual-verification.md"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "pwsh -NoProfile -File tools/check-traceability.ps1"
+  }
+}

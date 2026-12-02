@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Core purity guard",
+  "description": "After a Core source file is saved, check that Core did not pick up I/O, UI, EF Core or wall-clock dependencies.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["src/TwStock.Core/**/*.cs"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A file in src/TwStock.Core changed. Check only that file against .kiro/steering/core-purity.md: no System.IO, System.Net, EF Core, WinForms or Razor usings; no DateTime.Now, DateTime.UtcNow or DateTimeOffset.Now; no double for prices, shares or weights. If it breaks a rule, fix it and name the rule (for example REQ-PLT-5 or REQ-DAT-11). If it is clean, reply with one line and change nothing."
+  }
+}
