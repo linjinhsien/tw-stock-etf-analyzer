@@ -1,2 +1,5 @@
 * text=auto
 *.md text eol=lf encoding=utf-8
+
+# MS950 (Big5) recorded pages must stay byte-exact; text conversion corrupted them once.
+tests/**/TestData/isin_*.html -text
