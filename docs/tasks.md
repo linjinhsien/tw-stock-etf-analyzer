@@ -137,10 +137,11 @@
 
 ## 階段 6：收尾
 
-- [ ] **T-25 README、需求追溯檢查**
+- [x] **T-25 README、需求追溯檢查**
   README 補上建置、執行、測試指令與 WebView2 需求；腳本列出沒有對應測試的需求編號。
   需求：PLT-7、TST-1、SEC-3
   驗證：追溯腳本輸出為空，或列出已註明為手動驗證的項目。
+  完成：`tools/check-traceability.ps1`（125 條需求：117 有測試、8 條列於 `docs/manual-verification.md`，結束碼 0）。屬性測試見 `.kiro/specs/property-based-testing`。REQ-UI-4 尚未記錄手動檢查結果。
 
 - [ ] **T-26（選用）端對端測試**
   需求：TST-3
