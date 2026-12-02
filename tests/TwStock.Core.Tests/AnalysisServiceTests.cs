@@ -65,6 +65,19 @@ public class AnalysisServiceTests
         Assert.Equal(["Fake"], result.Sources);
     }
 
+    /// <summary>Measures the analysis computation over one year of stored daily data; it does not include rendering.</summary>
+    /// <req>REQ-NFR-4</req>
+    [Fact]
+    public async Task REQ_NFR_4_one_year_of_daily_data_is_analyzed_within_2_seconds()
+    {
+        var h = Create(AfterClose);
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var result = await h.Service.AnalyzeAsync(new AnalysisRequest("2330", To.AddYears(-1), To));
+        stopwatch.Stop();
+        Assert.True(result.Prices.Count >= 200, $"Expected about a year of prices, got {result.Prices.Count}.");
+        Assert.True(stopwatch.Elapsed < TimeSpan.FromSeconds(2), $"Analysis took {stopwatch.Elapsed.TotalMilliseconds:F0} ms.");
+    }
+
     /// <req>REQ-INS-5</req>
     [Theory]
     [InlineData("0050")]

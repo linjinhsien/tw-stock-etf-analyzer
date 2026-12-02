@@ -47,6 +47,18 @@ public class ArchitectureTests
         }
     }
 
+    /// <req>REQ-STO-2</req>
+    [Fact]
+    public void REQ_STO_2_ui_reaches_data_only_through_core_interfaces_not_infrastructure_or_ef_core()
+    {
+        var csproj = XDocument.Load(Path.Combine(RepoRoot(), "src", "TwStock.UI", "TwStock.UI.csproj"));
+        var projectReferences = csproj.Descendants("ProjectReference").Select(e => (string?)e.Attribute("Include") ?? string.Empty);
+        var packageReferences = csproj.Descendants("PackageReference").Select(e => (string?)e.Attribute("Include") ?? string.Empty);
+        Assert.DoesNotContain(projectReferences, r => r.Contains("TwStock.Infrastructure", StringComparison.Ordinal));
+        Assert.DoesNotContain(packageReferences, r => r.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
+        Assert.Contains(typeof(AssemblyMarker).Assembly.GetTypes(), t => t.IsInterface && t.Name == "IInstrumentRepository");
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
