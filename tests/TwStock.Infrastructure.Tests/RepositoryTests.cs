@@ -189,6 +189,21 @@ public sealed class RepositoryTests : IAsyncLifetime
         Assert.Null(await repo.GetAsync(saved.Id));
     }
 
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public async Task REQ_QRY_11_overwriting_a_saved_query_replaces_text_and_name_but_leaves_others()
+    {
+        var repo = _db.Get<IQueryRepository>();
+        var a = await repo.SaveAsync(new SavedQuery(0, "甲", "Holdings.Count()", new DateTime(2026, 12, 1)));
+        var b = await repo.SaveAsync(new SavedQuery(0, "乙", "Instruments.Count()", new DateTime(2026, 12, 1)));
+        await repo.SaveAsync(new SavedQuery(a.Id, "甲改名", "Holdings.Count() + 1", new DateTime(2026, 12, 2)));
+        var all = await repo.GetAllAsync();
+        Assert.Equal(2, all.Count);
+        Assert.Equal("Holdings.Count() + 1", (await repo.GetAsync(a.Id))!.Text);
+        Assert.Equal("甲改名", (await repo.GetAsync(a.Id))!.Name);
+        Assert.Equal("Instruments.Count()", (await repo.GetAsync(b.Id))!.Text);
+    }
+
     /// <req>REQ-UI-5</req>
     [Fact]
     public async Task Settings_are_overwritten_by_key()

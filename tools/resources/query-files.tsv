@@ -1,0 +1,22 @@
+Query_Saved	Saved queries	已儲存的查詢
+Query_SavedPick	— open a saved query —	— 開啟已儲存的查詢 —
+Query_Name	Query name	查詢名稱
+Query_Save	Save	儲存
+Query_SaveAsNew	Save as new	另存新查詢
+Query_Delete	Delete	刪除
+Query_Import	Import file…	匯入檔案…
+Query_ExportLinq	Export .linq…	匯出 .linq…
+Query_ExportCsv	Export CSV	匯出 CSV
+Query_ExportJson	Export JSON	匯出 JSON
+Query_ExportTruncated	Only the first {0} of {1} rows are exported.	只匯出前 {0} 列（共 {1} 列）。
+Query_FileFilter	Query files	查詢檔案
+Query_Msg_Saved	Saved "{0}".	已儲存「{0}」。
+Query_Msg_Opened	Opened "{0}". Press Run to execute it.	已開啟「{0}」。按「執行」才會執行。
+Query_Msg_Deleted	Deleted "{0}".	已刪除「{0}」。
+Query_Msg_NameRequired	Enter a name first.	請先輸入名稱。
+Query_Msg_Exported	File saved.	檔案已儲存。
+Query_Msg_Imported	Imported "{0}". Press Run to execute it.	已匯入「{0}」。按「執行」才會執行。
+Query_Msg_BadExtension	Only .linq and .txt files can be imported.	只能匯入 .linq 或 .txt 檔。
+Query_Msg_TooLarge	The file is larger than 1 MB.	檔案超過 1 MB。
+Query_Msg_NotUtf8	The file is not valid UTF-8 text.	檔案不是有效的 UTF-8 文字。
+Query_Msg_Failed	The file operation failed: {0}	檔案操作失敗：{0}

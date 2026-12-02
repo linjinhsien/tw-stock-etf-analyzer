@@ -55,6 +55,42 @@ public sealed partial class QueryLibrary(IQueryRepository repository, TimeProvid
         return (name.Success ? System.Net.WebUtility.HtmlDecode(name.Groups[1].Value).Trim() : null, text);
     }
 
+    /// <summary>Largest import file accepted (REQ-SEC-4).</summary>
+    public const int MaxImportBytes = 1024 * 1024;
+
+    /// <summary>
+    /// Checks a file chosen for import: extension <c>.linq</c> or <c>.txt</c>, at most <see cref="MaxImportBytes"/>, valid UTF-8.
+    /// Returns the name (from the header, else the file name) and the query text, or an error code that maps to a UI message.
+    /// </summary>
+    public static QueryImport ParseImport(string fileName, byte[] content)
+    {
+        ArgumentNullException.ThrowIfNull(fileName);
+        ArgumentNullException.ThrowIfNull(content);
+        var ext = Path.GetExtension(fileName);
+        if (!ext.Equals(".linq", StringComparison.OrdinalIgnoreCase) && !ext.Equals(".txt", StringComparison.OrdinalIgnoreCase))
+        {
+            return new QueryImport(null, "", QueryImportError.BadExtension);
+        }
+        if (content.Length > MaxImportBytes)
+        {
+            return new QueryImport(null, "", QueryImportError.TooLarge);
+        }
+        string raw;
+        try
+        {
+            raw = new UTF8Encoding(false, true).GetString(content);
+        }
+        catch (ArgumentException)
+        {
+            return new QueryImport(null, "", QueryImportError.NotUtf8);
+        }
+        var (name, text) = FromLinq(raw);
+        return new QueryImport(string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(fileName) : name, text, null);
+    }
+
+    /// <summary>Bytes of a UTF-8 (BOM-less) .linq file for the query.</summary>
+    public static byte[] ToLinqBytes(string name, string text) => new UTF8Encoding(false).GetBytes(ToLinq(name, text));
+
     /// <summary>Writes the query as a UTF-8 (BOM-less) .linq file.</summary>
     public static Task ExportFileAsync(string path, string name, string text, CancellationToken ct = default) =>
         File.WriteAllTextAsync(path, ToLinq(name, text), new UTF8Encoding(false), ct);

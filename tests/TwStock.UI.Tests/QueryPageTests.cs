@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using TwStock.Query;
+using TwStock.UI.Files;
 using TwStock.UI.Localization;
 using TwStock.UI.Pages;
 using QueryPage = TwStock.UI.Pages.Query;
@@ -8,11 +9,15 @@ namespace TwStock.UI.Tests;
 public sealed class QueryPageTests : BunitContext
 {
     private readonly FakeQuerySource _data = new();
+    private readonly FakeFileDialogService _files = new();
+    private readonly FakeQueryRepository _repo = new();
     public QueryPageTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddTwStockUi();
         Services.AddSingleton(new QueryEngine(_data));
+        Services.AddSingleton(new QueryLibrary(_repo));
+        Services.AddSingleton<IFileDialogService>(_files);
         Services.GetRequiredService<CultureState>().Set("en-US");
     }
     private static int SampleIndex(string titleKey) => QuerySamples.All.ToList().FindIndex(s => s.TitleKey == titleKey);
@@ -38,7 +43,7 @@ public sealed class QueryPageTests : BunitContext
     public void REQ_QRY_14_lists_every_built_in_sample_and_starts_with_the_first_one()
     {
         var cut = Render<QueryPage>();
-        Assert.Equal(QuerySamples.All.Count + 1, cut.FindAll("select option").Count);
+        Assert.Equal(QuerySamples.All.Count + 1, cut.FindAll(".sample-picker select option").Count);
         // HTML parsing turns CRLF into LF, so compare line endings-insensitively.
         Assert.Equal(QuerySamples.All[0].Code.ReplaceLineEndings("\n"), (cut.Find("textarea").GetAttribute("value") ?? cut.Find("textarea").TextContent).ReplaceLineEndings("\n"));
         Assert.Empty(cut.FindAll("[data-testid=query-status]"));
@@ -165,5 +170,132 @@ public sealed class QueryPageTests : BunitContext
         Assert.Equal("Run", cut.Find("button.action-btn").TextContent.Trim());
         Assert.Contains("F5 or Ctrl+Enter", cut.Markup);
         Assert.False(string.IsNullOrWhiteSpace(cut.Find("textarea").GetAttribute("aria-label")));
+    }
+
+    private static string Editor(IRenderedComponent<QueryPage> cut) =>
+        (cut.Find("textarea").GetAttribute("value") ?? cut.Find("textarea").TextContent).ReplaceLineEndings("\n");
+
+    private static string Message(IRenderedComponent<QueryPage> cut) => cut.Find("[data-testid=library-message]").TextContent;
+
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public async Task REQ_QRY_11_saves_lists_opens_without_running_overwrites_renames_and_deletes()
+    {
+        var cut = Render<QueryPage>();
+        cut.Find("textarea").Input("Holdings.Count()");
+        cut.Find("[data-testid=query-name]").Input("My count");
+        cut.Find("[data-testid=save]").Click();
+        Assert.Contains("My count", Message(cut));
+        Assert.Equal(["My count"], cut.FindAll("[data-testid=saved-list] option").Skip(1).Select(o => o.TextContent));
+
+        // Open it into the editor after changing the text: nothing runs.
+        cut.Find("textarea").Input("1 + 1");
+        cut.Find("[data-testid=saved-list]").Change("1");
+        Assert.Equal("Holdings.Count()", Editor(cut));
+        Assert.Empty(cut.FindAll("[data-testid=query-status]"));
+        Assert.Null(_data.LastInMemory);
+
+        // Overwrite and rename the same saved query.
+        cut.Find("textarea").Input("Instruments.Count()");
+        cut.Find("[data-testid=query-name]").Input("Renamed");
+        cut.Find("[data-testid=save]").Click();
+        var all = await _repo.GetAllAsync();
+        Assert.Single(all);
+        Assert.Equal(("Renamed", "Instruments.Count()"), (all[0].Name, all[0].Text));
+
+        // Save as new keeps the first.
+        cut.Find("[data-testid=save-new]").Click();
+        Assert.Equal(2, (await _repo.GetAllAsync()).Count);
+
+        cut.Find("[data-testid=delete]").Click();
+        Assert.Single(await _repo.GetAllAsync());
+        Assert.Contains("Deleted", Message(cut));
+    }
+
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public async Task REQ_QRY_11_saving_needs_a_name()
+    {
+        var cut = Render<QueryPage>();
+        cut.Find("[data-testid=save]").Click();
+        Assert.Contains("name", Message(cut));
+        Assert.Empty(await _repo.GetAllAsync());
+    }
+
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public async Task REQ_QRY_11_importing_a_linq_file_loads_and_saves_it_without_running()
+    {
+        _files.NextOpen = new PickedFile("x.linq", QueryLibrary.ToLinqBytes("高殖利率", "Holdings.Count()"));
+        var cut = Render<QueryPage>();
+        cut.Find("[data-testid=import]").Click();
+        Assert.Equal("Holdings.Count()", Editor(cut));
+        Assert.Equal("高殖利率", cut.Find("[data-testid=query-name]").GetAttribute("value"));
+        Assert.Equal("高殖利率", Assert.Single(await _repo.GetAllAsync()).Name);
+        Assert.Empty(cut.FindAll("[data-testid=query-status]"));
+    }
+
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public async Task REQ_QRY_11_a_refused_import_shows_the_reason_and_changes_nothing()
+    {
+        _files.NextOpen = new PickedFile("x.exe", "Holdings"u8.ToArray());
+        var cut = Render<QueryPage>();
+        var before = Editor(cut);
+        cut.Find("[data-testid=import]").Click();
+        Assert.Contains(".linq", Message(cut));
+        Assert.Equal(before, Editor(cut));
+        Assert.Empty(await _repo.GetAllAsync());
+    }
+
+    /// <req>REQ-QRY-11</req>
+    [Fact]
+    public void REQ_QRY_11_exports_the_editor_text_as_a_linq_file()
+    {
+        var cut = Render<QueryPage>();
+        cut.Find("textarea").Input("Holdings.Count()");
+        cut.Find("[data-testid=query-name]").Input("a/b?");
+        cut.Find("[data-testid=export-linq]").Click();
+        var saved = Assert.Single(_files.Saved);
+        Assert.Equal(("a_b_", "linq"), (saved.Name, saved.Extension));
+        Assert.Equal("Holdings.Count()", QueryLibrary.FromLinq(System.Text.Encoding.UTF8.GetString(saved.Content)).Text);
+    }
+
+    /// <req>REQ-QRY-12</req>
+    [Fact]
+    public async Task REQ_QRY_12_exports_the_shown_result_as_csv_with_bom_and_as_json()
+    {
+        var cut = await RunAsync("QuerySample_HighYield");
+        cut.Find("[data-testid=export-csv]").Click();
+        cut.Find("[data-testid=export-json]").Click();
+        Assert.Equal(["csv", "json"], _files.Saved.Select(s => s.Extension));
+        Assert.Equal([0xEF, 0xBB, 0xBF], _files.Saved[0].Content.Take(3));
+        var csv = System.Text.Encoding.UTF8.GetString(_files.Saved[0].Content);
+        Assert.Contains("DividendYield", csv);
+        Assert.Contains("1111", System.Text.Encoding.UTF8.GetString(_files.Saved[1].Content));
+        Assert.Empty(cut.FindAll("[data-testid=export-truncated]"));
+    }
+
+    /// <req>REQ-QRY-12</req>
+    /// <req>REQ-QRY-16</req>
+    [Fact]
+    public async Task REQ_QRY_16_says_when_the_export_holds_fewer_rows_than_the_result()
+    {
+        var cut = await RunAsync(text: "Enumerable.Range(1, 10005).Select(i => new { i })");
+        Assert.Contains("10000", cut.Find("[data-testid=export-truncated]").TextContent.Replace(",", ""));
+        cut.Find("[data-testid=export-csv]").Click();
+        await cut.WaitForAssertionAsync(() => Assert.Single(_files.Saved), TimeSpan.FromSeconds(30));
+        var lines = System.Text.Encoding.UTF8.GetString(_files.Saved[0].Content).Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(10001, lines.Length);
+    }
+
+    /// <req>REQ-QRY-12</req>
+    [Fact]
+    public async Task REQ_QRY_12_a_cancelled_save_dialog_writes_nothing()
+    {
+        var cut = await RunAsync("QuerySample_HighYield");
+        _files.Cancel = true;
+        cut.Find("[data-testid=export-csv]").Click();
+        Assert.Empty(_files.Saved);
     }
 }

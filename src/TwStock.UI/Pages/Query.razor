@@ -1,9 +1,12 @@
 @page "/query"
 @using System.Globalization
 @using TwStock.Query
+@using TwStock.UI.Files
 @using TwStock.UI.Components
 @implements IAsyncDisposable
 @inject QueryEngine Engine
+@inject QueryLibrary Library
+@inject IFileDialogService Files
 @inject IJSRuntime JS
 @inject IStringLocalizer<SharedResource> L
 
@@ -33,6 +36,25 @@
         <label><input type="checkbox" @bind="_inMemory" /> @L["Query_InMemory"]</label>
         <span class="muted">@L["Query_Shortcut"]</span>
     </div>
+    <div class="query-actions" data-testid="query-library">
+        <select @onchange="OpenSavedAsync" aria-label="@L["Query_Saved"]" data-testid="saved-list">
+            <option value="">@L["Query_SavedPick"]</option>
+            @foreach (var s in _saved)
+            {
+                <option value="@s.Id" selected="@(s.Id == _currentId)">@s.Name</option>
+            }
+        </select>
+        <input type="text" @bind="_name" @bind:event="oninput" maxlength="100" aria-label="@L["Query_Name"]" placeholder="@L["Query_Name"]" data-testid="query-name" />
+        <button type="button" class="lang-btn" @onclick="SaveAsync" data-testid="save">@L["Query_Save"]</button>
+        <button type="button" class="lang-btn" @onclick="SaveAsNewAsync" data-testid="save-new">@L["Query_SaveAsNew"]</button>
+        <button type="button" class="lang-btn" disabled="@(_currentId == 0)" @onclick="DeleteAsync" data-testid="delete">@L["Query_Delete"]</button>
+        <button type="button" class="lang-btn" @onclick="ImportAsync" data-testid="import">@L["Query_Import"]</button>
+        <button type="button" class="lang-btn" @onclick="ExportLinqAsync" data-testid="export-linq">@L["Query_ExportLinq"]</button>
+    </div>
+    @if (_message is not null)
+    {
+        <p class="@(_messageIsError ? "state-error" : "muted")" role="status" data-testid="library-message">@_message</p>
+    }
 </section>
 
 @if (_result is { } r)
@@ -62,6 +84,17 @@
             <button type="button" class="action-btn" @onclick="RunInMemoryAsync">@L["Query_RunInMemory"]</button>
         }
 
+        @if (r.Outcome is QueryOutcome.Table or QueryOutcome.Scalar)
+        {
+            <div class="query-actions">
+                <button type="button" class="lang-btn" @onclick="ExportCsvAsync" data-testid="export-csv">@L["Query_ExportCsv"]</button>
+                <button type="button" class="lang-btn" @onclick="ExportJsonAsync" data-testid="export-json">@L["Query_ExportJson"]</button>
+                @if (r.Truncated)
+                {
+                    <span class="muted" data-testid="export-truncated">@L["Query_ExportTruncated", r.Rows.Count, r.TotalRows]</span>
+                }
+            </div>
+        }
         @if (r.Outcome == QueryOutcome.Scalar)
         {
             <div class="card-value num" data-testid="query-scalar">@DataTable.DefaultFormat(r.Scalar)</div>
@@ -78,10 +111,17 @@
     private bool _inMemory;
     private bool _running;
     private QueryResult? _result;
+    private IReadOnlyList<TwStock.Core.Models.SavedQuery> _saved = [];
+    private int _currentId;
+    private string _name = "";
+    private string? _message;
+    private bool _messageIsError;
     private ElementReference _editor;
     private CancellationTokenSource? _cts;
     private IJSObjectReference? _module;
     private DotNetObjectReference<Query>? _self;
+
+    protected override async Task OnInitializedAsync() => await RefreshSavedAsync();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -138,6 +178,128 @@
         await RunAsync();
     }
 
+    private async Task RefreshSavedAsync() => _saved = await Library.ListAsync();
+
+    private void Say(string message, bool error = false)
+    {
+        _message = message;
+        _messageIsError = error;
+    }
+
+    private Task SaveAsync() => SaveCoreAsync(_currentId);
+
+    private Task SaveAsNewAsync() => SaveCoreAsync(0);
+
+    private async Task SaveCoreAsync(int id)
+    {
+        if (string.IsNullOrWhiteSpace(_name))
+        {
+            Say(L["Query_Msg_NameRequired"], true);
+            return;
+        }
+        try
+        {
+            var saved = await Library.SaveAsync(_name, _code, id);
+            _currentId = saved.Id;
+            _name = saved.Name;
+            await RefreshSavedAsync();
+            Say(L["Query_Msg_Saved", saved.Name]);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Say(L["Query_Msg_Failed", ex.Message], true);
+        }
+    }
+
+    /// <summary>Opening only loads the text into the editor; the query runs when the user presses Run.</summary>
+    private async Task OpenSavedAsync(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var id))
+        {
+            _currentId = 0;
+            return;
+        }
+        var q = await Library.OpenAsync(id);
+        if (q is null)
+        {
+            await RefreshSavedAsync();
+            return;
+        }
+        _currentId = q.Id;
+        _name = q.Name;
+        _code = q.Text;
+        _result = null;
+        Say(L["Query_Msg_Opened", q.Name]);
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (_currentId == 0)
+        {
+            return;
+        }
+        var name = _name;
+        await Library.DeleteAsync(_currentId);
+        _currentId = 0;
+        await RefreshSavedAsync();
+        Say(L["Query_Msg_Deleted", name]);
+    }
+
+    private async Task ImportAsync()
+    {
+        try
+        {
+            var file = await Files.OpenAsync(L["Query_FileFilter"], ["linq", "txt"], QueryLibrary.MaxImportBytes);
+            if (file is null)
+            {
+                return;
+            }
+            var import = QueryLibrary.ParseImport(file.Name, file.Content);
+            if (!import.Succeeded)
+            {
+                Say(L[$"Query_Msg_{import.Error}"], true);
+                return;
+            }
+            var saved = await Library.SaveAsync(import.Name!, import.Text);
+            _currentId = saved.Id;
+            _name = saved.Name;
+            _code = saved.Text;
+            _result = null;
+            await RefreshSavedAsync();
+            Say(L["Query_Msg_Imported", saved.Name]);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Say(L["Query_Msg_Failed", ex.Message], true);
+        }
+    }
+
+    private Task ExportLinqAsync() =>
+        ExportAsync(FileName(string.IsNullOrWhiteSpace(_name) ? "query" : _name), L["Query_FileFilter"], "linq", () => QueryLibrary.ToLinqBytes(_name.Trim(), _code));
+
+    private Task ExportCsvAsync() => ExportAsync("query-result", "CSV", "csv", () => ResultExporter.ToCsv(_result!));
+
+    private Task ExportJsonAsync() =>
+        ExportAsync("query-result", "JSON", "json", () => new System.Text.UTF8Encoding(false).GetBytes(ResultExporter.ToJson(_result!)));
+
+    private async Task ExportAsync(string name, string filter, string extension, Func<byte[]> content)
+    {
+        try
+        {
+            if (await Files.SaveAsync(name, filter, extension, content()))
+            {
+                Say(L["Query_Msg_Exported"]);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Say(L["Query_Msg_Failed", ex.Message], true);
+        }
+    }
+
+    private static string FileName(string name) =>
+        string.Concat(name.Trim().Select(c => Array.IndexOf(System.IO.Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c));
+
     private void Cancel() => _cts?.Cancel();
 
     private void LoadSample(ChangeEventArgs e)
@@ -146,6 +308,7 @@
         {
             _code = QuerySamples.All[i].Code;
             _result = null;
+            _currentId = 0;
         }
     }
 

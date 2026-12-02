@@ -883,4 +883,70 @@
   <data name="Portfolio_LiveError" xml:space="preserve">
     <value>Live prices could not be updated: {0}</value>
   </data>
+  <data name="Query_Saved" xml:space="preserve">
+    <value>Saved queries</value>
+  </data>
+  <data name="Query_SavedPick" xml:space="preserve">
+    <value>— open a saved query —</value>
+  </data>
+  <data name="Query_Name" xml:space="preserve">
+    <value>Query name</value>
+  </data>
+  <data name="Query_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Query_SaveAsNew" xml:space="preserve">
+    <value>Save as new</value>
+  </data>
+  <data name="Query_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Query_Import" xml:space="preserve">
+    <value>Import file…</value>
+  </data>
+  <data name="Query_ExportLinq" xml:space="preserve">
+    <value>Export .linq…</value>
+  </data>
+  <data name="Query_ExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="Query_ExportJson" xml:space="preserve">
+    <value>Export JSON</value>
+  </data>
+  <data name="Query_ExportTruncated" xml:space="preserve">
+    <value>Only the first {0} of {1} rows are exported.</value>
+  </data>
+  <data name="Query_FileFilter" xml:space="preserve">
+    <value>Query files</value>
+  </data>
+  <data name="Query_Msg_Saved" xml:space="preserve">
+    <value>Saved "{0}".</value>
+  </data>
+  <data name="Query_Msg_Opened" xml:space="preserve">
+    <value>Opened "{0}". Press Run to execute it.</value>
+  </data>
+  <data name="Query_Msg_Deleted" xml:space="preserve">
+    <value>Deleted "{0}".</value>
+  </data>
+  <data name="Query_Msg_NameRequired" xml:space="preserve">
+    <value>Enter a name first.</value>
+  </data>
+  <data name="Query_Msg_Exported" xml:space="preserve">
+    <value>File saved.</value>
+  </data>
+  <data name="Query_Msg_Imported" xml:space="preserve">
+    <value>Imported "{0}". Press Run to execute it.</value>
+  </data>
+  <data name="Query_Msg_BadExtension" xml:space="preserve">
+    <value>Only .linq and .txt files can be imported.</value>
+  </data>
+  <data name="Query_Msg_TooLarge" xml:space="preserve">
+    <value>The file is larger than 1 MB.</value>
+  </data>
+  <data name="Query_Msg_NotUtf8" xml:space="preserve">
+    <value>The file is not valid UTF-8 text.</value>
+  </data>
+  <data name="Query_Msg_Failed" xml:space="preserve">
+    <value>The file operation failed: {0}</value>
+  </data>
 </root>

@@ -883,4 +883,70 @@
   <data name="Portfolio_LiveError" xml:space="preserve">
     <value>即時報價更新失敗：{0}</value>
   </data>
+  <data name="Query_Saved" xml:space="preserve">
+    <value>已儲存的查詢</value>
+  </data>
+  <data name="Query_SavedPick" xml:space="preserve">
+    <value>— 開啟已儲存的查詢 —</value>
+  </data>
+  <data name="Query_Name" xml:space="preserve">
+    <value>查詢名稱</value>
+  </data>
+  <data name="Query_Save" xml:space="preserve">
+    <value>儲存</value>
+  </data>
+  <data name="Query_SaveAsNew" xml:space="preserve">
+    <value>另存新查詢</value>
+  </data>
+  <data name="Query_Delete" xml:space="preserve">
+    <value>刪除</value>
+  </data>
+  <data name="Query_Import" xml:space="preserve">
+    <value>匯入檔案…</value>
+  </data>
+  <data name="Query_ExportLinq" xml:space="preserve">
+    <value>匯出 .linq…</value>
+  </data>
+  <data name="Query_ExportCsv" xml:space="preserve">
+    <value>匯出 CSV</value>
+  </data>
+  <data name="Query_ExportJson" xml:space="preserve">
+    <value>匯出 JSON</value>
+  </data>
+  <data name="Query_ExportTruncated" xml:space="preserve">
+    <value>只匯出前 {0} 列（共 {1} 列）。</value>
+  </data>
+  <data name="Query_FileFilter" xml:space="preserve">
+    <value>查詢檔案</value>
+  </data>
+  <data name="Query_Msg_Saved" xml:space="preserve">
+    <value>已儲存「{0}」。</value>
+  </data>
+  <data name="Query_Msg_Opened" xml:space="preserve">
+    <value>已開啟「{0}」。按「執行」才會執行。</value>
+  </data>
+  <data name="Query_Msg_Deleted" xml:space="preserve">
+    <value>已刪除「{0}」。</value>
+  </data>
+  <data name="Query_Msg_NameRequired" xml:space="preserve">
+    <value>請先輸入名稱。</value>
+  </data>
+  <data name="Query_Msg_Exported" xml:space="preserve">
+    <value>檔案已儲存。</value>
+  </data>
+  <data name="Query_Msg_Imported" xml:space="preserve">
+    <value>已匯入「{0}」。按「執行」才會執行。</value>
+  </data>
+  <data name="Query_Msg_BadExtension" xml:space="preserve">
+    <value>只能匯入 .linq 或 .txt 檔。</value>
+  </data>
+  <data name="Query_Msg_TooLarge" xml:space="preserve">
+    <value>檔案超過 1 MB。</value>
+  </data>
+  <data name="Query_Msg_NotUtf8" xml:space="preserve">
+    <value>檔案不是有效的 UTF-8 文字。</value>
+  </data>
+  <data name="Query_Msg_Failed" xml:space="preserve">
+    <value>檔案操作失敗：{0}</value>
+  </data>
 </root>
