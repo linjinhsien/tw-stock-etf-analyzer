@@ -52,6 +52,35 @@ public class IndicatorProperties
             && rsi.Skip(period).All(v => v is >= 0m and <= 100m);
     }
 
+    /// <summary>
+    /// A range check alone misses a formula that is wrong but stays in range. This compares the simple-average RSI
+    /// with the definition: 100 × gains / (gains + losses) over the last <c>period</c> changes, and 50 when nothing moved.
+    /// </summary>
+    /// <req>REQ-TA-1</req>
+    [Property]
+    public bool Simple_rsi_equals_100_times_gains_over_gains_plus_losses_of_the_window(int[] raw, int periodRaw)
+    {
+        var closes = Generators.Prices(raw);
+        var period = Generators.Period(periodRaw, 20);
+        var rsi = Indicators.Rsi(closes, period, RsiMethod.Simple);
+        for (var i = period; i < closes.Length; i++)
+        {
+            decimal gains = 0, losses = 0;
+            for (var j = i - period + 1; j <= i; j++)
+            {
+                var change = closes[j] - closes[j - 1];
+                gains += Math.Max(change, 0m);
+                losses += Math.Max(-change, 0m);
+            }
+            var expected = gains + losses == 0 ? 50m : 100m * gains / (gains + losses);
+            if (rsi[i] is not { } actual || Math.Abs(actual - expected) > 0.000001m)
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /// <req>REQ-TA-1</req>
     [Property]
     public bool Kd_stays_between_0_and_100_when_every_close_is_inside_its_day_range(int[] raw, int[] spreadRaw)
