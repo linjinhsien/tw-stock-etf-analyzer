@@ -1,0 +1,45 @@
+@using System.Globalization
+@using TwStock.Core.Portfolio
+@using TwStock.Core.Services
+@inject PortfolioManager Manager
+@inject IStringLocalizer<SharedResource> L
+@* Total-asset line chart with the latest day-over-day change (REQ-PF-11). *@
+<section class="card" data-testid="asset-history">
+    <div class="card-title">@L["History_Title"]</div>
+    @if (_points.Count == 0)
+    {
+        <StatePanel State="ViewState.Empty" Message="@L["History_Empty"]" />
+    }
+    else
+    {
+        <p class="muted" data-testid="history-latest">
+            @_points[^1].Date.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture) · @_points[^1].TotalAssets.ToString("N0", CultureInfo.CurrentCulture)
+            @if (_points[^1].ChangePercent is { } c)
+            {
+                <span class="num @(c > 0 ? "up" : c < 0 ? "down" : "flat")"> @c.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture)%</span>
+            }
+        </p>
+        <IndicatorChart Title="@L["History_Title"]" Spec="_spec" />
+    }
+</section>
+@code {
+    private IReadOnlyList<AssetChange> _points = [];
+    private ChartSpec? _spec;
+    // Reloaded by the parent via @key or re-render after an import.
+    [Parameter] public int Version { get; set; }
+    private int _loadedVersion = -1;
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedVersion == Version)
+        {
+            return;
+        }
+        _loadedVersion = Version;
+        _points = AssetHistory.WithChanges(await Manager.GetAssetHistoryAsync());
+        _spec = _points.Count == 0
+            ? null
+            : new ChartSpec(
+                _points.Select(p => p.Date.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)).ToList(),
+                [new ChartSeries(L["History_Title"], _points.Select(p => (double?)p.TotalAssets).ToList(), "#2563eb")]);
+    }
+}

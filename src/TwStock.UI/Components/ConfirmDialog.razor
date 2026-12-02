@@ -1,0 +1,15 @@
+@inject IStringLocalizer<SharedResource> L
+@* Inline confirmation before a destructive action (REQ-WL-3). Renders nothing until Message is set. *@
+@if (!string.IsNullOrEmpty(Message))
+{
+    <div class="card state-warning confirm-dialog" role="alertdialog" aria-label="@Message" data-testid="confirm-dialog">
+        <p>@Message</p>
+        <button type="button" class="action-btn" data-testid="confirm-yes" @onclick="OnConfirm">@L["Confirm_Yes"]</button>
+        <button type="button" class="lang-btn" data-testid="confirm-no" @onclick="OnCancel">@L["Confirm_No"]</button>
+    </div>
+}
+@code {
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

@@ -1,0 +1,37 @@
+@using System.Globalization
+@using TwStock.Core.Portfolio
+@inject IStringLocalizer<SharedResource> L
+@* Unrealized P/L and return % for holdings that have an average cost (REQ-PF-16). Nothing renders without one. *@
+@if (Valuation is { TotalCost: not null } v)
+{
+    var withCost = v.Positions.Where(p => p.AverageCost is not null).ToList();
+    <section class="card" data-testid="pnl-summary">
+        <div class="card-title">@L["Pnl_Title"]</div>
+        <p>
+            @L["Pnl_TotalCost"] <span class="num" data-testid="pnl-cost">@v.TotalCost.Value.ToString("N0", CultureInfo.CurrentCulture)</span>
+            · @L["Pnl_Total"] <span class="num @Css(v.TotalUnrealizedPnl)" data-testid="pnl-total">@Signed(v.TotalUnrealizedPnl, "N0")</span>
+            · @L["Pnl_Return"] <span class="num @Css(v.TotalUnrealizedPnl)" data-testid="pnl-return">@(v.TotalCost.Value > 0 && v.TotalUnrealizedPnl is { } t ? Signed(t / v.TotalCost.Value * 100, "N2") + "%" : "—")</span>
+        </p>
+        <table class="data-table">
+            <thead><tr><th>@L["Col_Code"]</th><th>@L["Col_Name"]</th><th class="num">@L["Col_AvgCost"]</th><th class="num">@L["Col_Pnl"]</th><th class="num">@L["Col_Return"]</th></tr></thead>
+            <tbody>
+                @foreach (var p in withCost)
+                {
+                    <tr>
+                        <td>@p.Code</td>
+                        <td>@p.Name</td>
+                        <td class="num">@p.AverageCost!.Value.ToString("N2", CultureInfo.CurrentCulture)</td>
+                        <td class="num @Css(p.UnrealizedPnl)">@Signed(p.UnrealizedPnl, "N0")</td>
+                        <td class="num @Css(p.ReturnPercent)">@(p.ReturnPercent is { } r ? Signed(r, "N2") + "%" : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+}
+@code {
+    [Parameter] public PortfolioValuation? Valuation { get; set; }
+    private static string Signed(decimal? d, string format) =>
+        d is { } x ? (x > 0 ? "+" : string.Empty) + x.ToString(format, CultureInfo.CurrentCulture) : "—";
+    private static string Css(decimal? d) => d > 0 ? "up" : d < 0 ? "down" : "flat";
+}

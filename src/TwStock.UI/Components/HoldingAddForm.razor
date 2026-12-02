@@ -1,0 +1,65 @@
+@using System.Globalization
+@using TwStock.Core.Models
+@using TwStock.Core.Services
+@inject PortfolioManager Manager
+@inject IStringLocalizer<SharedResource> L
+@* Manual holding entry in lots (張) or shares (REQ-PF-4). Saved holdings are marked Manual and survive a re-import (REQ-PF-17). *@
+<section class="card" data-testid="add-form">
+    <div class="card-title">@L["Add_Title"]</div>
+    <div class="form-row">
+        <label>@L["Col_Code"] <input data-testid="add-code" @bind="_code" @bind:event="oninput" /></label>
+        <label>@L["Add_Quantity"] <input data-testid="add-qty" inputmode="decimal" @bind="_quantity" @bind:event="oninput" /></label>
+        <label>@L["Add_Unit"]
+            <select data-testid="add-unit" @bind="_unit">
+                <option value="@QuantityUnit.Lots">@L["Unit_Lot"]</option>
+                <option value="@QuantityUnit.Shares">@L["Add_UnitShares"]</option>
+            </select>
+        </label>
+        <label>@L["Col_AvgCost"] <input data-testid="add-cost" inputmode="decimal" @bind="_cost" @bind:event="oninput" /></label>
+        <button type="button" class="action-btn" data-testid="add-submit" @onclick="SubmitAsync">@L["Add_Submit"]</button>
+    </div>
+    @if (_message is not null)
+    {
+        <p role="@(_failed ? "alert" : "status")" class="@(_failed ? "down" : "muted")" data-testid="add-message">@_message</p>
+    }
+</section>
+@code {
+    private string _code = string.Empty;
+    private string _quantity = string.Empty;
+    private string _cost = string.Empty;
+    private QuantityUnit _unit = QuantityUnit.Lots;
+    private string? _message;
+    private bool _failed;
+    [Parameter] public EventCallback OnAdded { get; set; }
+    private async Task SubmitAsync()
+    {
+        try
+        {
+            if (!decimal.TryParse(_quantity, NumberStyles.Number, CultureInfo.CurrentCulture, out var qty)
+                && !decimal.TryParse(_quantity, NumberStyles.Number, CultureInfo.InvariantCulture, out qty))
+            {
+                throw new ArgumentException(L["Add_Invalid"]);
+            }
+            decimal? cost = null;
+            if (!string.IsNullOrWhiteSpace(_cost))
+            {
+                if (!decimal.TryParse(_cost, NumberStyles.Number, CultureInfo.CurrentCulture, out var c)
+                    && !decimal.TryParse(_cost, NumberStyles.Number, CultureInfo.InvariantCulture, out c))
+                {
+                    throw new ArgumentException(L["Add_Invalid"]);
+                }
+                cost = c;
+            }
+            var holding = await Manager.AddManualAsync(_code, qty, _unit, cost);
+            _message = L["Add_Done", holding.Code, holding.Shares.ToString("N0", CultureInfo.CurrentCulture)];
+            _failed = false;
+            _code = _quantity = _cost = string.Empty;
+            await OnAdded.InvokeAsync();
+        }
+        catch (ArgumentException e)
+        {
+            _message = L["Add_Invalid"] + " " + e.Message;
+            _failed = true;
+        }
+    }
+}

@@ -1,0 +1,87 @@
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject PortfolioManager Manager
+@inject IStringLocalizer<SharedResource> L
+@* Re-import an .xlsx: show what would change, then apply only after confirmation. Manual holdings are kept (REQ-PF-17). *@
+<section class="card" data-testid="import-panel">
+    <div class="card-title">@L["Import_Title"]</div>
+    <InputFile OnChange="OnFileAsync" accept=".xlsx" aria-label="@L["Import_Choose"]" />
+    @if (_error is not null)
+    {
+        <p role="alert" class="down" data-testid="import-error">@_error</p>
+    }
+    @if (_done)
+    {
+        <p role="status" data-testid="import-done">@L["Import_Applied"]</p>
+    }
+    @if (_preview is { } p)
+    {
+        <div data-testid="import-diff">
+            <p>@L["Import_Summary", p.Diff.Added.Count, p.Diff.Removed.Count, p.Diff.Changed.Count, p.Diff.Unchanged]</p>
+            @if (p.Diff.Added.Count > 0)
+            {
+                <p><strong>@L["Import_Added"]</strong> @string.Join("、", p.Diff.Added.Select(h => $"{h.Code} ({h.Shares:N0})"))</p>
+            }
+            @if (p.Diff.Removed.Count > 0)
+            {
+                <p><strong>@L["Import_Removed"]</strong> @string.Join("、", p.Diff.Removed.Select(h => h.Code))</p>
+            }
+            @if (p.Diff.Changed.Count > 0)
+            {
+                <p><strong>@L["Import_Changed"]</strong> @string.Join("、", p.Diff.Changed.Select(c => $"{c.Code} {c.OldShares:N0} → {c.NewShares:N0}"))</p>
+            }
+            @if (p.Diff.ManualConflicts.Count > 0)
+            {
+                <p class="muted" data-testid="import-kept">@L["Import_ManualKept", string.Join("、", p.Diff.ManualConflicts)]</p>
+            }
+            <p class="muted">@L["Import_ManualNote"]</p>
+            @foreach (var w in p.Import.Warnings)
+            {
+                <p class="muted">@w</p>
+            }
+            @if (!p.Diff.HasChanges && p.Import.AssetHistory.Count == 0)
+            {
+                <p class="muted">@L["Import_NoChanges"]</p>
+            }
+            else
+            {
+                <button type="button" class="action-btn" data-testid="import-confirm" @onclick="ConfirmAsync">@L["Import_Confirm"]</button>
+            }
+            <button type="button" class="lang-btn" data-testid="import-cancel" @onclick="Cancel">@L["Confirm_No"]</button>
+        </div>
+    }
+</section>
+@code {
+    private ImportPreview? _preview;
+    private string? _error;
+    private bool _done;
+    [Parameter] public EventCallback OnApplied { get; set; }
+    private async Task OnFileAsync(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        _done = false;
+        _preview = null;
+        try
+        {
+            await using var stream = e.File.OpenReadStream(HoldingsImportOptions.DefaultMaxBytes);
+            _preview = await Manager.PreviewImportAsync(stream, e.File.Name);
+        }
+        catch (Exception ex) when (ex is HoldingsImportException or IOException)
+        {
+            _error = ex.Message;
+        }
+    }
+    private async Task ConfirmAsync()
+    {
+        if (_preview is null)
+        {
+            return;
+        }
+        await Manager.ApplyAsync(_preview);
+        _preview = null;
+        _done = true;
+        await OnApplied.InvokeAsync();
+    }
+    private void Cancel() => _preview = null;
+}

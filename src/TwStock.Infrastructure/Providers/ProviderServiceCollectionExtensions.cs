@@ -44,6 +44,7 @@ public static class ProviderServiceCollectionExtensions
             sp.GetRequiredService<IInstrumentRepository>(),
             sp.GetRequiredService<IValuationRepository>(),
             sp.GetRequiredService<QuoteHub>()));
+        services.AddSingleton<PortfolioManager>();
         services.AddSingleton<IQueryDataSourceFactory, Persistence.EfQueryDataSourceFactory>();
         services.AddSingleton<MarketRefreshService>();
         services.AddSingleton<IMarketDataRefresher>(sp => sp.GetRequiredService<MarketRefreshService>());

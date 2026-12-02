@@ -949,4 +949,106 @@
   <data name="Query_Msg_Failed" xml:space="preserve">
     <value>The file operation failed: {0}</value>
   </data>
+  <data name="Confirm_Yes" xml:space="preserve">
+    <value>Yes, continue</value>
+  </data>
+  <data name="Confirm_No" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Watchlist_Empty" xml:space="preserve">
+    <value>Your watchlist is empty.</value>
+  </data>
+  <data name="Watchlist_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Watchlist_Clear" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="Watchlist_ConfirmRemove" xml:space="preserve">
+    <value>Remove {0} from the watchlist?</value>
+  </data>
+  <data name="Watchlist_ConfirmClear" xml:space="preserve">
+    <value>Remove every entry from the watchlist?</value>
+  </data>
+  <data name="Col_AvgCost" xml:space="preserve">
+    <value>Avg cost</value>
+  </data>
+  <data name="Col_Pnl" xml:space="preserve">
+    <value>Unrealized P/L</value>
+  </data>
+  <data name="Col_Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
+  <data name="Add_Title" xml:space="preserve">
+    <value>Add a holding manually</value>
+  </data>
+  <data name="Add_Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Add_Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Add_UnitShares" xml:space="preserve">
+    <value>shares</value>
+  </data>
+  <data name="Add_Submit" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Add_Invalid" xml:space="preserve">
+    <value>Enter a valid code and a positive quantity.</value>
+  </data>
+  <data name="Add_Done" xml:space="preserve">
+    <value>Saved {0}: {1} shares.</value>
+  </data>
+  <data name="Import_Title" xml:space="preserve">
+    <value>Re-import workbook (.xlsx)</value>
+  </data>
+  <data name="Import_Choose" xml:space="preserve">
+    <value>Choose a workbook</value>
+  </data>
+  <data name="Import_Summary" xml:space="preserve">
+    <value>{0} added, {1} removed, {2} changed, {3} unchanged.</value>
+  </data>
+  <data name="Import_Added" xml:space="preserve">
+    <value>Added:</value>
+  </data>
+  <data name="Import_Removed" xml:space="preserve">
+    <value>Removed:</value>
+  </data>
+  <data name="Import_Changed" xml:space="preserve">
+    <value>Changed:</value>
+  </data>
+  <data name="Import_ManualKept" xml:space="preserve">
+    <value>Manual entries kept: {0}</value>
+  </data>
+  <data name="Import_ManualNote" xml:space="preserve">
+    <value>Manually added holdings are never changed by an import.</value>
+  </data>
+  <data name="Import_NoChanges" xml:space="preserve">
+    <value>No changes to apply.</value>
+  </data>
+  <data name="Import_Confirm" xml:space="preserve">
+    <value>Apply changes</value>
+  </data>
+  <data name="Import_Applied" xml:space="preserve">
+    <value>Import applied.</value>
+  </data>
+  <data name="History_Title" xml:space="preserve">
+    <value>Total assets</value>
+  </data>
+  <data name="History_Empty" xml:space="preserve">
+    <value>No asset history yet. Import a workbook that has date and asset columns.</value>
+  </data>
+  <data name="Pnl_Title" xml:space="preserve">
+    <value>Unrealized profit and loss</value>
+  </data>
+  <data name="Pnl_TotalCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="Pnl_Total" xml:space="preserve">
+    <value>P/L</value>
+  </data>
+  <data name="Pnl_Return" xml:space="preserve">
+    <value>Return</value>
+  </data>
 </root>

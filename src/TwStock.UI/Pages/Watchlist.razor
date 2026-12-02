@@ -1,3 +1,124 @@
 @page "/watchlist"
-
-<PlaceholderPage TitleKey="Nav_Watchlist" TaskId="T-23" />
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Instruments
+@using TwStock.Core.Models
+@using TwStock.UI.Components
+@inject IWatchlistRepository Entries
+@inject IPriceRepository Prices
+@inject IInstrumentRepository Instruments
+@inject IStringLocalizer<SharedResource> L
+@* Watchlist with the latest stored quote per code; removing one or clearing all asks first (REQ-WL-2, REQ-WL-3). *@
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Watchlist"]</h1>
+    @if (_rows.Count > 0)
+    {
+        <button type="button" class="action-btn" data-testid="wl-clear" @onclick="AskClear">@L["Watchlist_Clear"]</button>
+    }
+</div>
+<ConfirmDialog Message="@_confirmMessage" OnConfirm="ConfirmAsync" OnCancel="CancelConfirm" />
+@if (_error is not null)
+{
+    <StatePanel State="ViewState.Error" Message="@_error" OnRetry="@(() => LoadAsync())" />
+}
+else if (!_loaded)
+{
+    <StatePanel State="ViewState.Loading" />
+}
+else if (_rows.Count == 0)
+{
+    <StatePanel State="ViewState.Empty" Message="@L["Watchlist_Empty"]" />
+}
+else
+{
+    <section class="card">
+        <div class="table-wrap">
+            <table class="data-table" data-testid="wl-table">
+                <thead>
+                    <tr>
+                        <th>@L["Col_Code"]</th><th>@L["Col_Name"]</th><th>@L["Col_Type"]</th>
+                        <th class="num">@L["Col_Price"]</th><th class="num">@L["Col_Change"]</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in _rows)
+                    {
+                        <tr data-code="@r.Code">
+                            <td>@r.Code</td>
+                            <td>@r.Name</td>
+                            <td>@L[$"Type_{r.Type}"]</td>
+                            <td class="num">@(r.Price?.ToString("N2", CultureInfo.CurrentCulture) ?? "—")</td>
+                            <td class="num"><ChangeBadge Change="r.Change" Percent="r.ChangePercent" /></td>
+                            <td><button type="button" class="lang-btn" data-testid="wl-remove" @onclick="() => AskRemove(r.Code)">@L["Watchlist_Remove"]</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+@code {
+    private sealed record Row(string Code, string Name, InstrumentType Type, decimal? Price, decimal? Change, decimal? ChangePercent);
+    private List<Row> _rows = [];
+    private bool _loaded;
+    private string? _error;
+    private string? _confirmMessage;
+    private string? _pendingCode;
+    private bool _pendingClear;
+    protected override Task OnInitializedAsync() => LoadAsync();
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var entries = await Entries.GetAllAsync();
+            var codes = entries.Select(e => InstrumentClassifier.Normalize(e.Code)).ToList();
+            var names = (await Instruments.GetAllAsync()).Where(i => codes.Contains(i.Code)).ToDictionary(i => i.Code, StringComparer.Ordinal);
+            var latest = (await Prices.GetLatestAsync(codes)).ToDictionary(p => p.Code, StringComparer.Ordinal);
+            _rows = codes.Select(c =>
+            {
+                names.TryGetValue(c, out var i);
+                latest.TryGetValue(c, out var p);
+                var previous = p is { Change: { } ch } ? p.Close - ch : (decimal?)null;
+                var pct = previous is > 0 ? p!.Change / previous * 100 : null;
+                return new Row(c, i?.Name ?? string.Empty, i?.Type ?? InstrumentClassifier.Classify(c), p?.Close, p?.Change, pct);
+            }).ToList();
+            _error = null;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+        _loaded = true;
+    }
+    private void AskRemove(string code)
+    {
+        _pendingCode = code;
+        _pendingClear = false;
+        _confirmMessage = L["Watchlist_ConfirmRemove", code];
+    }
+    private void AskClear()
+    {
+        _pendingCode = null;
+        _pendingClear = true;
+        _confirmMessage = L["Watchlist_ConfirmClear"];
+    }
+    private void CancelConfirm()
+    {
+        _pendingCode = null;
+        _pendingClear = false;
+        _confirmMessage = null;
+    }
+    private async Task ConfirmAsync()
+    {
+        if (_pendingClear)
+        {
+            await Entries.ClearAsync();
+        }
+        else if (_pendingCode is not null)
+        {
+            await Entries.RemoveAsync(_pendingCode);
+        }
+        CancelConfirm();
+        await LoadAsync();
+    }
+}

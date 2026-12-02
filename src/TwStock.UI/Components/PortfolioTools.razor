@@ -1,0 +1,23 @@
+@using TwStock.Core.Portfolio
+@using TwStock.Core.Services
+@inject IServiceProvider Services
+@* Manual entry, workbook re-import, asset chart and P/L (REQ-PF-4, REQ-PF-11, REQ-PF-16, REQ-PF-17). Hidden when no PortfolioManager is registered. *@
+@if (_enabled)
+{
+    <PositionPnlSummary Valuation="Valuation" />
+    <HoldingAddForm OnAdded="ChangedAsync" />
+    <HoldingsImportPanel OnApplied="ChangedAsync" />
+    <AssetHistoryChart Version="_version" />
+}
+@code {
+    private bool _enabled;
+    private int _version;
+    [Parameter] public PortfolioValuation? Valuation { get; set; }
+    [Parameter] public EventCallback OnChanged { get; set; }
+    protected override void OnInitialized() => _enabled = Services.GetService(typeof(PortfolioManager)) is not null;
+    private async Task ChangedAsync()
+    {
+        _version++;
+        await OnChanged.InvokeAsync();
+    }
+}
