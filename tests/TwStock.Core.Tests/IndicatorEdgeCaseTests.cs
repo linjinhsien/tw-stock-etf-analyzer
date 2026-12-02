@@ -42,6 +42,22 @@ public class IndicatorEdgeCaseTests
         Assert.Equal([null, null, 50m, 50m], Indicators.Rsi(closes, 2, RsiMethod.Simple));
     }
 
+    /// <summary>
+    /// Regression found by a property test. Two losses of 0.01 leave the window, then nothing moves.
+    /// Updating a running average by (new − old) / period left a rounding residue, so the flat window read 0, not 50.
+    /// </summary>
+    /// <req>REQ-TA-1</req>
+    [Fact]
+    public void REQ_TA_1_simple_rsi_of_a_flat_window_after_losses_is_50()
+    {
+        decimal[] closes = [1.02m, 1.01m, 1.00m, 1.00m, 1.00m, 1.00m, 1.00m, 1.00m, 1.00m];
+
+        var rsi = Indicators.Rsi(closes, 6, RsiMethod.Simple);
+
+        Assert.Equal(0m, rsi[6]);
+        Assert.Equal(50m, rsi[8]);
+    }
+
     /// <req>REQ-TA-1</req>
     [Theory]
     [InlineData(new[] { 1.0, 2.0, 3.0, 4.0 }, 100.0)] // only gains

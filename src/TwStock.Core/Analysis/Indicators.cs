@@ -117,15 +117,17 @@ public static class Indicators
             losses[i] = change < 0 ? -change : 0;
         }
 
-        decimal avgGain = 0, avgLoss = 0;
+        // The simple method keeps window sums, not running averages. Dividing by the period on every step
+        // leaves a rounding residue in decimal (a flat window then reads as 0 or 100, not 50).
+        decimal sumGain = 0, sumLoss = 0;
         for (var i = 1; i <= period; i++)
         {
-            avgGain += gains[i];
-            avgLoss += losses[i];
+            sumGain += gains[i];
+            sumLoss += losses[i];
         }
 
-        avgGain /= period;
-        avgLoss /= period;
+        var avgGain = sumGain / period;
+        var avgLoss = sumLoss / period;
         result[period] = ToRsi(avgGain, avgLoss);
 
         for (var i = period + 1; i < closes.Count; i++)
@@ -137,8 +139,10 @@ public static class Indicators
             }
             else
             {
-                avgGain += (gains[i] - gains[i - period]) / period;
-                avgLoss += (losses[i] - losses[i - period]) / period;
+                sumGain += gains[i] - gains[i - period];
+                sumLoss += losses[i] - losses[i - period];
+                avgGain = sumGain / period;
+                avgLoss = sumLoss / period;
             }
 
             result[i] = ToRsi(avgGain, avgLoss);
