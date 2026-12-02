@@ -294,7 +294,93 @@ dotnet tool run dotnet-ef migrations add <MigrationName> --project src/TwStock.I
 
 ---
 
-## 5. 頁面與功能導覽
+## 5. 相依性注入（DI）與依賴架構全解析
+
+本專案的 DI 設計嚴格遵守「**組合根（Composition Root）集中在 `TwStock.App`、介面集中在 `TwStock.Core`、實作分散在各自專案**」的原則。每個類別庫只對外暴露一個 `AddTwStock*()` 擴充方法，讓主程式、背景服務與測試專案都能用一致的方式組裝依賴。
+
+### 5.1 Composition Root 啟動與註冊流程（`Program.cs`）
+
+```text
+  TwStock.App/Program.cs (Host.CreateApplicationBuilder)
+       │
+       ├──[1] AddWindowsFormsBlazorWebView()  (+ Debug 模式掛載 DevTools)
+       ├──[2] AddTwStockUi()                  (Localization, TimeProvider, CultureState, ReportFormatter)
+       ├──[3] AddTwStockStorage()             (DatabaseOptions, IDbContextFactory<AppDbContext>, 10 Repositories, DatabaseManager, AppSettings)
+       ├──[4] AddTwStockHttp()                (HttpPipelineOptions, HostThrottle, 2 Handlers, 6 具名 HttpClient)
+       ├──[5] AddTwStockProviders()           (行情/歷史/法人/ETF/Excel 匯入, QuoteHub, PortfolioService/Manager, MarketRefreshService)
+       └──[6] App 專屬註冊                    (QueryEngine, QueryLibrary, IFileDialogService->WinFormsFileDialogService, MainForm)
+       │
+       ▼  builder.Build() 建立完成後、UI 視窗顯示前的啟動檢查鏈：
+  (A) 解析 CultureState        ──> 在任何元件建立前先套用 zh-TW 預設語系 (REQ-L10N-1)
+  (B) LogMissingResourceKeys   ──> ResourceKeyAudit 比對缺漏翻譯鍵並寫入 Warn Log
+  (C) DatabaseStartup.Run()    ──> PRAGMA quick_check -> 損毀備份重建 / EF Migration -> WAL
+  (D) ApplySavedSettings()     ──> 載入 SQLite Settings，訂閱 CultureState.Changed 自動回存
+  (E) host.Start()             ──> 啟動 BackgroundService (MarketRefreshService) 與 WinForms MainForm
+```
+
+### 5.2 跨層依賴反轉與介面實作對應
+
+`TwStock.UI` 完全不參考 `TwStock.Infrastructure`，所有資料與功能需求皆透過 `TwStock.Core.Abstractions` 介面，或是反向由 `TwStock.App` 實作的 UI 介面：
+
+```text
+  [TwStock.UI] ──── @inject 介面 ────> [TwStock.Core.Abstractions] <──── 實作並註冊 ──── [TwStock.Infrastructure]
+       │                                                                                       ▲
+       └── 宣告 IFileDialogService <────── 由 WinFormsFileDialogService 實作 ── [TwStock.App] ─┘
+```
+
+| 擴充模組 / 來源 | 註冊服務 / 介面 | 實作類別 | 生命週期 | 設計用途說明 |
+|---|---|---|---|---|
+| `AddTwStockUi` | `CultureState` | `CultureState` | `Singleton` | 全程式共用目前語系與切換通知事件 |
+| `AddTwStockUi` | `TimeProvider` | `TimeProvider.System` (`TryAdd`) | `Singleton` | 統一時間來源（若外部未覆寫才註冊系統時間） |
+| `AddTwStockUi` | `ReportFormatter` | `ReportFormatter` | `Transient` | 依當前語系 `IStringLocalizer` 格式化 6 段式分析報告 |
+| `AddTwStockStorage` | `IDbContextFactory<AppDbContext>` | EF Core Factory | `Singleton` | 供各 Repository 按次建立短生命週期 SQLite Context |
+| `AddTwStockStorage` | 10 個 Core Repository 介面 | `InstrumentRepository` 等 10 支 | `Singleton` | `Instrument`/`Price`/`Valuation`/`Institutional`/`EtfNav`/`Portfolio`/`Watchlist`/`Query`/`Settings`/`FetchLog` |
+| `AddTwStockStorage` | `DatabaseManager` / `IDatabaseBackup` | `DatabaseManager` | `Singleton`（轉發） | 啟動健康檢查、損毀重建與執行中線上備份 |
+| `AddTwStockStorage` | `AppSettings` | `AppSettings` | `Singleton` | 記憶體快取設定值（輪詢秒數、節流、門檻、語系）並同步 SQLite |
+| `AddTwStockHttp` | `HttpPipelineOptions` / `HostThrottle` | 對應型別 | `Singleton` | 全域共用的主機節流計時器與韌性參數 |
+| `AddTwStockHttp` | `AllowedHostsHandler` / `ThrottlingHandler` | 對應 Handler | `Transient` | 由 `IHttpClientFactory` 管理每個管道生命週期 |
+| `AddTwStockHttp` | 6 個具名 `HttpClient` | `twse-openapi`, `twse`, `tpex`, `isin`, `mis`, `yahoo` | Factory 管理 | 統一串接白名單 → 重試/逾時 → 主機節流管線 |
+| `AddTwStockProviders` | 單一來源 Provider | `IsinListProvider`, `TwseBwibbuProvider`, `TwseHolidayProvider`, `MisRealtimeProvider`, `MisEtfNavProvider`, `HoldingsWorkbookImporter`, `EfQueryDataSourceFactory` | `Singleton` | 一對一對應 `IInstrumentListProvider`、`IValuationProvider` 等介面 |
+| `AddTwStockProviders` | 多重來源 Provider (`IEnumerable<T>`) | 見下方 5.4 多重註冊說明 | `Singleton` | 同介面註冊多個實作，由 Service 依市場/優先序分派 |
+| `AddTwStockProviders` | 核心領域服務 | `PriceHistoryService`, `InstitutionalService`, `QuoteHub`, `IntradayQuoteUpdater`, `PortfolioService`, `PortfolioManager` | `Singleton` | 協調多路資料源、即時報價推送與持股異動 |
+| `AddTwStockProviders` | 轉發型複合服務 | `ReferenceDataUpdater` / `IHolidayCalendar`、`AnalysisService` / `IAnalysisService`、`MarketRefreshService` / `IMarketDataRefresher` / `IHostedService` | `Singleton`（轉發） | 多個介面共享**同一個**執行個體 |
+| `TwStock.App` | `QueryEngine`、`QueryLibrary` | 同型別 | `Singleton` | 注入 `IQueryDataSourceFactory` 與 `IQueryRepository` |
+| `TwStock.App` | `IFileDialogService` | `WinFormsFileDialogService` | `Singleton` | 將 UI 匯入/匯出檔案需求轉為 WinForms 原生對話框 |
+
+### 5.3 為什麼幾乎全用 `Singleton`，卻搭配 `IDbContextFactory` 與 `Transient`？
+
+1. **為什麼不用常見的 `Scoped DbContext`？**  
+   在一般 ASP.NET Core Web App 中，一個 HTTP Request 對應一個 `Scoped DbContext`；但在 **Blazor Hybrid + `BackgroundService`** 架構下，Razor 頁面（UI 執行緒）與 `MarketRefreshService` / `IntradayQuoteUpdater`（背景執行緒）會**同時**存取 SQLite。EF Core 的 `DbContext` 並非執行緒安全，且將 `Scoped` 服務注入 `Singleton` 背景服務會造成 **Captive Dependency（生命週期捕獲錯誤）**。  
+   因此本專案選擇：**所有 Repository 皆為無狀態 `Singleton`**，內部注入 `IDbContextFactory<AppDbContext>`，每次查詢或寫入時用 `await using var db = await factory.CreateDbContextAsync(...)` 建立短暫、獨立的 `DbContext`，用完即釋放，徹底避開多執行緒衝突與長生命週期追蹤膨脹（Tracking Bloat）。
+2. **為什麼 `AllowedHostsHandler` 與 `ThrottlingHandler` 要是 `Transient`？**  
+   `DelegatingHandler` 必須由 `IHttpClientFactory` 依底層 `HttpMessageHandler` 輪替週期建立與回收，若註冊為 `Singleton` 會導致不同 `HttpClient` 共用同一個 `InnerHandler` 鏈而拋錯。真正的共用計時狀態則抽離到 `Singleton` 的 `HostThrottle` 中，兼顧正確性與跨請求節流。
+
+### 5.4 進階 DI 模式：實例轉發（Forwarding）、多重註冊與選用依賴
+
+- **Singleton 實例轉發（`sp => sp.GetRequiredService<Concrete>()`）**  
+  若直接寫兩行 `AddSingleton<Concrete>()` 與 `AddSingleton<IInterface, Concrete>()`，DI 容器會建立**兩個獨立實例**，導致 UI 訂閱的事件與背景執行的服務脫鉤。本專案在關鍵節點明確使用實例轉發：
+  - `MarketRefreshService` 同時轉發給 `IMarketDataRefresher`（供 UI 讀取同步進度與手動觸發）以及 `AddHostedService`（由 Host 啟動背景迴圈），確保背景與前景看到同一份狀態。
+  - `DatabaseManager` 轉發給 `IDatabaseBackup`（啟動檢查與設定頁線上備份共用同一份實例）。
+  - `AnalysisService` 轉發給 `IAnalysisService`、`ReferenceDataUpdater` 轉發給 `IHolidayCalendar`。
+- **同介面多重註冊（`IEnumerable<T>` Strategy Dispatch）**  
+  針對「上市 TWSE / 上櫃 TPEx / Yahoo」多市場或備援來源，容器依序註冊多個同介面實作，消費端注入 `IEnumerable<T>`：
+  - `IDailyQuoteSnapshotProvider`：`TwseStockDayAllProvider` + `TpexMainboardQuotesProvider`
+  - `IPriceHistoryProvider`：`TwseStockDayProvider` → `TpexTradingStockProvider` → `YahooChartProvider`（依市場與優先序備援）
+  - `IInstitutionalProvider`：`TwseT86Provider` + `TpexInstitutionalProvider`
+- **選用服務偵測（Optional Service Lookup）**  
+  例如 `PortfolioTools.razor` 注入 `IServiceProvider` 並檢查 `Services.GetService(typeof(PortfolioManager)) is not null`，當在 bUnit 測試環境只驗證唯讀表格、未註冊完整組合管理服務時，可自動隱藏手動新增與匯入區塊而不拋出 `InvalidOperationException`。
+
+### 5.5 為什麼這套 DI 讓離線測試這麼快？
+
+`AddTwStockStorage` 與 `AddTwStockHttp` 都預留了測試替換勾點，搭配 `TryAddSingleton(TimeProvider.System)`，讓 4 個測試專案完全不必連外網或建立實體磁碟檔案：
+- **時間可控**：測試可先註冊 `FakeTimeProvider`（`Microsoft.Extensions.TimeProvider.Testing`），因為 UI 與 Provider 皆使用 `TryAddSingleton`，不會覆蓋測試端註冊的時間。
+- **資料庫可控**：`AddTwStockStorage(options, configureDb)` 允許傳入共用記憶體 SQLite 連線。
+- **網路可控**：`AddTwStockHttp(options, primaryHandler)` 允許注入回傳 `TestData` 錄製檔的假 `HttpMessageHandler`。
+- **UI 可控**：bUnit 只需對 `Services` 註冊假的 Core 介面與假 `IFileDialogService`，就能直接渲染任何 Razor 頁面。
+
+---
+
+## 6. 頁面與功能導覽
 
 | 路由 | 頁面名稱 | 核心功能 |
 |---|---|---|
@@ -310,7 +396,7 @@ dotnet tool run dotnet-ef migrations add <MigrationName> --project src/TwStock.I
 
 ---
 
-## 6. 本機資料儲存與記錄檔路徑
+## 7. 本機資料儲存與記錄檔路徑
 
 所有執行期檔案統一存放於使用者目錄下的 `%LOCALAPPDATA%\TwStockEtfAnalyzer\`：
 
@@ -453,6 +539,61 @@ flowchart TB
 | `TwStock.App` | `Microsoft.NET.Sdk.Razor` | Components.WebView.WindowsForms, Extensions.Hosting | all four |
 
 Package versions live in `Directory.Packages.props` (central package management). `Directory.Build.props` turns on nullable, implicit usings and `TreatWarningsAsErrors` for every project. Each source project has a matching test project (xUnit; bUnit for `TwStock.UI`).
+
+### Dependency Injection (DI) & Inversion of Control
+
+The DI container is assembled exclusively at the `TwStock.App` composition root (`Program.cs`) using four modular `IServiceCollection` extension methods, enforcing clean Dependency Inversion (`App → UI / Query / Infrastructure → Core`) without leaking infrastructure types into `TwStock.UI`.
+
+#### Composition Root & Startup Sequence (`Program.cs`)
+
+```text
+  Host.CreateApplicationBuilder(args)
+    ├── AddWindowsFormsBlazorWebView()        (+ AddBlazorWebViewDeveloperTools in #if DEBUG)
+    ├── AddTwStockUi()                        (Localization, TimeProvider.System, CultureState, ReportFormatter)
+    ├── AddTwStockStorage()                   (DatabaseOptions, IDbContextFactory<AppDbContext>, 10 Repositories, DatabaseManager, AppSettings)
+    ├── AddTwStockHttp()                      (HttpPipelineOptions, HostThrottle, AllowedHosts/Throttling handlers, 6 named HttpClients)
+    ├── AddTwStockProviders()                 (Market/History/Institutional/NAV/Excel providers, QuoteHub, Portfolio, MarketRefreshService)
+    └── App wiring                            (QueryEngine, QueryLibrary, IFileDialogService -> WinFormsFileDialogService, MainForm)
+         │
+         ▼  Pre-window bootstrap before host.Start() & Application.Run(MainForm):
+    [1] Resolve CultureState      ──> Applies zh-TW default before any UI control is constructed (REQ-L10N-1)
+    [2] LogMissingResourceKeys    ──> Audits ResourceKeyAudit gaps against en-US fallback
+    [3] DatabaseStartup.Run()     ──> SQLite PRAGMA quick_check, corrupt-db quarantine/rebuild, EF Core migrations, WAL
+    [4] ApplySavedSettings()      ──> Loads AppSettings from SQLite and subscribes CultureState.Changed persistence
+    [5] host.Start()              ──> Starts IHostedService (MarketRefreshService) alongside MainForm
+```
+
+#### Service Registration & Lifetime Matrix
+
+| Extension / Host | Registered Abstractions & Types | Concrete Implementations | Lifetime | Notes |
+|---|---|---|---|---|
+| `AddTwStockUi` | `CultureState` | `CultureState` | `Singleton` | Holds process-wide culture state and change notifications |
+| `AddTwStockUi` | `TimeProvider` | `TimeProvider.System` (`TryAdd`) | `Singleton` | Allows tests to pre-register `FakeTimeProvider` without override |
+| `AddTwStockUi` | `ReportFormatter` | `ReportFormatter` | `Transient` | Uses current `IStringLocalizer<SharedResource>` per resolution |
+| `AddTwStockStorage` | `IDbContextFactory<AppDbContext>` | EF Core SQLite Factory | `Singleton` | Short-lived `AppDbContext` instances per repository call |
+| `AddTwStockStorage` | 10 Core Repository Interfaces | `InstrumentRepository`, `PriceRepository`, `ValuationRepository`, `InstitutionalRepository`, `EtfNavRepository`, `PortfolioRepository`, `WatchlistRepository`, `QueryRepository`, `SettingsRepository`, `FetchLogRepository` | `Singleton` | Stateless repositories backed by `IDbContextFactory<AppDbContext>` |
+| `AddTwStockStorage` | `DatabaseManager` / `IDatabaseBackup` | `DatabaseManager` | `Singleton` (forwarded) | Integrity check, rebuild, and online SQLite backup |
+| `AddTwStockStorage` | `AppSettings` | `AppSettings` | `Singleton` | Cached settings synced with `ISettingsRepository` |
+| `AddTwStockHttp` | `HttpPipelineOptions`, `HostThrottle` | Same types | `Singleton` | Shared per-host rate limiter and retry/timeout policy |
+| `AddTwStockHttp` | `AllowedHostsHandler`, `ThrottlingHandler` | Same types | `Transient` | Managed per `IHttpClientFactory` handler pipeline lifetime |
+| `AddTwStockHttp` | 6 Named `HttpClient` instances | `twse-openapi`, `twse`, `tpex`, `isin`, `mis`, `yahoo` | Factory-managed | Pipeline: `AllowedHostsHandler` → Resilience → `ThrottlingHandler` |
+| `AddTwStockProviders` | Single-source Providers | `IsinListProvider`, `TwseBwibbuProvider`, `TwseHolidayProvider`, `MisRealtimeProvider`, `MisEtfNavProvider`, `HoldingsWorkbookImporter`, `EfQueryDataSourceFactory` | `Singleton` | Mapped 1:1 to `IInstrumentListProvider`, `IValuationProvider`, etc. |
+| `AddTwStockProviders` | Multi-source Providers (`IEnumerable<T>`) | `IDailyQuoteSnapshotProvider` (TWSE + TPEx), `IPriceHistoryProvider` (TWSE, TPEx, Yahoo), `IInstitutionalProvider` (TWSE + TPEx) | `Singleton` | Resolved via `IEnumerable<T>` for exchange dispatch and fallback |
+| `AddTwStockProviders` | Domain Orchestrators & Hub | `PriceHistoryService`, `InstitutionalService`, `QuoteHub`, `IntradayQuoteUpdater`, `PortfolioService`, `PortfolioManager` | `Singleton` | Coordinates fallback chains, intraday updates, and portfolio state |
+| `AddTwStockProviders` | Forwarded Multi-Interface Services | `ReferenceDataUpdater` / `IHolidayCalendar`, `AnalysisService` / `IAnalysisService`, `MarketRefreshService` / `IMarketDataRefresher` / `IHostedService` | `Singleton` (forwarded) | Guarantees a single shared instance across UI and background workers |
+| `TwStock.App` | `QueryEngine`, `QueryLibrary` | Same types | `Singleton` | Wired to `IQueryDataSourceFactory` and `IQueryRepository` |
+| `TwStock.App` | `IFileDialogService` | `WinFormsFileDialogService` | `Singleton` | Platform bridge for native Open/Save dialogs from Blazor |
+
+#### Key DI Design Decisions & Testing Hooks
+
+- **Why `Singleton` Repositories + `IDbContextFactory<AppDbContext>` instead of `Scoped DbContext`?**  
+  In Blazor Hybrid, Razor UI components and `MarketRefreshService` / `IntradayQuoteUpdater` (`BackgroundService`) access SQLite concurrently across threads. Injecting a `Scoped DbContext` into singletons would trigger captive-dependency and EF concurrency errors. Stateless `Singleton` repositories create and dispose short-lived `AppDbContext` instances via `IDbContextFactory` on every operation.
+- **Singleton Forwarding (`sp => sp.GetRequiredService<Concrete>()`)**:  
+  Calling `AddSingleton<IMarketDataRefresher, MarketRefreshService>()` alongside `AddHostedService<MarketRefreshService>()` would instantiate two separate objects. Forwarding ensures `MarketRefreshService`, `IMarketDataRefresher`, and `IHostedService` resolve to the **exact same instance** so the UI observes live sync progress from the background loop. The same pattern is used for `DatabaseManager`/`IDatabaseBackup`, `AnalysisService`/`IAnalysisService`, and `ReferenceDataUpdater`/`IHolidayCalendar`.
+- **Optional Service Detection**:  
+  `PortfolioTools.razor` injects `IServiceProvider` and checks `Services.GetService(typeof(PortfolioManager)) is not null`, allowing bUnit tests to render the read-only portfolio view without registering mutation/import services.
+- **Offline Test Substitution**:  
+  `TryAddSingleton(TimeProvider.System)` yields to `FakeTimeProvider` in tests; `AddTwStockStorage(options, configureDb)` accepts shared in-memory SQLite connections; `AddTwStockHttp(options, primaryHandler)` swaps the network transport with recorded fixture handlers; and `TwStock.UI` tests stub Core interfaces and `IFileDialogService`.
 
 ### Razor and Blazor
 Blazor is the UI framework: components, routing, rendering, dependency injection and JS interop. Razor is the syntax used to write the components in `.razor` files, and the `Microsoft.NET.Sdk.Razor` SDK compiles them and serves static assets under `_content/<project>/`. The app uses no Razor Pages, MVC or `.cshtml`.
