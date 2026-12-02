@@ -504,6 +504,19 @@ Instruments
 
 ---
 
+## 9. 未來展望
+
+目前桌面版以 Windows WinForms + WebView2 為主。未來若需要跨平台版本，預計評估新增 **.NET MAUI Blazor Hybrid** 外殼（`TwStock.Maui`），重用現有的 `TwStock.UI`、`TwStock.Core`、`TwStock.Query` 與 `TwStock.Infrastructure`，並保留 WinForms 版本直到功能對等。
+
+- **初期平台**：以 Windows 與 macOS 為優先；Linux 不在 MAUI 支援範圍，必要時評估 Photino.Blazor。
+- **主要調整**：改寫 DI 組合根與啟動流程、以原生檔案選擇器／儲存器取代 WinForms 對話框、手動管理背景更新服務，並將資料路徑改為 MAUI 的應用程式資料目錄。
+- **行動平台限制**：iOS 與 Android 的動態程式碼編譯限制會影響 Roslyn 查詢主控台，因此不列為初期目標。
+- **驗證與文件**：沿用現有單元測試與 UI 測試，補上 MAUI 啟動、檔案匯入匯出及背景更新驗證，並同步更新需求、設計與操作文件。
+
+以上為規劃方向，尚未實作；實際平台、範圍與時程將再評估。
+
+---
+
 # 🇺🇸 English Documentation
 
 > This section preserves the complete original English README and supplements it with the same architectural context.
@@ -818,6 +831,19 @@ Queries have a 10-second limit and display at most 10,000 rows. File, network, r
    ```
 
 Note: direct LINQPad connections use table names such as `DailyPrices`; the built-in console uses globals such as `Prices`.
+
+---
+
+## Future Outlook
+
+The desktop app currently targets Windows with WinForms and WebView2. If a cross-platform version is needed, the plan is to evaluate a **.NET MAUI Blazor Hybrid** shell (`TwStock.Maui`) that reuses `TwStock.UI`, `TwStock.Core`, `TwStock.Query`, and `TwStock.Infrastructure`, while keeping the WinForms app until the two versions reach feature parity.
+
+- **Initial platforms:** Windows and macOS first. MAUI does not support Linux, so Photino.Blazor may be evaluated if Linux support is required.
+- **Main changes:** replace the DI composition root and startup flow, use native file pickers/savers instead of WinForms dialogs, manage the background refresh service explicitly, and move storage to MAUI's app-data directory.
+- **Mobile constraints:** dynamic code compilation restrictions on iOS and Android affect the Roslyn query console, so mobile is not an initial target.
+- **Verification and docs:** reuse the existing unit and UI tests, add MAUI startup, file import/export, and background-refresh checks, and update requirements, design, and usage documentation.
+
+This is a planned direction, not an implemented feature. Platforms, scope, and timing remain subject to evaluation.
 
 ---
 
