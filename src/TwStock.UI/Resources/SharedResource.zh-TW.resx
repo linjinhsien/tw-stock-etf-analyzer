@@ -1271,6 +1271,18 @@
   <data name="Col_Close" xml:space="preserve">
     <value>收盤</value>
   </data>
+  <data name="Etf_QuickPick" xml:space="preserve">
+    <value>快速分類</value>
+  </data>
+  <data name="Etf_CatMarketCap" xml:space="preserve">
+    <value>市值型</value>
+  </data>
+  <data name="Col_Market" xml:space="preserve">
+    <value>市場</value>
+  </data>
+  <data name="Col_ChangePercent" xml:space="preserve">
+    <value>漲跌幅</value>
+  </data>
   <data name="Col_Volume" xml:space="preserve">
     <value>成交量</value>
   </data>
@@ -1309,5 +1321,29 @@
   </data>
   <data name="Col_Lower" xml:space="preserve">
     <value>下軌</value>
+  </data>
+  <data name="Rank_Metric" xml:space="preserve">
+    <value>排行依據</value>
+  </data>
+  <data name="Rank_Volume" xml:space="preserve">
+    <value>成交量</value>
+  </data>
+  <data name="Rank_Gain" xml:space="preserve">
+    <value>漲幅</value>
+  </data>
+  <data name="Rank_Loss" xml:space="preserve">
+    <value>跌幅</value>
+  </data>
+  <data name="Rank_TypeFilter" xml:space="preserve">
+    <value>商品類型</value>
+  </data>
+  <data name="Rank_MarketFilter" xml:space="preserve">
+    <value>市場</value>
+  </data>
+  <data name="Rank_All" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="Rank_Stocks" xml:space="preserve">
+    <value>個股</value>
   </data>
 </root>

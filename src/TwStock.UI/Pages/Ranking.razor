@@ -1,3 +1,118 @@
 @page "/ranking"
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Models
+@using TwStock.UI.Components
+@inject IInstrumentRepository Instruments
+@inject IPriceRepository Prices
+@inject IStringLocalizer<SharedResource> L
+@* Ranking by volume, gain or loss with Stocks/ETFs/All and TWSE/TPEx/All filters (REQ-RNK-1). A row opens that instrument's analysis (REQ-RNK-2). *@
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Ranking"]</h1>
+</div>
+<section class="card filter-bar">
+    <div class="filter-group" data-filter="metric" role="group" aria-label="@L["Rank_Metric"]">
+        @foreach (var m in Enum.GetValues<RankMetric>())
+        {
+            var value = m;
+            <button type="button" class="lang-btn @(_metric == value ? "active" : null)" aria-pressed="@(_metric == value ? "true" : "false")" data-value="@value" @onclick="() => _metric = value">@L[$"Rank_{value}"]</button>
+        }
+    </div>
+    <div class="filter-group" data-filter="type" role="group" aria-label="@L["Rank_TypeFilter"]">
+        <button type="button" class="lang-btn @(_type is null ? "active" : null)" aria-pressed="@(_type is null ? "true" : "false")" data-value="All" @onclick="() => _type = null">@L["Rank_All"]</button>
+        <button type="button" class="lang-btn @(_type == InstrumentType.Stock ? "active" : null)" aria-pressed="@(_type == InstrumentType.Stock ? "true" : "false")" data-value="Stock" @onclick="() => _type = InstrumentType.Stock">@L["Rank_Stocks"]</button>
+        <button type="button" class="lang-btn @(_type == InstrumentType.Etf ? "active" : null)" aria-pressed="@(_type == InstrumentType.Etf ? "true" : "false")" data-value="Etf" @onclick="() => _type = InstrumentType.Etf">@L["Term_Etf"]</button>
+    </div>
+    <div class="filter-group" data-filter="market" role="group" aria-label="@L["Rank_MarketFilter"]">
+        <button type="button" class="lang-btn @(_market is null ? "active" : null)" aria-pressed="@(_market is null ? "true" : "false")" data-value="All" @onclick="() => _market = null">@L["Rank_All"]</button>
+        <button type="button" class="lang-btn @(_market == Market.Twse ? "active" : null)" aria-pressed="@(_market == Market.Twse ? "true" : "false")" data-value="Twse" @onclick="() => _market = Market.Twse">@L["Market_Twse"]</button>
+        <button type="button" class="lang-btn @(_market == Market.Tpex ? "active" : null)" aria-pressed="@(_market == Market.Tpex ? "true" : "false")" data-value="Tpex" @onclick="() => _market = Market.Tpex">@L["Market_Tpex"]</button>
+    </div>
+</section>
+@if (_state != ViewState.Ready)
+{
+    <StatePanel State="_state" Message="@_error" OnRetry="@LoadAsync" />
+}
+else if (Visible().ToList() is { Count: > 0 } rows)
+{
+    <div class="table-wrap">
+        <table class="data-table" data-testid="ranking-table">
+            <thead>
+                <tr>
+                    <th class="num">#</th>
+                    <th>@L["Col_Code"]</th>
+                    <th>@L["Col_Name"]</th>
+                    <th>@L["Col_Market"]</th>
+                    <th class="num">@L["Col_Price"]</th>
+                    <th class="num">@L["Col_ChangePercent"]</th>
+                    <th class="num">@L["Col_Volume"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < rows.Count; i++)
+                {
+                    var row = rows[i];
+                    <tr data-code="@row.Instrument.Code">
+                        <td class="num">@(i + 1)</td>
+                        <td><a href="analysis/@row.Instrument.Code">@row.Instrument.Code</a></td>
+                        <td>@row.Instrument.Name <EtfTag Type="row.Instrument.Type" /></td>
+                        <td>@L[row.Instrument.Market == Market.Twse ? "Market_Twse" : "Market_Tpex"]</td>
+                        <td class="num">@row.Close?.ToString("N2", CultureInfo.CurrentCulture)</td>
+                        <td class="num"><ChangeBadge Percent="row.ChangePercent" /></td>
+                        <td class="num">@row.Volume?.ToString("N0", CultureInfo.CurrentCulture)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <StatePanel State="ViewState.Empty" />
+}
+@code {
+    public const int TopCount = 50;
 
-<PlaceholderPage TitleKey="Nav_Ranking" TaskId="T-22" />
+    internal enum RankMetric
+    {
+        Volume,
+        Gain,
+        Loss,
+    }
+
+    private RankMetric _metric = RankMetric.Volume;
+    private InstrumentType? _type;
+    private Market? _market;
+    private ViewState _state = ViewState.Loading;
+    private string? _error;
+    private List<BoardRow> _all = [];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _state = ViewState.Loading;
+        try
+        {
+            _all = (await BoardLoader.LoadAsync(Instruments, Prices, _ => true)).Where(b => b.Price is not null).ToList();
+            _error = null;
+            _state = ViewState.Ready;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            _state = ViewState.Error;
+        }
+    }
+
+    private IEnumerable<BoardRow> Visible()
+    {
+        var rows = _all.Where(b => (_type is null || b.Instrument.Type == _type) && (_market is null || b.Instrument.Market == _market));
+        return (_metric switch
+        {
+            RankMetric.Volume => rows.Where(b => b.Volume is > 0).OrderByDescending(b => b.Volume),
+            RankMetric.Gain => rows.Where(b => b.ChangePercent is > 0).OrderByDescending(b => b.ChangePercent),
+            _ => rows.Where(b => b.ChangePercent is < 0).OrderBy(b => b.ChangePercent),
+        }).ThenBy(b => b.Instrument.Code, StringComparer.Ordinal).Take(TopCount);
+    }
+}

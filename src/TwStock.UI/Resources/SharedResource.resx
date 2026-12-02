@@ -1271,6 +1271,18 @@
   <data name="Col_Close" xml:space="preserve">
     <value>Close</value>
   </data>
+  <data name="Etf_QuickPick" xml:space="preserve">
+    <value>Quick picks</value>
+  </data>
+  <data name="Etf_CatMarketCap" xml:space="preserve">
+    <value>Market cap</value>
+  </data>
+  <data name="Col_Market" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="Col_ChangePercent" xml:space="preserve">
+    <value>Change %</value>
+  </data>
   <data name="Col_Volume" xml:space="preserve">
     <value>Volume</value>
   </data>
@@ -1309,5 +1321,29 @@
   </data>
   <data name="Col_Lower" xml:space="preserve">
     <value>Lower band</value>
+  </data>
+  <data name="Rank_Metric" xml:space="preserve">
+    <value>Rank by</value>
+  </data>
+  <data name="Rank_Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Rank_Gain" xml:space="preserve">
+    <value>Gainers</value>
+  </data>
+  <data name="Rank_Loss" xml:space="preserve">
+    <value>Losers</value>
+  </data>
+  <data name="Rank_TypeFilter" xml:space="preserve">
+    <value>Instrument type</value>
+  </data>
+  <data name="Rank_MarketFilter" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="Rank_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Rank_Stocks" xml:space="preserve">
+    <value>Stocks</value>
   </data>
 </root>

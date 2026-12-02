@@ -1,3 +1,110 @@
 @page "/etf"
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Models
+@using TwStock.UI.Components
+@inject IInstrumentRepository Instruments
+@inject IPriceRepository Prices
+@inject IEtfNavRepository NavRepository
+@inject IStringLocalizer<SharedResource> L
+@* ETF view: quick-pick categories (REQ-INS-8) and every listed ETF with premium/discount to NAV (REQ-INS-4, REQ-INS-6). *@
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Etf"]</h1>
+</div>
+<section class="card" data-testid="etf-quickpick">
+    <div class="card-title">@L["Etf_QuickPick"]</div>
+    @foreach (var category in Categories)
+    {
+        <div class="quick-category" data-category="@category.Id">
+            <span class="muted">@L[category.LabelKey]</span>
+            @foreach (var code in category.Codes)
+            {
+                <a class="lang-btn" href="analysis/@(code)" data-code="@(code)">@(code)</a>
+            }
+        </div>
+    }
+</section>
+@if (_state != ViewState.Ready)
+{
+    <StatePanel State="_state" Message="@_error" OnRetry="@LoadAsync" />
+}
+else
+{
+    <DataGrid T="EtfRow" Columns="_columns" Items="_rows" />
+}
+@code {
+    /// <summary>Default premium/discount flag threshold in percent (REQ-INS-6).</summary>
+    public const decimal DefaultThresholdPercent = 1m;
 
-<PlaceholderPage TitleKey="Nav_Etf" TaskId="T-22" />
+    /// <summary>Flag threshold in percent; values beyond ± this are flagged.</summary>
+    [Parameter] public decimal ThresholdPercent { get; set; } = DefaultThresholdPercent;
+
+    internal sealed record QuickCategory(string Id, string LabelKey, string[] Codes);
+
+    internal static readonly IReadOnlyList<QuickCategory> Categories =
+    [
+        new("market-cap", "Etf_CatMarketCap", ["0050", "006208"]),
+        new("high-dividend", "Term_HighDividend", ["0056", "00878", "00919", "00929"]),
+        new("bond", "Term_Bond", ["00679B", "00720B"]),
+    ];
+
+    private sealed record EtfRow(string Code, string Name, string Market, decimal? Close, decimal? ChangePercent, long? Volume, decimal? Premium);
+
+    private ViewState _state = ViewState.Loading;
+    private string? _error;
+    private List<EtfRow> _rows = [];
+    private IReadOnlyList<DataGridColumn<EtfRow>> _columns = [];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _state = ViewState.Loading;
+        try
+        {
+            var board = await BoardLoader.LoadAsync(Instruments, Prices, i => i.IsEtf);
+            // NAV is optional: without it the premium column shows a dash (REQ-INS-6).
+            var nav = new Dictionary<string, decimal?>();
+            try
+            {
+                foreach (var n in await NavRepository.GetLatestAsync())
+                {
+                    nav[n.Code] = n.PremiumPercent;
+                }
+            }
+            catch (Exception)
+            {
+                nav.Clear();
+            }
+            _rows = board.OrderBy(b => b.Instrument.Code, StringComparer.Ordinal)
+                .Select(b => new EtfRow(b.Instrument.Code, b.Instrument.Name, L[b.Instrument.Market == Market.Twse ? "Market_Twse" : "Market_Tpex"].Value,
+                    b.Close, b.ChangePercent, b.Volume, nav.GetValueOrDefault(b.Instrument.Code)))
+                .ToList();
+            _columns = BuildColumns();
+            _state = _rows.Count == 0 ? ViewState.Empty : ViewState.Ready;
+            _error = null;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            _state = ViewState.Error;
+        }
+    }
+
+    private IReadOnlyList<DataGridColumn<EtfRow>> BuildColumns() =>
+    [
+        new(L["Col_Code"], r => r.Code),
+        new(L["Col_Name"], r => r.Name),
+        new(L["Col_Market"], r => r.Market),
+        new(L["Col_Price"], r => r.Close, v => v is decimal d ? d.ToString("N2", CultureInfo.CurrentCulture) : "—"),
+        new(L["Col_ChangePercent"], r => r.ChangePercent,
+            v => v is decimal d ? d.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture) + "%" : "—",
+            v => v is decimal d ? ChangeDirections.Css(ChangeDirections.Of(d)) : null),
+        new(L["Col_Volume"], r => r.Volume),
+        new($"{L["Term_Premium"]} / {L["Term_Discount"]}", r => r.Premium,
+            v => v is decimal d ? d.ToString("+0.00;-0.00;0.00", CultureInfo.CurrentCulture) + "%" + (Flagged(d) ? " ⚠" : string.Empty) : "—",
+            v => v is decimal d && Flagged(d) ? "premium-flag" : null),
+    ];
+
+    private bool Flagged(decimal premium) => Math.Abs(premium) > ThresholdPercent;
+}
