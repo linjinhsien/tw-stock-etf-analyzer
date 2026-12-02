@@ -1096,4 +1096,218 @@
   <data name="Settings_BackupDone" xml:space="preserve">
     <value>已備份至 {0}</value>
   </data>
+  <!-- T-21 Analysis page -->
+  <data name="Analysis_SearchPlaceholder" xml:space="preserve">
+    <value>股票代號或名稱</value>
+  </data>
+  <data name="Analysis_SearchHint" xml:space="preserve">
+    <value>輸入代號（例如 2330、0050、00679B）或名稱開始分析，市場會自動判定。</value>
+  </data>
+  <data name="Analysis_NoSuggestion" xml:space="preserve">
+    <value>找不到符合的股票或 ETF。</value>
+  </data>
+  <data name="Analysis_NotFound" xml:space="preserve">
+    <value>找不到代號 {0} 的股票或 ETF。</value>
+  </data>
+  <data name="Analysis_Run" xml:space="preserve">
+    <value>分析</value>
+  </data>
+  <data name="Analysis_Market" xml:space="preserve">
+    <value>市場</value>
+  </data>
+  <data name="Market_Twse" xml:space="preserve">
+    <value>上市（TWSE）</value>
+  </data>
+  <data name="Market_Tpex" xml:space="preserve">
+    <value>上櫃（TPEx）</value>
+  </data>
+  <data name="Analysis_Range" xml:space="preserve">
+    <value>日期範圍</value>
+  </data>
+  <data name="Analysis_Range_OneMonth" xml:space="preserve">
+    <value>1 個月</value>
+  </data>
+  <data name="Analysis_Range_ThreeMonths" xml:space="preserve">
+    <value>3 個月</value>
+  </data>
+  <data name="Analysis_Range_SixMonths" xml:space="preserve">
+    <value>6 個月</value>
+  </data>
+  <data name="Analysis_Range_TwelveMonths" xml:space="preserve">
+    <value>12 個月</value>
+  </data>
+  <data name="Analysis_Range_Custom" xml:space="preserve">
+    <value>自訂</value>
+  </data>
+  <data name="Analysis_From" xml:space="preserve">
+    <value>起</value>
+  </data>
+  <data name="Analysis_To" xml:space="preserve">
+    <value>迄</value>
+  </data>
+  <data name="Analysis_Apply" xml:space="preserve">
+    <value>套用</value>
+  </data>
+  <data name="Analysis_RangeInvalid" xml:space="preserve">
+    <value>結束日期早於開始日期。</value>
+  </data>
+  <data name="Analysis_Tab_Overview" xml:space="preserve">
+    <value>總覽</value>
+  </data>
+  <data name="Analysis_Tab_Table" xml:space="preserve">
+    <value>技術指標表</value>
+  </data>
+  <data name="Analysis_Tab_Kd" xml:space="preserve">
+    <value>KD</value>
+  </data>
+  <data name="Analysis_Tab_Macd" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="Analysis_Tab_Wave" xml:space="preserve">
+    <value>艾略特波浪</value>
+  </data>
+  <data name="Analysis_Tab_Alerts" xml:space="preserve">
+    <value>智慧警示</value>
+  </data>
+  <data name="Analysis_Tab_Chip" xml:space="preserve">
+    <value>籌碼分析</value>
+  </data>
+  <data name="Analysis_Tab_Report" xml:space="preserve">
+    <value>分析報告</value>
+  </data>
+  <data name="Analysis_Insufficient" xml:space="preserve">
+    <value>{0}：至少需要 {1} 筆資料，目前只有 {2} 筆。</value>
+  </data>
+  <data name="Analysis_Score" xml:space="preserve">
+    <value>技術評分</value>
+  </data>
+  <data name="Analysis_Stance" xml:space="preserve">
+    <value>研判</value>
+  </data>
+  <data name="Analysis_Sources" xml:space="preserve">
+    <value>資料來源</value>
+  </data>
+  <data name="Analysis_Warnings" xml:space="preserve">
+    <value>部分資料無法取得：</value>
+  </data>
+  <data name="Analysis_Eps" xml:space="preserve">
+    <value>每股盈餘（EPS）</value>
+  </data>
+  <data name="Analysis_EpsEstimated" xml:space="preserve">
+    <value>EPS 為估算值（收盤價 ÷ 本益比）。</value>
+  </data>
+  <data name="Analysis_Pb" xml:space="preserve">
+    <value>股價淨值比</value>
+  </data>
+  <data name="Analysis_Yield" xml:space="preserve">
+    <value>殖利率</value>
+  </data>
+  <data name="Etf_NotApplicable" xml:space="preserve">
+    <value>ETF 不適用</value>
+  </data>
+  <data name="Analysis_Resistance" xml:space="preserve">
+    <value>壓力</value>
+  </data>
+  <data name="Analysis_Support" xml:space="preserve">
+    <value>支撐</value>
+  </data>
+  <data name="Analysis_Chart_Price" xml:space="preserve">
+    <value>股價、均線與布林通道</value>
+  </data>
+  <data name="Analysis_Chart_Kd" xml:space="preserve">
+    <value>KD 指標</value>
+  </data>
+  <data name="Analysis_Chart_Macd" xml:space="preserve">
+    <value>MACD 指標</value>
+  </data>
+  <data name="Analysis_Chip_Foreign" xml:space="preserve">
+    <value>外資（股）</value>
+  </data>
+  <data name="Analysis_Chip_Trust" xml:space="preserve">
+    <value>投信（股）</value>
+  </data>
+  <data name="Analysis_Chip_Dealer" xml:space="preserve">
+    <value>自營商（股）</value>
+  </data>
+  <data name="Analysis_Chip_Total" xml:space="preserve">
+    <value>三大法人合計（股）</value>
+  </data>
+  <data name="Analysis_Chip_Score" xml:space="preserve">
+    <value>籌碼分數</value>
+  </data>
+  <data name="Analysis_Wave_Trend" xml:space="preserve">
+    <value>趨勢</value>
+  </data>
+  <data name="Analysis_Wave_Current" xml:space="preserve">
+    <value>目前波浪</value>
+  </data>
+  <data name="Analysis_Wave_Start" xml:space="preserve">
+    <value>起點</value>
+  </data>
+  <data name="Analysis_Wave_End" xml:space="preserve">
+    <value>終點</value>
+  </data>
+  <data name="Analysis_Wave_Rules" xml:space="preserve">
+    <value>規則檢查</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>複製報告</value>
+  </data>
+  <data name="Report_Copied" xml:space="preserve">
+    <value>已複製報告到剪貼簿。</value>
+  </data>
+  <data name="Report_CopyFailed" xml:space="preserve">
+    <value>無法複製到剪貼簿。</value>
+  </data>
+  <data name="Col_Date" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="Col_High" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="Col_Low" xml:space="preserve">
+    <value>最低</value>
+  </data>
+  <data name="Col_Close" xml:space="preserve">
+    <value>收盤</value>
+  </data>
+  <data name="Col_Volume" xml:space="preserve">
+    <value>成交量</value>
+  </data>
+  <data name="Col_Ma5" xml:space="preserve">
+    <value>MA5</value>
+  </data>
+  <data name="Col_Ma10" xml:space="preserve">
+    <value>MA10</value>
+  </data>
+  <data name="Col_Ma20" xml:space="preserve">
+    <value>MA20</value>
+  </data>
+  <data name="Col_Ma60" xml:space="preserve">
+    <value>MA60</value>
+  </data>
+  <data name="Col_Rsi" xml:space="preserve">
+    <value>RSI</value>
+  </data>
+  <data name="Col_K" xml:space="preserve">
+    <value>K</value>
+  </data>
+  <data name="Col_D" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="Col_Dif" xml:space="preserve">
+    <value>DIF</value>
+  </data>
+  <data name="Col_Signal" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="Col_Histogram" xml:space="preserve">
+    <value>柱狀圖</value>
+  </data>
+  <data name="Col_Upper" xml:space="preserve">
+    <value>上軌</value>
+  </data>
+  <data name="Col_Lower" xml:space="preserve">
+    <value>下軌</value>
+  </data>
 </root>

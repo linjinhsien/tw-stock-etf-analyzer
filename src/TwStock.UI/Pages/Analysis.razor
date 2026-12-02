@@ -1,8 +1,271 @@
 @page "/"
 @page "/analysis/{Code?}"
-
-<PlaceholderPage TitleKey="Nav_Analysis" TaskId="T-21" />
-
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Analysis
+@using TwStock.Core.Models
+@using TwStock.UI.Components
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Analysis"]</h1>
+</div>
+<section class="card analysis-search">
+    <div class="search-box">
+        <input type="search" class="grid-filter" data-testid="search-input" value="@_query" autocomplete="off"
+               aria-label="@L["Analysis_SearchPlaceholder"]" placeholder="@L["Analysis_SearchPlaceholder"]"
+               @oninput="OnQueryAsync" @onkeydown="OnKeyDownAsync" />
+        <button type="button" class="action-btn" data-testid="search-run" @onclick="RunAsync">@L["Analysis_Run"]</button>
+    </div>
+    @if (string.IsNullOrWhiteSpace(_query))
+    {
+        <p class="muted" data-testid="search-hint">@L["Analysis_SearchHint"]</p>
+    }
+    else if (_suggestions.Count == 0)
+    {
+        <p class="muted" data-testid="search-none">@L["Analysis_NoSuggestion"]</p>
+    }
+    else
+    {
+        <ul class="suggest-list" role="listbox" aria-label="@L["Analysis_SearchPlaceholder"]">
+            @foreach (var s in _suggestions)
+            {
+                var pick = s;
+                <li>
+                    <button type="button" role="option" class="suggest-item" data-testid="suggest-@s.Code" @onclick="() => Choose(pick.Code)">
+                        <span class="num">@s.Code</span> <span>@s.Name</span> <EtfTag Type="s.Type" />
+                        <span class="muted">@L[$"Market_{s.Market}"]</span>
+                    </button>
+                </li>
+            }
+        </ul>
+    }
+    <div class="tabs range-row" role="group" aria-label="@L["Analysis_Range"]">
+        @foreach (var preset in Enum.GetValues<DateRangePreset>())
+        {
+            var p = preset;
+            <button type="button" class="tab-btn @(_preset == p ? "active" : "")" aria-pressed="@(_preset == p ? "true" : "false")"
+                    data-testid="range-@p" @onclick="() => SelectPresetAsync(p)">@L[$"Analysis_Range_{p}"]</button>
+        }
+    </div>
+    @if (_preset == DateRangePreset.Custom)
+    {
+        <div class="range-custom">
+            <label>@L["Analysis_From"] <input type="date" data-testid="range-from" value="@_customFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="OnFrom" /></label>
+            <label>@L["Analysis_To"] <input type="date" data-testid="range-to" value="@_customTo?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="OnTo" /></label>
+            <button type="button" class="action-btn" data-testid="range-apply" @onclick="ApplyCustomAsync">@L["Analysis_Apply"]</button>
+        </div>
+        @if (_rangeInvalid)
+        {
+            <p class="state-error" role="alert" data-testid="range-invalid">@L["Analysis_RangeInvalid"]</p>
+        }
+    }
+</section>
+@if (_loadedCode is null)
+{
+    @* No code chosen: only the search prompt above is shown. *@
+}
+else if (_state == ViewState.Loading)
+{
+    <StatePanel State="ViewState.Loading" />
+}
+else if (_state == ViewState.Error)
+{
+    <StatePanel State="ViewState.Error" Message="@_error" OnRetry="@LoadAsync" />
+}
+else if (_result is { Instrument: null })
+{
+    <StatePanel State="ViewState.Empty" Message="@L["Analysis_NotFound", _loadedCode]" />
+}
+else if (_result is { Instrument: { } instrument } r)
+{
+    <div class="cards-grid summary">
+        <PriceCard Code="@instrument.Code" Name="@instrument.Name" Type="instrument.Type" Price="r.Price" Change="r.Change" ChangePercent="r.ChangePercent" />
+        <section class="card" data-testid="summary-card">
+            <div class="card-title">@L["Analysis_Market"]</div>
+            <div class="card-value" data-testid="market">@L[$"Market_{instrument.Market}"]</div>
+            @if (r.Score is { } score)
+            {
+                <div class="muted">@L["Analysis_Score"]: <span class="num" data-testid="score">@score.Total</span>/100
+                    @if (r.Report is { } rep) { <text> · @L["Analysis_Stance"]: @L[$"Report_Stance_{rep.Stance}"]</text> }
+                </div>
+            }
+            @if (r.Sources.Count > 0)
+            {
+                <div class="muted" data-testid="sources">@L["Analysis_Sources"]: @string.Join("、", r.Sources)</div>
+            }
+        </section>
+        <section class="card" data-testid="fundamentals">
+            <div class="card-title">@L["Col_PE"]</div>
+            @if (instrument.IsEtf)
+            {
+                <div class="card-value muted" data-testid="pe">@L["Etf_NotApplicable"]</div>
+                <div class="card-title">@L["Analysis_Eps"]</div>
+                <div class="card-value muted" data-testid="eps">@L["Etf_NotApplicable"]</div>
+            }
+            else
+            {
+                <div class="card-value num" data-testid="pe">@Number(r.Valuation?.PEratio)</div>
+                <div class="card-title">@L["Analysis_Eps"]</div>
+                <div class="card-value num" data-testid="eps">@Number(r.Eps)</div>
+                <div class="muted">@L["Analysis_EpsEstimated"]</div>
+                <div class="muted">@L["Analysis_Pb"]: <span class="num" data-testid="pb">@Number(r.Valuation?.PBratio)</span>
+                    · @L["Analysis_Yield"]: <span class="num" data-testid="yield">@Number(r.Valuation?.DividendYield)%</span></div>
+            }
+        </section>
+    </div>
+    @if (r.Warnings.Count > 0)
+    {
+        <section class="card state-warning" data-testid="warnings">
+            <p>@L["Analysis_Warnings"]</p>
+            <ul>@foreach (var w in r.Warnings) { <li>@w</li> }</ul>
+        </section>
+    }
+    <div class="tabs" role="tablist" aria-label="@L["Nav_Analysis"]">
+        @foreach (var tab in Enum.GetValues<AnalysisTab>())
+        {
+            var t = tab;
+            <button type="button" role="tab" class="tab-btn @(_tab == t ? "active" : "")" aria-selected="@(_tab == t ? "true" : "false")"
+                    data-testid="tab-@t" @onclick="() => SelectTab(t)">@TabLabel(t)</button>
+        }
+    </div>
+    <section class="card" role="tabpanel" data-testid="panel-@_tab">
+        @switch (_tab)
+        {
+            case AnalysisTab.Overview:
+                <IndicatorChart Title="@L["Analysis_Chart_Price"]" Spec="_priceSpec" />
+                @foreach (var i in InsufficientFor())
+                {
+                    <p class="muted" data-testid="insufficient">@L["Analysis_Insufficient", i.Indicator, i.Required, i.Available]</p>
+                }
+                @if (r.Score is { } sc)
+                {
+                    <div class="score-parts">
+                        @foreach (var part in sc.Parts)
+                        {
+                            <div class="score-part" data-testid="score-@part.Component">
+                                <strong>@L[$"ScoreComponent_{part.Component}"]</strong>
+                                <span class="num">@part.Points/@ScorePart.MaxPoints</span>
+                                <ul>
+                                    @foreach (var c in part.Checks)
+                                    {
+                                        <li class="@(c.Met ? "" : "muted")">@(c.Met ? "✓" : "✗") @L[$"Score_{c.Rule}"] <span class="num">(+@c.Points)</span></li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                    </div>
+                }
+                break;
+            case AnalysisTab.Table:
+                <DataGrid T="IndicatorRow" Columns="_rowColumns" Items="_rows" />
+                break;
+            case AnalysisTab.Kd:
+                <IndicatorChart Title="@L["Analysis_Chart_Kd"]" Spec="_kdSpec" />
+                @foreach (var i in InsufficientFor("KD9"))
+                {
+                    <p class="muted" data-testid="insufficient">@L["Analysis_Insufficient", i.Indicator, i.Required, i.Available]</p>
+                }
+                break;
+            case AnalysisTab.Macd:
+                <IndicatorChart Title="@L["Analysis_Chart_Macd"]" Spec="_macdSpec" />
+                @foreach (var i in InsufficientFor("MACD12,26,9"))
+                {
+                    <p class="muted" data-testid="insufficient">@L["Analysis_Insufficient", i.Indicator, i.Required, i.Available]</p>
+                }
+                break;
+            case AnalysisTab.Wave:
+                @if (r.Wave is { } wave)
+                {
+                    <p class="muted">@L["Wave_Disclaimer"]</p>
+                    @if (wave.Status != WaveStatus.Ok)
+                    {
+                        <p data-testid="wave-status">@L[$"Wave_Status_{wave.Status}", ElliottWave.MinimumPoints]</p>
+                    }
+                    else
+                    {
+                        <p>@L["Analysis_Wave_Trend"]: <strong>@L[$"Wave_Trend_{wave.Trend}"]</strong>
+                            @if (wave.Current is { } cur) { <text> · @L["Analysis_Wave_Current"]: <strong data-testid="wave-current">@L[$"Wave_Label_{cur}"]</strong></text> }
+                            · @L[$"Wave_Confidence_{wave.Confidence}"]</p>
+                        <table class="data-table">
+                            <thead><tr><th>@L["Analysis_Wave_Current"]</th><th>@L["Analysis_Wave_Start"]</th><th>@L["Analysis_Wave_End"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var w in wave.Waves)
+                                {
+                                    <tr>
+                                        <td>@L[$"Wave_Label_{w.Label}"]@(w.InProgress ? " (" + L["Wave_InProgress"] + ")" : "")</td>
+                                        <td class="num">@Date(w.Start.Date) @Number(w.Start.Price)</td>
+                                        <td class="num">@Date(w.End.Date) @Number(w.End.Price)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (wave.Rules.Count > 0)
+                        {
+                            <div class="card-title">@L["Analysis_Wave_Rules"]</div>
+                            <ul>
+                                @foreach (var rule in wave.Rules)
+                                {
+                                    <li class="@(rule.Passed ? "" : "state-warning")">@(rule.Passed ? "✓" : "✗") @L[$"Wave_Rule_{rule.Rule}"]</li>
+                                }
+                            </ul>
+                        }
+                    }
+                }
+                else
+                {
+                    <StatePanel State="ViewState.Empty" />
+                }
+                break;
+            case AnalysisTab.Alerts:
+                <AlertList Alerts="@AlertsNewestFirst(r)" />
+                break;
+            case AnalysisTab.Chip:
+                @if (r.Flows.Count == 0)
+                {
+                    <p class="muted" data-testid="chip-bias">@L["Chip_Bias_NoData"]</p>
+                }
+                else
+                {
+                    <div class="cards-grid summary">
+                        <section class="card"><div class="card-title">@L["Analysis_Chip_Foreign"]</div><div class="card-value num @ChangeDirections.Css(ChangeDirections.Of(r.Flows.Sum(f => f.ForeignNet)))">@r.Flows.Sum(f => f.ForeignNet).ToString("N0", CultureInfo.CurrentCulture)</div></section>
+                        <section class="card"><div class="card-title">@L["Analysis_Chip_Trust"]</div><div class="card-value num @ChangeDirections.Css(ChangeDirections.Of(r.Flows.Sum(f => f.InvestmentTrustNet)))">@r.Flows.Sum(f => f.InvestmentTrustNet).ToString("N0", CultureInfo.CurrentCulture)</div></section>
+                        <section class="card"><div class="card-title">@L["Analysis_Chip_Dealer"]</div><div class="card-value num @ChangeDirections.Css(ChangeDirections.Of(r.Flows.Sum(f => f.DealerNet)))">@r.Flows.Sum(f => f.DealerNet).ToString("N0", CultureInfo.CurrentCulture)</div></section>
+                        <section class="card"><div class="card-title">@L["Analysis_Chip_Total"]</div><div class="card-value num @ChangeDirections.Css(ChangeDirections.Of(r.Flows.Sum(f => f.TotalNet)))">@r.Flows.Sum(f => f.TotalNet).ToString("N0", CultureInfo.CurrentCulture)</div></section>
+                    </div>
+                    <p data-testid="chip-bias"><strong>@L[$"Chip_Bias_{r.Chip.Bias}"]</strong> · @L["Analysis_Chip_Score"]: <span class="num">@r.Chip.Score</span></p>
+                    <ul>
+                        @foreach (var reason in r.Chip.Reasons)
+                        {
+                            <li>@L[$"Chip_{reason.Rule}", ChipValue(reason)]</li>
+                        }
+                    </ul>
+                    <DataGrid T="InstitutionalFlow" Columns="_flowColumns" Items="_flowsNewestFirst" Filterable="false" />
+                }
+                break;
+            case AnalysisTab.Report:
+                @if (_reportText is { } text)
+                {
+                    <div class="report-actions">
+                        <button type="button" class="action-btn" data-testid="report-copy" @onclick="CopyAsync">@L["Report_Copy"]</button>
+                        @if (_copy == CopyState.Copied)
+                        {
+                            <span role="status" data-testid="copy-status">@L["Report_Copied"]</span>
+                        }
+                        else if (_copy == CopyState.Failed)
+                        {
+                            <span class="state-error" role="alert" data-testid="copy-status">@L["Report_CopyFailed"]</span>
+                        }
+                    </div>
+                    <pre class="report-text" data-testid="report-text">@text</pre>
+                }
+                else
+                {
+                    <StatePanel State="ViewState.Empty" />
+                }
+                break;
+        }
+    </section>
+}
 @code {
-    [Parameter] public string? Code { get; set; }
+    private static IReadOnlyList<Alert> AlertsNewestFirst(AnalysisResult r) =>
+        r.Alerts.OrderByDescending(a => a.Date).ThenBy(a => a.Priority).ToList();
 }

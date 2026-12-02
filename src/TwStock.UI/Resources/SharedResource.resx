@@ -1096,4 +1096,218 @@
   <data name="Settings_BackupDone" xml:space="preserve">
     <value>Backup saved to {0}</value>
   </data>
+  <!-- T-21 Analysis page -->
+  <data name="Analysis_SearchPlaceholder" xml:space="preserve">
+    <value>Stock code or name</value>
+  </data>
+  <data name="Analysis_SearchHint" xml:space="preserve">
+    <value>Type a code (for example 2330, 0050, 00679B) or a name to start. The market is detected automatically.</value>
+  </data>
+  <data name="Analysis_NoSuggestion" xml:space="preserve">
+    <value>No matching stock or ETF.</value>
+  </data>
+  <data name="Analysis_NotFound" xml:space="preserve">
+    <value>No stock or ETF with code {0} was found.</value>
+  </data>
+  <data name="Analysis_Run" xml:space="preserve">
+    <value>Analyze</value>
+  </data>
+  <data name="Analysis_Market" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="Market_Twse" xml:space="preserve">
+    <value>TWSE (listed)</value>
+  </data>
+  <data name="Market_Tpex" xml:space="preserve">
+    <value>TPEx (OTC)</value>
+  </data>
+  <data name="Analysis_Range" xml:space="preserve">
+    <value>Date range</value>
+  </data>
+  <data name="Analysis_Range_OneMonth" xml:space="preserve">
+    <value>1 month</value>
+  </data>
+  <data name="Analysis_Range_ThreeMonths" xml:space="preserve">
+    <value>3 months</value>
+  </data>
+  <data name="Analysis_Range_SixMonths" xml:space="preserve">
+    <value>6 months</value>
+  </data>
+  <data name="Analysis_Range_TwelveMonths" xml:space="preserve">
+    <value>12 months</value>
+  </data>
+  <data name="Analysis_Range_Custom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Analysis_From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Analysis_To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Analysis_Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Analysis_RangeInvalid" xml:space="preserve">
+    <value>The end date is before the start date.</value>
+  </data>
+  <data name="Analysis_Tab_Overview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="Analysis_Tab_Table" xml:space="preserve">
+    <value>Technical table</value>
+  </data>
+  <data name="Analysis_Tab_Kd" xml:space="preserve">
+    <value>KD</value>
+  </data>
+  <data name="Analysis_Tab_Macd" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="Analysis_Tab_Wave" xml:space="preserve">
+    <value>Elliott wave</value>
+  </data>
+  <data name="Analysis_Tab_Alerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="Analysis_Tab_Chip" xml:space="preserve">
+    <value>Chip analysis</value>
+  </data>
+  <data name="Analysis_Tab_Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Analysis_Insufficient" xml:space="preserve">
+    <value>{0}: needs at least {1} points, have {2}.</value>
+  </data>
+  <data name="Analysis_Score" xml:space="preserve">
+    <value>Technical score</value>
+  </data>
+  <data name="Analysis_Stance" xml:space="preserve">
+    <value>Stance</value>
+  </data>
+  <data name="Analysis_Sources" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="Analysis_Warnings" xml:space="preserve">
+    <value>Some data could not be loaded:</value>
+  </data>
+  <data name="Analysis_Eps" xml:space="preserve">
+    <value>EPS</value>
+  </data>
+  <data name="Analysis_EpsEstimated" xml:space="preserve">
+    <value>EPS is estimated as close ÷ P/E.</value>
+  </data>
+  <data name="Analysis_Pb" xml:space="preserve">
+    <value>P/B</value>
+  </data>
+  <data name="Analysis_Yield" xml:space="preserve">
+    <value>Dividend yield</value>
+  </data>
+  <data name="Etf_NotApplicable" xml:space="preserve">
+    <value>N/A for ETF</value>
+  </data>
+  <data name="Analysis_Resistance" xml:space="preserve">
+    <value>Resistance</value>
+  </data>
+  <data name="Analysis_Support" xml:space="preserve">
+    <value>Support</value>
+  </data>
+  <data name="Analysis_Chart_Price" xml:space="preserve">
+    <value>Price, moving averages and Bollinger bands</value>
+  </data>
+  <data name="Analysis_Chart_Kd" xml:space="preserve">
+    <value>KD</value>
+  </data>
+  <data name="Analysis_Chart_Macd" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="Analysis_Chip_Foreign" xml:space="preserve">
+    <value>Foreign investors (shares)</value>
+  </data>
+  <data name="Analysis_Chip_Trust" xml:space="preserve">
+    <value>Investment trusts (shares)</value>
+  </data>
+  <data name="Analysis_Chip_Dealer" xml:space="preserve">
+    <value>Dealers (shares)</value>
+  </data>
+  <data name="Analysis_Chip_Total" xml:space="preserve">
+    <value>Total (shares)</value>
+  </data>
+  <data name="Analysis_Chip_Score" xml:space="preserve">
+    <value>Chip score</value>
+  </data>
+  <data name="Analysis_Wave_Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="Analysis_Wave_Current" xml:space="preserve">
+    <value>Current wave</value>
+  </data>
+  <data name="Analysis_Wave_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Analysis_Wave_End" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="Analysis_Wave_Rules" xml:space="preserve">
+    <value>Rule checks</value>
+  </data>
+  <data name="Report_Copy" xml:space="preserve">
+    <value>Copy report</value>
+  </data>
+  <data name="Report_Copied" xml:space="preserve">
+    <value>Report copied to the clipboard.</value>
+  </data>
+  <data name="Report_CopyFailed" xml:space="preserve">
+    <value>Could not copy to the clipboard.</value>
+  </data>
+  <data name="Col_Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Col_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Col_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Col_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Col_Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Col_Ma5" xml:space="preserve">
+    <value>MA5</value>
+  </data>
+  <data name="Col_Ma10" xml:space="preserve">
+    <value>MA10</value>
+  </data>
+  <data name="Col_Ma20" xml:space="preserve">
+    <value>MA20</value>
+  </data>
+  <data name="Col_Ma60" xml:space="preserve">
+    <value>MA60</value>
+  </data>
+  <data name="Col_Rsi" xml:space="preserve">
+    <value>RSI</value>
+  </data>
+  <data name="Col_K" xml:space="preserve">
+    <value>K</value>
+  </data>
+  <data name="Col_D" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="Col_Dif" xml:space="preserve">
+    <value>DIF</value>
+  </data>
+  <data name="Col_Signal" xml:space="preserve">
+    <value>MACD</value>
+  </data>
+  <data name="Col_Histogram" xml:space="preserve">
+    <value>Histogram</value>
+  </data>
+  <data name="Col_Upper" xml:space="preserve">
+    <value>Upper band</value>
+  </data>
+  <data name="Col_Lower" xml:space="preserve">
+    <value>Lower band</value>
+  </data>
 </root>

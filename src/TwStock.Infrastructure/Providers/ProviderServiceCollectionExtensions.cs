@@ -31,6 +31,8 @@ public static class ProviderServiceCollectionExtensions
         services.AddSingleton<IInstitutionalProvider, TpexInstitutionalProvider>();
         services.AddSingleton<IEtfNavProvider, MisEtfNavProvider>();
         services.AddSingleton<InstitutionalService>();
+        services.AddSingleton<AnalysisService>();
+        services.AddSingleton<IAnalysisService>(sp => sp.GetRequiredService<AnalysisService>());
 
         // Excel import (T-15).
         services.AddSingleton<IHoldingsImporter, Excel.HoldingsWorkbookImporter>();
