@@ -12,3 +12,6 @@ obj/
 .vs/
 *.user
 TestResults/
+
+# Local agent review notes and screenshots
+.agents/

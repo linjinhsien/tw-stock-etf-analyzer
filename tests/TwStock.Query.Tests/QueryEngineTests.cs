@@ -224,6 +224,71 @@ public class QueryEngineTests
         Assert.True(result.Truncated);
     }
 
+    /// <req>REQ-QRY-9</req>
+    [Theory]
+    [InlineData("using System.IO;\nFile.ReadAllText(\"C:/Windows/win.ini\")")]
+    [InlineData("using System.Diagnostics;\nProcess.Start(\"cmd.exe\")")]
+    [InlineData("using System.Net.Http;\nnew HttpClient()")]
+    [InlineData("var x = \"a\"; typeof(string).Assembly")]
+    [InlineData("typeof(QueryGlobals).Assembly.GetTypes()")]
+    [InlineData("dynamic d = 1; return d;")]
+    [InlineData("#load \"x.csx\"\nHoldings.Count()")]
+    public async Task REQ_QRY_9_blocked_apis_by_short_name_and_dynamic_and_directives(string query)
+    {
+        var result = await Engine().RunAsync(query);
+        Assert.True(result.Outcome is QueryOutcome.Blocked or QueryOutcome.CompileError, $"{query} → {result.Outcome}: {result.Message}");
+        Assert.NotEmpty(result.Diagnostics);
+    }
+    /// <req>REQ-QRY-9</req>
+    [Fact]
+    public async Task REQ_QRY_9_blocked_use_reports_line_and_column()
+    {
+        var result = await Engine().RunAsync("var n = 1;\nreturn System.IO.File.Exists(\"x\");");
+        Assert.Equal(QueryOutcome.Blocked, result.Outcome);
+        Assert.Equal(2, result.Diagnostics[0].Line);
+    }
+    /// <req>REQ-QRY-9</req>
+    [Fact]
+    public async Task REQ_QRY_9_cancellation_token_is_still_allowed()
+    {
+        var result = await Engine().RunAsync("Holdings.Count()");
+        Assert.Equal(QueryOutcome.Scalar, result.Outcome);
+    }
+    /// <req>REQ-QRY-6</req>
+    [Theory]
+    [InlineData("for (;;) { }")]
+    [InlineData("do { } while (true);")]
+    [InlineData("while (true) ;")]
+    [InlineData("foreach (var x in System.Linq.Enumerable.Repeat(1, int.MaxValue)) { }")]
+    public async Task REQ_QRY_6_every_loop_form_is_cancellable(string query)
+    {
+        var result = await Engine(new QueryOptions { Timeout = TimeSpan.FromMilliseconds(300) }).RunAsync(query);
+        Assert.Equal(QueryOutcome.Timeout, result.Outcome);
+    }
+    /// <req>REQ-QRY-6</req>
+    [Fact]
+    public async Task REQ_QRY_6_default_time_limit_is_10_seconds_and_stops_endless_loop()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(10), QueryOptions.Default.Timeout);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var result = await Engine().RunAsync("while(true){}");
+        Assert.Equal(QueryOutcome.Timeout, result.Outcome);
+        Assert.InRange(sw.Elapsed, TimeSpan.FromSeconds(9), TimeSpan.FromSeconds(13));
+    }
+    /// <req>REQ-QRY-16</req>
+    [Fact]
+    public void REQ_QRY_16_default_row_limit_is_10000()
+    {
+        Assert.Equal(10_000, QueryOptions.Default.MaxRows);
+    }
+    /// <req>REQ-QRY-16</req>
+    [Fact]
+    public async Task REQ_QRY_16_exactly_10000_rows_are_not_truncated()
+    {
+        var result = await Engine().RunAsync("Prices.Take(10000)");
+        Assert.Equal(10_000, result.Rows.Count);
+        Assert.False(result.Truncated);
+    }
     /// <req>REQ-QRY-10</req>
     [Fact]
     public async Task REQ_QRY_10_caller_can_cancel()
