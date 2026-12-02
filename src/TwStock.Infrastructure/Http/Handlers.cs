@@ -7,7 +7,7 @@ namespace TwStock.Infrastructure.Http;
 /// Shared per-host gate: request starts to the same host are spaced by at least the configured interval (REQ-DAT-7).
 /// Registered as a singleton so every client and every retry attempt shares the same schedule.
 /// </summary>
-public sealed class HostThrottle(HttpPipelineOptions options, TimeProvider time)
+public sealed class HostThrottle(HttpPipelineOptions options, TimeProvider time, TwStock.Core.Services.AppSettings? settings = null)
 {
     private readonly ConcurrentDictionary<string, Gate> _gates = new(StringComparer.OrdinalIgnoreCase);
 
@@ -19,7 +19,7 @@ public sealed class HostThrottle(HttpPipelineOptions options, TimeProvider time)
         {
             if (gate.LastStart is { } last)
             {
-                var wait = last + gate.Interval - time.GetUtcNow();
+                var wait = last + EffectiveInterval(gate.Interval) - time.GetUtcNow();
                 if (wait > TimeSpan.Zero)
                 {
                     await Task.Delay(wait, time, ct).ConfigureAwait(false);
@@ -32,6 +32,13 @@ public sealed class HostThrottle(HttpPipelineOptions options, TimeProvider time)
         {
             gate.Lock.Release();
         }
+    }
+
+    /// <summary>The host's interval, raised to the user's throttle setting when that is longer; read on every request so changes apply at once (REQ-UI-5).</summary>
+    private TimeSpan EffectiveInterval(TimeSpan hostInterval)
+    {
+        var user = TimeSpan.FromSeconds((double)(settings?.Current.ThrottleSeconds ?? 0m));
+        return user > hostInterval ? user : hostInterval;
     }
 
     private sealed class Gate(TimeSpan interval)

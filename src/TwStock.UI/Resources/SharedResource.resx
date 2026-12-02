@@ -1051,4 +1051,49 @@
   <data name="Pnl_Return" xml:space="preserve">
     <value>Return</value>
   </data>
+  <data name="Valuations_Count" xml:space="preserve">
+    <value>{0} stocks · data of {1}</value>
+  </data>
+  <data name="Col_DividendYield" xml:space="preserve">
+    <value>Dividend yield (%)</value>
+  </data>
+  <data name="Col_PB" xml:space="preserve">
+    <value>P/B</value>
+  </data>
+  <data name="Settings_RefreshInterval" xml:space="preserve">
+    <value>Quote refresh interval (seconds, 5–3600)</value>
+  </data>
+  <data name="Settings_NavThreshold" xml:space="preserve">
+    <value>ETF premium/discount alert threshold (%)</value>
+  </data>
+  <data name="Settings_Throttle" xml:space="preserve">
+    <value>Minimum seconds between requests to one site (0 = site default)</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>Saved. The change is already in effect.</value>
+  </data>
+  <data name="Settings_Invalid" xml:space="preserve">
+    <value>Value out of range. The previous setting was kept.</value>
+  </data>
+  <data name="Settings_BackupTitle" xml:space="preserve">
+    <value>Database backup</value>
+  </data>
+  <data name="Settings_DatabasePath" xml:space="preserve">
+    <value>Database file: {0}</value>
+  </data>
+  <data name="Settings_BackupTarget" xml:space="preserve">
+    <value>Save backup to (file path)</value>
+  </data>
+  <data name="Settings_Backup" xml:space="preserve">
+    <value>Back up now</value>
+  </data>
+  <data name="Settings_BackingUp" xml:space="preserve">
+    <value>Backing up…</value>
+  </data>
+  <data name="Settings_BackupFailed" xml:space="preserve">
+    <value>Backup failed: {0}</value>
+  </data>
+  <data name="Settings_BackupDone" xml:space="preserve">
+    <value>Backup saved to {0}</value>
+  </data>
 </root>

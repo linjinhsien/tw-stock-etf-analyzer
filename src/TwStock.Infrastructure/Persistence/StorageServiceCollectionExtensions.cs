@@ -27,6 +27,7 @@ public static class StorageServiceCollectionExtensions
             }
         });
         services.AddSingleton<DatabaseManager>();
+        services.AddSingleton<IDatabaseBackup>(sp => sp.GetRequiredService<DatabaseManager>());
         services.AddSingleton<IInstrumentRepository, InstrumentRepository>();
         services.AddSingleton<IPriceRepository, PriceRepository>();
         services.AddSingleton<IValuationRepository, ValuationRepository>();
@@ -37,6 +38,7 @@ public static class StorageServiceCollectionExtensions
         services.AddSingleton<IQueryRepository, QueryRepository>();
         services.AddSingleton<ISettingsRepository, SettingsRepository>();
         services.AddSingleton<IFetchLogRepository, FetchLogRepository>();
+        services.AddSingleton<TwStock.Core.Services.AppSettings>();
         return services;
     }
 }

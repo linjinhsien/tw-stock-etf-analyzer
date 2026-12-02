@@ -1,3 +1,74 @@
 @page "/valuations"
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Models
+@using TwStock.UI.Components
+@implements IDisposable
+@inject IValuationRepository Repo
+@inject IMarketDataRefresher Refresher
+@inject IStringLocalizer<SharedResource> L
+@* TWSE BWIBBU_ALL grid: P/E, dividend yield, P/B with sorting and filtering (REQ-DAT-5, REQ-UI-1). *@
+<div class="page-head">
+    <h1 class="page-title">@L["Nav_Valuations"]</h1>
+    <button type="button" class="action-btn" disabled="@Refresher.IsRunning" @onclick="RefreshAsync">
+        @(Refresher.IsRunning ? L["Portfolio_Refreshing"] : L["Portfolio_Refresh"])
+    </button>
+</div>
+<section class="card">
+    @if (_rows is { Count: > 0 })
+    {
+        <p class="muted" data-testid="valuation-count">@L["Valuations_Count", _rows.Count, _rows[0].Date.ToString("yyyy/MM/dd", CultureInfo.InvariantCulture)]</p>
+    }
+    <DataGrid T="StockValuation" Columns="_columns" Items="_rows" State="_state" Message="@_error" OnRetry="LoadAsync" />
+</section>
+@code {
+    private IReadOnlyList<StockValuation>? _rows;
+    private ViewState _state = ViewState.Loading;
+    private string? _error;
+    private IReadOnlyList<DataGridColumn<StockValuation>> _columns = [];
 
-<PlaceholderPage TitleKey="Nav_Valuations" TaskId="T-24" />
+    protected override async Task OnInitializedAsync()
+    {
+        _columns =
+        [
+            new(L["Col_Code"], v => v.Code),
+            new(L["Col_Name"], v => v.Name),
+            new(L["Col_PE"], v => v.PEratio, Number),
+            new(L["Col_DividendYield"], v => v.DividendYield, Number),
+            new(L["Col_PB"], v => v.PBratio, Number),
+        ];
+        Refresher.Changed += OnRefreshChanged;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _state = ViewState.Loading;
+        _error = null;
+        try
+        {
+            _rows = await Repo.GetLatestAsync();
+            _state = _rows.Count == 0 ? ViewState.Empty : ViewState.Ready;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+            _state = ViewState.Error;
+        }
+    }
+
+    private static string Number(object? x) => x is decimal d ? d.ToString("N2", CultureInfo.CurrentCulture) : "—";
+
+    private async Task RefreshAsync() => await Refresher.RefreshAsync(force: false);
+
+    private void OnRefreshChanged() => _ = InvokeAsync(async () =>
+    {
+        if (!Refresher.IsRunning)
+        {
+            await LoadAsync();
+        }
+        StateHasChanged();
+    });
+
+    public void Dispose() => Refresher.Changed -= OnRefreshChanged;
+}

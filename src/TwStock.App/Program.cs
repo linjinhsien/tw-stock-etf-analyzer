@@ -42,6 +42,7 @@ internal static class Program
             return;
         }
 
+        ApplySavedSettings(host.Services);
         host.Start();
         try
         {
@@ -51,6 +52,26 @@ internal static class Program
         {
             host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
         }
+    }
+
+    /// <summary>
+    /// Loads the saved settings and applies the language (REQ-UI-5). Later language changes, including the header
+    /// switcher, are saved back; the other settings are read from <see cref="TwStock.Core.Services.AppSettings"/> when used.
+    /// </summary>
+    private static void ApplySavedSettings(IServiceProvider services)
+    {
+        var settings = services.GetRequiredService<TwStock.Core.Services.AppSettings>();
+        var culture = services.GetRequiredService<CultureState>();
+        settings.LoadAsync().GetAwaiter().GetResult();
+        try
+        {
+            culture.Set(settings.Current.Language);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // An unsupported stored language keeps the default.
+        }
+        culture.Changed += () => _ = settings.SaveAsync(settings.Current with { Language = culture.Current.Name });
     }
 
     /// <summary>Missing keys fall back to en-US automatically; log them so they get translated (REQ-L10N-9).</summary>

@@ -162,6 +162,30 @@ public sealed class QueryPageTests : BunitContext
         Assert.Contains("查詢有錯誤", Status(cut));
         Assert.Contains("第 2 行第 9 欄", cut.Markup);
     }
+    /// <req>REQ-QRY-3</req>
+    [Fact]
+    public async Task REQ_QRY_3_the_editor_binds_the_F5_and_Ctrl_Enter_keys_and_the_key_callback_runs_the_query()
+    {
+        // The key detection itself lives in wwwroot/js/query.js and is checked manually in the app (needs a real WebView).
+        var module = JSInterop.SetupModule("./_content/TwStock.UI/js/query.js");
+        module.Mode = JSRuntimeMode.Loose;
+        var cut = Render<QueryPage>();
+        module.VerifyInvoke("bindRunShortcut");
+
+        await cut.InvokeAsync(() => cut.Instance.RunFromShortcut());
+
+        await cut.WaitForAssertionAsync(() => Assert.Contains("Done", Status(cut)), TimeSpan.FromSeconds(60));
+    }
+
+    /// <req>REQ-QRY-3</req>
+    [Fact]
+    public void REQ_QRY_3_the_shortcut_script_handles_F5_and_Ctrl_Enter()
+    {
+        var script = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "TwStock.UI", "wwwroot", "js", "query.js"));
+        Assert.Contains("e.key === 'F5'", script);
+        Assert.Contains("e.ctrlKey && e.key === 'Enter'", script);
+        Assert.Contains("RunFromShortcut", script);
+    }
     /// <req>REQ-NFR-6</req>
     [Fact]
     public void REQ_NFR_6_run_is_a_labelled_button_and_the_shortcut_is_explained()

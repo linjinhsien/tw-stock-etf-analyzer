@@ -42,7 +42,7 @@ public sealed record DatabaseStatus(DatabaseState State, string? Cause = null)
 }
 
 /// <summary>Creates, migrates, checks, backs up and rebuilds the local database (REQ-STO-3, REQ-STO-7, REQ-STO-8).</summary>
-public sealed class DatabaseManager(DatabaseOptions options, IDbContextFactory<AppDbContext> factory, ILogger<DatabaseManager> logger)
+public sealed class DatabaseManager(DatabaseOptions options, IDbContextFactory<AppDbContext> factory, ILogger<DatabaseManager> logger) : TwStock.Core.Abstractions.IDatabaseBackup
 {
     private const int SqliteBusy = 5;
     private const int SqliteLocked = 6;

@@ -148,7 +148,12 @@
 
     /// <summary>Called by query.js for F5 and Ctrl+Enter (REQ-QRY-3).</summary>
     [JSInvokable]
-    public Task RunFromShortcut() => InvokeAsync(RunAsync);
+    public Task RunFromShortcut() => InvokeAsync(async () =>
+    {
+        await RunAsync();
+        // A JS callback is not a UI event, so nothing re-renders the page when the run completes.
+        StateHasChanged();
+    });
 
     private async Task RunAsync()
     {

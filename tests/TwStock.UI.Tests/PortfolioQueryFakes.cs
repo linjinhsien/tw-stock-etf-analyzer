@@ -66,7 +66,7 @@ internal sealed class FakeStore : IPortfolioRepository, IPriceRepository, IInstr
     public Task<int> UpsertAsync(IEnumerable<Instrument> instruments, CancellationToken ct = default) => throw new NotSupportedException();
     // IValuationRepository
     Task<IReadOnlyList<StockValuation>> IValuationRepository.GetLatestAsync(CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<StockValuation>>(Valuations.ToList());
+        Task.FromResult<IReadOnlyList<StockValuation>>(Check(Valuations.ToList()));
     public Task<int> UpsertAsync(IEnumerable<StockValuation> valuations, CancellationToken ct = default) => throw new NotSupportedException();
 }
 internal sealed class FakeRefresher : IMarketDataRefresher

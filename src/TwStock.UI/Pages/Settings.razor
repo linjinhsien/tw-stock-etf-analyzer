@@ -1,3 +1,147 @@
 @page "/settings"
+@using System.Globalization
+@using TwStock.Core.Abstractions
+@using TwStock.Core.Services
+@inject AppSettings Store
+@inject IDatabaseBackup Backup
+@inject CultureState Culture
+@inject IStringLocalizer<SharedResource> L
+@* Settings are saved as soon as they change and take effect without a restart (REQ-UI-5). Backup copies the database (REQ-STO-7). *@
+<h1 class="page-title">@L["Nav_Settings"]</h1>
+<section class="card settings-form">
+    <label class="setting-row">
+        <span>@L["Language"]</span>
+        <select aria-label="@L["Language"]" value="@Culture.Current.Name" @onchange="OnLanguage">
+            @foreach (var culture in CultureState.Supported)
+            {
+                <option value="@culture.Name">@L["Lang_" + culture.Name.Replace("-", string.Empty, StringComparison.Ordinal)]</option>
+            }
+        </select>
+    </label>
+    <label class="setting-row">
+        <span>@L["Settings_RefreshInterval"]</span>
+        <input type="number" id="setting-refresh" min="@AppSettingsValues.MinRefreshSeconds" max="@AppSettingsValues.MaxRefreshSeconds" step="1"
+               value="@Store.Current.RefreshIntervalSeconds.ToString(CultureInfo.InvariantCulture)" @onchange="OnRefresh" />
+    </label>
+    <label class="setting-row">
+        <span>@L["Settings_NavThreshold"]</span>
+        <input type="number" id="setting-nav" min="0.01" max="@AppSettingsValues.MaxNavThresholdPercent" step="0.01"
+               value="@Store.Current.NavThresholdPercent.ToString(CultureInfo.InvariantCulture)" @onchange="OnNav" />
+    </label>
+    <label class="setting-row">
+        <span>@L["Settings_Throttle"]</span>
+        <input type="number" id="setting-throttle" min="0" max="@AppSettingsValues.MaxThrottleSeconds" step="0.5"
+               value="@Store.Current.ThrottleSeconds.ToString(CultureInfo.InvariantCulture)" @onchange="OnThrottle" />
+    </label>
+    @if (_settingsError is not null)
+    {
+        <p class="state-error" role="alert" data-testid="settings-error">@_settingsError</p>
+    }
+    else if (_saved)
+    {
+        <p class="muted" role="status" data-testid="settings-saved">@L["Settings_Saved"]</p>
+    }
+</section>
+<section class="card settings-form">
+    <h2 class="card-title">@L["Settings_BackupTitle"]</h2>
+    <p class="muted">@L["Settings_DatabasePath", Backup.DatabasePath]</p>
+    <label class="setting-row">
+        <span>@L["Settings_BackupTarget"]</span>
+        <input type="text" id="backup-target" spellcheck="false" @bind="_target" @bind:event="oninput" />
+    </label>
+    <div>
+        <button type="button" class="action-btn" disabled="@_backingUp" @onclick="BackupAsync">@(_backingUp ? L["Settings_BackingUp"] : L["Settings_Backup"])</button>
+    </div>
+    @if (_backupError is not null)
+    {
+        <p class="state-error" role="alert" data-testid="backup-error">@L["Settings_BackupFailed", _backupError]</p>
+    }
+    else if (_backupDone is not null)
+    {
+        <p class="muted" role="status" data-testid="backup-done">@L["Settings_BackupDone", _backupDone]</p>
+    }
+</section>
+@code {
+    private string? _settingsError;
+    private bool _saved;
+    private string _target = DefaultTarget();
+    private bool _backingUp;
+    private string? _backupDone;
+    private string? _backupError;
 
-<PlaceholderPage TitleKey="Nav_Settings" TaskId="T-24" />
+    private static string DefaultTarget() => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        $"TwStockEtfAnalyzer-{DateTime.Now:yyyyMMdd-HHmmss}.db");
+
+    private async Task OnLanguage(ChangeEventArgs e)
+    {
+        var name = e.Value?.ToString() ?? string.Empty;
+        if (CultureState.Supported.All(c => c.Name != name))
+        {
+            return;
+        }
+        Culture.Set(name);
+        await SaveAsync(Store.Current with { Language = name });
+    }
+
+    private Task OnRefresh(ChangeEventArgs e) =>
+        int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var v)
+            ? SaveAsync(Store.Current with { RefreshIntervalSeconds = v })
+            : Reject();
+
+    private Task OnNav(ChangeEventArgs e) =>
+        decimal.TryParse(e.Value?.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var v)
+            ? SaveAsync(Store.Current with { NavThresholdPercent = v })
+            : Reject();
+
+    private Task OnThrottle(ChangeEventArgs e) =>
+        decimal.TryParse(e.Value?.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var v)
+            ? SaveAsync(Store.Current with { ThrottleSeconds = v })
+            : Reject();
+
+    private Task Reject()
+    {
+        _saved = false;
+        _settingsError = L["Settings_Invalid"];
+        return Task.CompletedTask;
+    }
+
+    private async Task SaveAsync(AppSettingsValues values)
+    {
+        try
+        {
+            await Store.SaveAsync(values);
+            _settingsError = null;
+            _saved = true;
+        }
+        catch (ArgumentException)
+        {
+            await Reject();
+        }
+        catch (Exception e)
+        {
+            _saved = false;
+            _settingsError = e.Message;
+        }
+    }
+
+    private async Task BackupAsync()
+    {
+        _backingUp = true;
+        _backupDone = null;
+        _backupError = null;
+        try
+        {
+            await Backup.BackupAsync(_target);
+            _backupDone = _target;
+        }
+        catch (Exception e)
+        {
+            _backupError = e.Message;
+        }
+        finally
+        {
+            _backingUp = false;
+        }
+    }
+}

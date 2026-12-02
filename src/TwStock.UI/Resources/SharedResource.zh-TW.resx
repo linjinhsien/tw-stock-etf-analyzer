@@ -1051,4 +1051,49 @@
   <data name="Pnl_Return" xml:space="preserve">
     <value>報酬率</value>
   </data>
+  <data name="Valuations_Count" xml:space="preserve">
+    <value>共 {0} 檔 · 資料日期 {1}</value>
+  </data>
+  <data name="Col_DividendYield" xml:space="preserve">
+    <value>殖利率 (%)</value>
+  </data>
+  <data name="Col_PB" xml:space="preserve">
+    <value>股價淨值比</value>
+  </data>
+  <data name="Settings_RefreshInterval" xml:space="preserve">
+    <value>報價更新間隔（秒，5–3600）</value>
+  </data>
+  <data name="Settings_NavThreshold" xml:space="preserve">
+    <value>ETF 折溢價警示門檻 (%)</value>
+  </data>
+  <data name="Settings_Throttle" xml:space="preserve">
+    <value>同一網站請求最短間隔（秒，0 = 使用網站預設）</value>
+  </data>
+  <data name="Settings_Saved" xml:space="preserve">
+    <value>已儲存，變更已立即生效。</value>
+  </data>
+  <data name="Settings_Invalid" xml:space="preserve">
+    <value>數值超出範圍，已保留原設定。</value>
+  </data>
+  <data name="Settings_BackupTitle" xml:space="preserve">
+    <value>資料庫備份</value>
+  </data>
+  <data name="Settings_DatabasePath" xml:space="preserve">
+    <value>資料庫檔案：{0}</value>
+  </data>
+  <data name="Settings_BackupTarget" xml:space="preserve">
+    <value>備份存放位置（檔案路徑）</value>
+  </data>
+  <data name="Settings_Backup" xml:space="preserve">
+    <value>立即備份</value>
+  </data>
+  <data name="Settings_BackingUp" xml:space="preserve">
+    <value>備份中…</value>
+  </data>
+  <data name="Settings_BackupFailed" xml:space="preserve">
+    <value>備份失敗：{0}</value>
+  </data>
+  <data name="Settings_BackupDone" xml:space="preserve">
+    <value>已備份至 {0}</value>
+  </data>
 </root>
