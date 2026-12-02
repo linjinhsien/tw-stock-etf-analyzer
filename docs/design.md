@@ -298,10 +298,12 @@ orderby p.MarketValue descending
 select new { p.Code, p.Name, p.Type, p.Shares, Lots = p.Shares / 1000m, p.Price, p.MarketValue, Weight = Math.Round(p.Weight * 100, 2) }
 ```
 ### 9.7 匯出、儲存查詢與檔案（REQ-QRY-11、REQ-QRY-12）
-- **匯出**：`ResultExporter.ToCsv` 產生 UTF-8 含 BOM 的 CSV（逗號、引號、換行以雙引號包住；字串開頭為 `= + - @` 時加 `'` 以防試算表公式）；`ToJson` 以 `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 輸出物件陣列，中文不跳脫。匯出內容是頁面持有的列，最多 10,000 列（REQ-QRY-16）；被截斷時結果區顯示「只匯出前 X 列（共 Y 列」。
+- **匯出**：`ResultExporter.ToCsv` 產生 UTF-8 含 BOM 的 CSV（逗號、引號、換行以雙引號包住；字串開頭為 `= + - @` 時加 `'` 以防試算表公式）；`ToJson` 以 `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 輸出物件陣列，中文不跳脫。匯出內容是頁面持有的列，最多 10,000 列（REQ-QRY-16）；被截斷時結果區顯示「只匯出前 X 列（共 Y 列）」。
 - **儲存查詢**：`QueryLibrary` 經 `IQueryRepository` 存入 `SavedQueries`。頁面有清單、名稱欄、「儲存」（已開啟的查詢則覆寫並可改名）、「另存新查詢」、「刪除」。開啟只把文字載入編輯器，按「執行」才會執行。
 - **`.linq` 格式**：UTF-8（無 BOM）純文字。選用的檔頭 `<Query Kind="Expression|Statements"><Name>名稱</Name></Query>`，空一行後為查詢本文；無檔頭的檔案視為純查詢文字，名稱取檔名。匯入驗證：副檔名 `.linq` 或 `.txt`、大小 ≤ 1 MB（`QueryLibrary.MaxImportBytes`）、嚴格 UTF-8（可含 BOM），失敗時顯示原因且不變更編輯器。匯入後存成新查詢並載入編輯器，不自動執行。
-- **檔案對話框**：WebView 沒有 HTTP 伺服器（REQ-SEC-1），不能用瀏覽器下載。`TwStock.UI.Files.IFileDialogService`（`SaveAsync`、`OpenAsync`）由 `TwStock.App.WinFormsFileDialogService` 以 SaveFileDialog／OpenFileDialog 實作；開啟時最多讀 1 MB + 1 位元組。bUnit 測試用假實作。## 10. 介面（TwStock.UI）
+- **檔案對話框**：WebView 沒有 HTTP 伺服器（REQ-SEC-1），不能用瀏覽器下載。`TwStock.UI.Files.IFileDialogService`（`SaveAsync`、`OpenAsync`）由 `TwStock.App.WinFormsFileDialogService` 以 SaveFileDialog／OpenFileDialog 實作；開啟時最多讀 1 MB + 1 位元組。bUnit 測試用假實作。
+
+## 10. 介面（TwStock.UI）
 
 ### 10.1 頁面與路由（REQ-UI-1、REQ-UI-2）
 
