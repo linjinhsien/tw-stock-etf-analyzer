@@ -11,8 +11,8 @@ Kiroween 2026, category **Resurrection**. This page lists each Kiro feature the 
 | Steering (always on) | `.kiro/steering/product.md`, `structure.md`, `tech.md` | Product scope, project layers, stack, build rules, privacy | In use |
 | Steering (file match) | `.kiro/steering/testing.md`, `core-purity.md`, `localization.md` | Rules load only when a matching file is open: tests, Core, UI | Added |
 | Specs | `.kiro/specs/requirement-traceability`, `property-based-testing`, `etf-dividends` | Requirements, design and tasks per feature; product-level docs stay in `docs/` | Two done, one planned |
-| Hooks | `.kiro/hooks/*.kiro.hook` (5 hooks) | Run checks on save, on file create and after a task | Configured; not yet recorded in a session |
-| Custom agents | `.kiro/agents/twstock-reviewer.json`, `property-test-writer.json` | Read-only reviewer; property-test author that stops on a counterexample | Defined; not yet recorded in a session |
+| Hooks | `.kiro/hooks/*.kiro.hook` (5 hooks) | Run checks on save, on file create and after a task | 1 fired in Kiro (`core-purity-guard`); 2 command hooks run from a shell; 2 not yet tested |
+| Custom agents | `.kiro/agents/twstock-reviewer.json`, `property-test-writer.json` | Read-only reviewer; property-test author that stops on a counterexample | Loaded by Kiro (it upgraded both files); not yet run on a task |
 | Property-based tests | `tests/TwStock.Core.Tests/Properties/` (FsCheck) | Rules that must hold for every input | In use, 14 properties |
 | MCP | none | | **Not used** |
 | Powers | none | | **Not used** |
@@ -28,7 +28,13 @@ Checked from a shell, not from inside Kiro:
 - The `runCommand` hooks: `pwsh -NoProfile -File tools/check-traceability.ps1` exits 0 (125 requirements, 117 tested, 8 manual). `tools/task-gate.ps1` exits 0 when started from Windows PowerShell 5.1 (Core 315, Infrastructure 121, Query 71, UI 413 tests pass; 4 Live/Local skipped).
 - This found one fault: the first `task-gate` command used `&&`, which Windows PowerShell 5.1 rejects. It now calls a script, so it does not depend on the shell.
 
-Not tested: the 3 `askAgent` hooks (`core-purity-guard`, `localization-keys`, `private-data-guard`) and both agents. They run only inside Kiro. To test them: save a Core file that uses `DateTime.Now`, save a Razor file with hard-coded text, create an empty `.xlsx` (then delete it), and start `twstock-reviewer` on a diff. Record what happened here.
+Checked inside Kiro IDE:
+
+- `core-purity-guard` fired. A probe file in `src/TwStock.Core` used `DateTime.Now`; after the file was saved in the editor, the hook rewrote it to use `TimeProvider.GetLocalNow()`. Writing the file through the agent's file tool did not fire it, so `fileEdited` hooks need a save in the editor.
+- The file-match steering (`core-purity.md`, `testing.md`) loaded automatically when a matching file was written.
+- Kiro upgraded both agent files (added `permissions` and `kiroUpgrade`) and kept `.bak` copies, so it parsed them. `.bak` files are git-ignored.
+
+Not tested: `localization-keys`, `private-data-guard`, and running either agent on a task. To test them: save a Core file that uses `DateTime.Now`, save a Razor file with hard-coded text, create an empty `.xlsx` (then delete it), and start `twstock-reviewer` on a diff. Record what happened here.
 
 ## Steering
 
@@ -60,7 +66,11 @@ The three always-on files describe the product, the project layers and the stack
 
 ## Property-based tests
 
-The suite found no counterexample on its first run. It checks rules such as RSI within 0 to 100, ROC date round trip, and portfolio weights adding up to 1. Example tests still pin the known values. See `.kiro/specs/property-based-testing/design.md` for the list and for what is still open.
+The first 14 properties all passed, which proves little by itself. `tools/mutation-check.ps1` breaks `Indicators.cs` on purpose (SMA divisor, RSI formula, Bollinger band) and reports which properties fail. The first run killed 2 of 3 mutations. The survivor, an RSI formula that could exceed 100, showed that random prices almost never produce an extreme RSI, so a range check cannot see it.
+
+A new property compares the simple-average RSI with its definition. On unchanged code it failed with a counterexample: prices `1.02, 1.01, 1.00, 1.00, …` with period 6 gave RSI 0 where a flat window must give 50. This was a real bug in `RsiMethod.Simple`: it updated a running average by `(new − old) / period`, and decimal division by 6 is inexact, so a residue stayed after the losses left the window. It now keeps window sums and divides at the end. The Wilder method, which the app uses by default, was not affected. A regression example test pins the case.
+
+After the fix all 4 mutations are killed. See `.kiro/specs/property-based-testing/design.md` for the list of properties and what is still open.
 
 ## Fixing a broken test fixture
 

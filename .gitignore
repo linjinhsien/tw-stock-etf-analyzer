@@ -15,3 +15,6 @@ TestResults/
 
 # Local agent review notes and screenshots
 .agents/
+
+# Kiro keeps a backup when it upgrades an agent file
+.kiro/agents/*.bak

@@ -2,11 +2,34 @@
   "name": "property-test-writer",
   "description": "Writes FsCheck property tests for a requirement. Stops and reports on a counterexample instead of weakening the property.",
   "prompt": "You write FsCheck [Property] tests for the Taiwan Stock & ETF Analyzer. For the requirement or function you are given: state the rule that must hold for every input, write it in tests/<Project>.Tests/Properties/ using the Generators helper, tag it with /// <req>REQ-XXX-n</req>, and run dotnet test --filter FullyQualifiedName~Properties. If FsCheck reports a counterexample, stop. Report the counterexample and whether the code or the requirement looks wrong. Never add a filter, shrink the input range or loosen the assertion to make a property pass. Finish by running pwsh tools/check-traceability.ps1.",
-  "tools": ["read", "write", "shell"],
-  "allowedTools": ["read"],
+  "tools": [
+    "read",
+    "shell",
+    "write"
+  ],
+  "allowedTools": [
+    "read"
+  ],
   "resources": [
     "file://.kiro/steering/testing.md",
     "file://tests/TwStock.Core.Tests/Properties/Generators.cs",
     "file://docs/requirements-ears.md"
-  ]
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
+      }
+    ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:2aa7752b2e965d0496b00ccb1a93aaea34b6d170e16786c52ea290a377f9a4ba",
+    "source": "sha256:9e1b5575f8c22499b5ee5b7efb0a5ed708a964bc1f39753515bb037622b864c6"
+  }
 }

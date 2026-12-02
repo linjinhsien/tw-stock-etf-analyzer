@@ -22,6 +22,17 @@ Every mapping accepts any input, so no case is discarded. This keeps the number 
 | `ParsingAndTimeProperties.cs` | ROC round trip; `TryParse` no throw; number round trip; letters give null; whole-number `ParseLong`; lots to shares | REQ-DAT-6, REQ-QRY-4, REQ-PF-7, REQ-PF-4 |
 | `PortfolioProperties.cs` | weights sum to 1; unpriced left out; totals equal sums | REQ-PF-5, REQ-PF-6, REQ-PF-8 |
 
+## Does a property catch a real bug?
+`tools/mutation-check.ps1` changes `Indicators.cs` one way at a time and runs the properties. A mutation that no property fails is a gap.
+
+| Mutation | Killed by |
+|---|---|
+| SMA divides by period + 1 | SMA within window |
+| RSI formula can exceed 100 | RSI range; simple RSI equals its definition |
+| Bollinger lower band above middle | Bollinger order |
+
+The first run left the RSI mutation alive, because random prices rarely give an extreme RSI. The property "simple RSI equals 100 × gains / (gains + losses)" was added to close the gap, and it also exposed a real rounding bug in `RsiMethod.Simple` (fixed; regression test `REQ_TA_1_simple_rsi_of_a_flat_window_after_losses_is_50`).
+
 ## Not covered yet
 - `TwStock.Query`: `QuerySafety` should reject every blocked namespace in any expression position, and `LoopCancellationRewriter` should keep the result of any loop-free script unchanged.
 - `TwStock.Infrastructure`: repository upsert should be idempotent (running it twice leaves the same rows).
