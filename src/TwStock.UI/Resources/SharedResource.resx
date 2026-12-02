@@ -874,4 +874,13 @@
   <data name="Catalog_SampleChart" xml:space="preserve">
     <value>Sample prices</value>
   </data>
+  <data name="Portfolio_LiveOn" xml:space="preserve">
+    <value>Live prices for {0} holdings, updated {1}</value>
+  </data>
+  <data name="Portfolio_LiveOff" xml:space="preserve">
+    <value>Showing the latest closing prices. Live prices update every 30 s during the session (09:00–13:30).</value>
+  </data>
+  <data name="Portfolio_LiveError" xml:space="preserve">
+    <value>Live prices could not be updated: {0}</value>
+  </data>
 </root>

@@ -1,15 +1,24 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TwStock.Core.Abstractions;
+using TwStock.Core.Services;
 
 namespace TwStock.Infrastructure.Providers;
 
 /// <summary>
-/// Runs the daily reference-data update once at startup (REQ-INS-2, REQ-DAT-4) and on demand from the UI.
-/// The full T-16 service adds the intraday quote loop.
+/// Background market data (T-16): the daily reference-data update at startup and once per day after that
+/// (REQ-INS-2, REQ-DAT-4), plus intraday quotes at the configured interval during the session (REQ-DAT-9).
+/// Everything stops when the window closes (REQ-NFR-1).
 /// </summary>
-public sealed class MarketRefreshService(ReferenceDataUpdater updater, ILogger<MarketRefreshService> logger) : BackgroundService, IMarketDataRefresher
+public sealed class MarketRefreshService(
+    ReferenceDataUpdater updater,
+    IntradayQuoteUpdater intraday,
+    TimeProvider time,
+    ILogger<MarketRefreshService> logger) : BackgroundService, IMarketDataRefresher
 {
+    /// <summary>Outside the session the loop wakes at most this often to check for a new day.</summary>
+    public static readonly TimeSpan IdleCheck = TimeSpan.FromMinutes(15);
+
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public bool IsRunning { get; private set; }
@@ -29,7 +38,7 @@ public sealed class MarketRefreshService(ReferenceDataUpdater updater, ILogger<M
             Changed?.Invoke();
             var results = await updater.UpdateAsync(force, ct);
             LastErrors = results.Where(r => r.Error is not null).Select(r => $"{r.Dataset}: {r.Error}").ToList();
-            LastCompleted = DateTimeOffset.Now;
+            LastCompleted = time.GetLocalNow();
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -44,7 +53,51 @@ public sealed class MarketRefreshService(ReferenceDataUpdater updater, ILogger<M
         }
     }
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) => RefreshAsync(force: false, stoppingToken);
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        await RefreshAsync(force: false, stoppingToken);
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            TimeSpan wait;
+            try
+            {
+                // The updater itself skips datasets already fetched today, so this is cheap after the first run.
+                await RefreshAsync(force: false, stoppingToken);
+
+                var (open, nextOpen) = await intraday.GetSessionAsync(stoppingToken);
+                if (open)
+                {
+                    var outcome = await intraday.PollAsync(stoppingToken);
+                    logger.LogDebug("Intraday poll: {Outcome}", outcome);
+                    wait = await intraday.GetIntervalAsync(stoppingToken);
+                }
+                else
+                {
+                    var untilOpen = nextOpen - time.GetUtcNow();
+                    wait = untilOpen > TimeSpan.Zero && untilOpen < IdleCheck ? untilOpen : IdleCheck;
+                }
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception e)
+            {
+                logger.LogError(e, "Intraday loop failed; retrying.");
+                wait = IntradayQuoteUpdater.DefaultInterval;
+            }
+
+            try
+            {
+                await Task.Delay(wait, time, stoppingToken);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
+        }
+    }
 
     public override void Dispose()
     {

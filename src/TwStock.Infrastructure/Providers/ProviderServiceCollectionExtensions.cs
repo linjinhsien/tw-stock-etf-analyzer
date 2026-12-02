@@ -36,7 +36,14 @@ public static class ProviderServiceCollectionExtensions
         services.AddSingleton<IHoldingsImporter, Excel.HoldingsWorkbookImporter>();
 
         // Portfolio valuation, query-console data and the startup refresh.
-        services.AddSingleton<PortfolioService>();
+        services.AddSingleton<QuoteHub>();
+        services.AddSingleton<IntradayQuoteUpdater>();
+        services.AddSingleton(sp => new PortfolioService(
+            sp.GetRequiredService<IPortfolioRepository>(),
+            sp.GetRequiredService<IPriceRepository>(),
+            sp.GetRequiredService<IInstrumentRepository>(),
+            sp.GetRequiredService<IValuationRepository>(),
+            sp.GetRequiredService<QuoteHub>()));
         services.AddSingleton<IQueryDataSourceFactory, Persistence.EfQueryDataSourceFactory>();
         services.AddSingleton<MarketRefreshService>();
         services.AddSingleton<IMarketDataRefresher>(sp => sp.GetRequiredService<MarketRefreshService>());

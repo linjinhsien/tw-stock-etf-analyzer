@@ -343,7 +343,9 @@ bUnit 測試直接使用同一份 `SampleData`，確保目錄與測試一致（R
 
 `MarketRefreshService`（`BackgroundService`）：
 - 啟動時：若今日尚未更新，抓商品清單、`BWIBBU_ALL`、`STOCK_DAY_ALL`、`tpex_mainboard_quotes`（REQ-INS-2、REQ-DAT-4）。
-- 交易時段內：依設定間隔抓所選商品與自選股即時報價，透過 `QuoteHub` 事件推給頁面（REQ-DAT-9）。
+- 交易時段內（`TradingClock`，台北時間交易日 09:00–13:30）：每次迴圈由 `IntradayQuoteUpdater.PollAsync` 抓「持股 + 自選股 + 頁面以 `QuoteHub.Track` 追蹤的商品」的 MIS 即時報價（市場別取自商品清單），發佈到 `QuoteHub`（只通知有變動的代碼；前一日的報價會清除）。間隔讀設定 `RefreshSeconds`（預設 30 秒，限 10 秒～10 分鐘，REQ-UI-5）。失敗時保留舊報價並記錄錯誤（REQ-DAT-3）。
+- 非交易時段：每 15 分鐘醒來檢查換日（觸發每日參考資料更新），或在下次開盤時醒來，以先到者為準。
+- `PortfolioService` 在報價日不早於已存收盤價日期時，以即時報價取代收盤價（來源標示 `TWSE MIS`）；投資組合頁訂閱 `QuoteHub.Updated` 自動重算並顯示「盤中即時報價：N 檔，更新於 HH:mm:ss」。
 - 所有工作接受 `CancellationToken`，關閉視窗時停止（REQ-NFR-1）。
 
 ## 12. 記錄

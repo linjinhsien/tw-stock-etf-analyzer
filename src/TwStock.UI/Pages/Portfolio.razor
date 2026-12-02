@@ -8,6 +8,7 @@
 @implements IDisposable
 @inject PortfolioService PortfolioSvc
 @inject IMarketDataRefresher Refresher
+@inject QuoteHub Quotes
 @inject IStringLocalizer<SharedResource> L
 
 <div class="page-head">
@@ -54,6 +55,8 @@ else
         </section>
     </div>
 
+    <p class="muted live-status" data-testid="live-status">@LiveStatus()</p>
+
     @if (Refresher.LastErrors.Count > 0)
     {
         <section class="card state-warning">
@@ -86,6 +89,7 @@ else
     protected override async Task OnInitializedAsync()
     {
         Refresher.Changed += OnRefreshChanged;
+        Quotes.Updated += OnQuotesUpdated;
         await LoadAsync();
     }
 
@@ -152,5 +156,29 @@ else
 
     private static string? UpDown(object? x) => x is decimal d ? d > 0 ? "up" : d < 0 ? "down" : "flat" : null;
 
-    public void Dispose() => Refresher.Changed -= OnRefreshChanged;
+    // Realtime quotes arrive every interval during the session; reload so values follow them (REQ-DAT-9).
+    private void OnQuotesUpdated(IReadOnlyCollection<string> codes) => _ = InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    private string LiveStatus()
+    {
+        if (Quotes.LastError is { } e)
+        {
+            return L["Portfolio_LiveError", e];
+        }
+
+        var live = _value?.Positions.Count(p => p.QuoteSource == PortfolioService.RealtimeSource) ?? 0;
+        return Quotes.LastUpdate is { } at && live > 0
+            ? L["Portfolio_LiveOn", live, at.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture)]
+            : L["Portfolio_LiveOff"];
+    }
+
+    public void Dispose()
+    {
+        Refresher.Changed -= OnRefreshChanged;
+        Quotes.Updated -= OnQuotesUpdated;
+    }
 }

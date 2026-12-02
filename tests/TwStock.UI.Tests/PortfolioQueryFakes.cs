@@ -12,7 +12,9 @@ internal sealed class FakeStore : IPortfolioRepository, IPriceRepository, IInstr
     public List<Instrument> Instruments { get; } = [];
     public List<StockValuation> Valuations { get; } = [];
     public Exception? Failure { get; set; }
-    public PortfolioService Service() => new(this, this, this, this);
+    public QuoteHub Hub { get; } = new();
+
+    public PortfolioService Service() => new(this, this, this, this, Hub);
     /// <summary>Three priced holdings (2 stocks, 1 ETF) and two without a quote (1 stock, 1 ETF).</summary>
     public static FakeStore Sample()
     {

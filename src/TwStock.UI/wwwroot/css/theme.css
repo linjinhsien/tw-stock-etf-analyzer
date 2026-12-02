@@ -255,3 +255,4 @@ section.card + section.card, .cards-grid + section.card { margin-top: 20px; }
 .catalog-nav .nav-link.active { background: var(--accent-blue); color: #fff; }
 .catalog-stories { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; align-content: start; min-width: 0; }
 .catalog-story-title { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-secondary); }
+.live-status { margin: 12px 0 0; font-size: 0.85rem; }

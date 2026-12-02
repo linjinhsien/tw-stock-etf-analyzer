@@ -12,6 +12,7 @@ public sealed class PortfolioPageTests : BunitContext
         Services.AddTwStockUi();
         Services.AddSingleton<TwStock.Core.Abstractions.IMarketDataRefresher>(_refresher);
         Services.AddSingleton(_ => _store.Service());
+        Services.AddSingleton(_store.Hub);
         Services.GetRequiredService<CultureState>().Set("en-US");
     }
     private IRenderedComponent<Portfolio> Open() => Render<Portfolio>();

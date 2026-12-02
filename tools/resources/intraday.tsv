@@ -1,0 +1,4 @@
+# key	en-US	zh-TW  (T-16 intraday status)
+Portfolio_LiveOn	Live prices for {0} holdings, updated {1}	盤中即時報價：{0} 檔，更新於 {1}
+Portfolio_LiveOff	Showing the latest closing prices. Live prices update every 30 s during the session (09:00–13:30).	顯示最近收盤價。交易時段（09:00–13:30）每 30 秒自動更新即時報價。
+Portfolio_LiveError	Live prices could not be updated: {0}	即時報價更新失敗：{0}
