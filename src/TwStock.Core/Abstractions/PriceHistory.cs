@@ -20,6 +20,13 @@ public interface IPriceHistoryProvider
     Task<IReadOnlyList<DailyPrice>> GetMonthAsync(string code, Market market, int year, int month, CancellationToken ct = default);
 }
 
+/// <summary>A source that returns many months in one call, so a whole range costs one request.</summary>
+public interface IPriceHistoryRangeProvider : IPriceHistoryProvider
+{
+    /// <summary>Rows with dates in [<paramref name="from"/>, <paramref name="to"/>], oldest first. Failures throw <see cref="MarketDataException"/>.</summary>
+    Task<IReadOnlyList<DailyPrice>> GetRangeAsync(string code, Market market, DateOnly from, DateOnly to, CancellationToken ct = default);
+}
+
 /// <summary>Closed market days (weekends are handled separately by <see cref="Time.TradingClock"/>).</summary>
 public interface IHolidayCalendar
 {

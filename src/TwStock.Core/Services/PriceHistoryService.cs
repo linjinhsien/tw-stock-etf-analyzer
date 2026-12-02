@@ -45,7 +45,7 @@ public sealed class PriceHistoryService(
 
     private readonly IReadOnlyList<IPriceHistoryProvider> _providers = providers.OrderBy(p => p.Priority).ToList();
 
-    public async Task<PriceHistoryResult> GetAsync(Instrument instrument, DateOnly from, DateOnly to, CancellationToken ct = default)
+    public async Task<PriceHistoryResult> GetAsync(Instrument instrument, DateOnly from, DateOnly to, CancellationToken ct = default, bool storedOnly = false)
     {
         ArgumentNullException.ThrowIfNull(instrument);
         if (to < from)
@@ -66,8 +66,32 @@ public sealed class PriceHistoryService(
             .Distinct()
             .ToList();
 
-        var sources = _providers.Where(p => p.Supports(instrument.Market)).ToList();
+        var sources = storedOnly ? [] : _providers.Where(p => p.Supports(instrument.Market)).ToList();
         var attempts = new List<ProviderAttempt>();
+
+        // One Yahoo call covers the whole range; the exchange sources need one call per month, so they are the fallback.
+        if (missingMonths.Count > 1 && sources.OfType<IPriceHistoryRangeProvider>().FirstOrDefault() is { } ranged)
+        {
+            var first = new DateOnly(missingMonths[0].Year, missingMonths[0].Month, 1);
+            try
+            {
+                var rows = await ranged.GetRangeAsync(code, instrument.Market, first, lastExpected, ct);
+                await prices.UpsertAsync(rows.Where(r => !stored.Contains(r.Date)), ct);
+                var fetchedAt = time.GetUtcNow();
+                var covered = rows.Select(r => (r.Date.Year, r.Date.Month)).ToHashSet();
+                foreach (var (year, month) in missingMonths.Where(covered.Contains).ToList())
+                {
+                    await fetchLog.SetLastFetchAsync(FetchLogProvider, Key(code, year, month), fetchedAt, ct);
+                    attempts.Add(new ProviderAttempt(year, month, ranged.Name, true));
+                }
+
+                missingMonths = missingMonths.Where(m => !covered.Contains(m)).ToList();
+            }
+            catch (MarketDataException e)
+            {
+                attempts.Add(new ProviderAttempt(first.Year, first.Month, ranged.Name, false, e.Message));
+            }
+        }
 
         foreach (var (year, month) in missingMonths)
         {

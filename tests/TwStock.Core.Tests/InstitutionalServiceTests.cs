@@ -31,10 +31,23 @@ public class InstitutionalServiceTests
         // Back from Tue 12/01: 12/01, 11/30, 11/27, 11/26, 11/25 (weekend skipped).
         DateOnly[] expected = [new(2026, 11, 25), new(2026, 11, 26), new(2026, 11, 27), new(2026, 11, 30), new(2026, 12, 1)];
         Assert.Equal(expected, result.ExpectedDays);
-        Assert.Equal(expected, twse.Calls);
+        Assert.Equal(expected.Reverse(), twse.Calls); // Newest day first.
         Assert.Equal(expected, result.Flows.Select(f => f.Date));
         Assert.All(result.Flows, f => Assert.Equal("2330", f.Code));
         Assert.True(result.Complete);
+    }
+
+    /// <req>REQ-CHP-1</req>
+    [Fact]
+    public async Task REQ_CHP_1_max_fetches_takes_the_newest_days_and_defers_the_rest()
+    {
+        var (service, _, twse, _) = Create(Evening);
+
+        var result = await service.GetAsync(Tsmc, 5, maxFetches: 2);
+
+        Assert.Equal([new DateOnly(2026, 12, 1), new DateOnly(2026, 11, 30)], twse.Calls);
+        Assert.Equal(3, result.Deferred);
+        Assert.Equal(2, result.Flows.Count);
     }
 
     /// <req>REQ-CHP-1</req>

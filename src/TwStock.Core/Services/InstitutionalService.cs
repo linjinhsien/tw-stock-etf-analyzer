@@ -10,6 +10,9 @@ namespace TwStock.Core.Services;
 public sealed record InstitutionalResult(IReadOnlyList<InstitutionalFlow> Flows, IReadOnlyList<DateOnly> ExpectedDays, IReadOnlyList<string> Errors)
 {
     public bool Complete => Errors.Count == 0;
+
+    /// <summary>Days not fetched because the call hit its fetch limit; a later call fetches them.</summary>
+    public int Deferred { get; init; }
 }
 
 /// <summary>
@@ -30,7 +33,7 @@ public sealed class InstitutionalService(
     /// <summary>TWSE and TPEx publish the day's institutional data in the afternoon; before this, today is not expected.</summary>
     public static readonly TimeOnly DailyDataReady = new(16, 30);
 
-    public async Task<InstitutionalResult> GetAsync(Instrument instrument, int tradingDays = DefaultTradingDays, CancellationToken ct = default)
+    public async Task<InstitutionalResult> GetAsync(Instrument instrument, int tradingDays = DefaultTradingDays, CancellationToken ct = default, bool storedOnly = false, int? maxFetches = null)
     {
         ArgumentNullException.ThrowIfNull(instrument);
         ArgumentOutOfRangeException.ThrowIfLessThan(tradingDays, 1);
@@ -51,14 +54,20 @@ public sealed class InstitutionalService(
 
         expected.Reverse();
         var errors = new List<string>();
+        var fetched = 0;
+        var deferred = 0;
         var provider = providers.FirstOrDefault(p => p.Market == instrument.Market);
-        if (provider is null)
+        if (storedOnly)
+        {
+            // Network skipped (analysis fetch timeout): use what the database already has.
+        }
+        else if (provider is null)
         {
             errors.Add($"No institutional data source for {instrument.Market}.");
         }
         else
         {
-            foreach (var day in expected)
+            foreach (var day in Enumerable.Reverse(expected))
             {
                 var key = Key(instrument.Market, day);
                 if (await fetchLog.GetLastFetchAsync(FetchLogProvider, key, ct) is not null)
@@ -66,6 +75,13 @@ public sealed class InstitutionalService(
                     continue;
                 }
 
+                if (maxFetches is { } limit && fetched >= limit)
+                {
+                    deferred++;
+                    continue;
+                }
+
+                fetched++;
                 try
                 {
                     var rows = await provider.GetDayAsync(day, ct);
@@ -83,7 +99,7 @@ public sealed class InstitutionalService(
         }
 
         var stored = expected.Count == 0 ? [] : await flows.GetAsync(code, expected[0], expected[^1], ct);
-        return new InstitutionalResult(stored, expected, errors);
+        return new InstitutionalResult(stored, expected, errors) { Deferred = deferred };
     }
 
     public static string Key(Market market, DateOnly day) =>

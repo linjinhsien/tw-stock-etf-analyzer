@@ -21,6 +21,14 @@ public sealed class AnalysisService(
     IHolidayCalendar holidays,
     TimeProvider time) : IAnalysisService
 {
+    /// <summary>Longest the network part of one analysis may run; after that the analysis uses stored data and adds a warning.</summary>
+    public TimeSpan FetchTimeout { get; init; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>Institutional days fetched before the result is shown; older days are filled in the background.</summary>
+    public int ForegroundFlowFetches { get; init; } = 5;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Market, byte> _backfilling = new();
+
     public async Task<IReadOnlyList<Instrument>> SearchAsync(string query, CancellationToken ct = default) =>
         InstrumentSearch.Suggest(await instruments.GetAllAsync(ct), query);
 
@@ -34,8 +42,31 @@ public sealed class AnalysisService(
         }
 
         var warnings = new List<string>();
-        var priceResult = await history.GetAsync(instrument, request.From, request.To, ct);
+        // Prices and flows are fetched concurrently under one time limit. On timeout, rows already saved are used.
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(FetchTimeout);
+        PriceHistoryResult priceResult;
+        InstitutionalResult flowResult;
+        try
+        {
+            var priceTask = history.GetAsync(instrument, request.From, request.To, limit.Token);
+            var flowTask = institutional.GetAsync(instrument, ct: limit.Token, maxFetches: ForegroundFlowFetches);
+            priceResult = await priceTask;
+            flowResult = await flowTask;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            warnings.Add($"Fetching market data took longer than {FetchTimeout.TotalSeconds:0} seconds; showing stored data. Run the analysis again to continue.");
+            priceResult = await history.GetAsync(instrument, request.From, request.To, ct, storedOnly: true);
+            flowResult = await institutional.GetAsync(instrument, ct: ct, storedOnly: true);
+        }
+
         warnings.AddRange(priceResult.Errors);
+        warnings.AddRange(flowResult.Errors);
+        if (flowResult.Deferred > 0)
+        {
+            BackfillFlows(instrument);
+        }
         var series = PriceSeries.From(priceResult.Prices);
         var set = IndicatorCalculator.Calculate(series);
 
@@ -51,8 +82,6 @@ public sealed class AnalysisService(
             wave = ElliottWave.Analyze(series);
         }
 
-        var flowResult = await institutional.GetAsync(instrument, ct: ct);
-        warnings.AddRange(flowResult.Errors);
         var report = series.Count > 0 ? ReportGenerator.Generate(new ReportInput(instrument, set, flowResult.Flows, wave)) : null;
 
         StockValuation? valuation = null;
@@ -93,6 +122,32 @@ public sealed class AnalysisService(
             Sources = priceResult.Sources,
             Warnings = warnings,
         };
+    }
+
+    /// <summary>Fetches the remaining institutional days without blocking the analysis. One run per market at a time; failures are retried by the next analysis.</summary>
+    private void BackfillFlows(Instrument instrument)
+    {
+        if (!_backfilling.TryAdd(instrument.Market, 0))
+        {
+            return;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+                await institutional.GetAsync(instrument, ct: cts.Token);
+            }
+            catch (Exception e) when (e is OperationCanceledException or MarketDataException)
+            {
+                // Best effort: the next analysis continues from what was saved.
+            }
+            finally
+            {
+                _backfilling.TryRemove(instrument.Market, out _);
+            }
+        });
     }
 
     private async Task<RealtimeQuote?> GetQuoteAsync(Instrument instrument, List<string> warnings, CancellationToken ct)

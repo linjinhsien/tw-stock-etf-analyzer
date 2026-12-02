@@ -52,7 +52,7 @@ public sealed class TpexTradingStockProvider(IHttpClientFactory http, ILogger<Tp
 /// Yahoo Finance chart API, fallback for both markets (REQ-DAT-1). Unofficial and may change (design risk R-2).
 /// Symbols: <c>{code}.TW</c> for TWSE, <c>{code}.TWO</c> for TPEx. Yahoo volume excludes odd-lot and after-hours trades.
 /// </summary>
-public sealed class YahooChartProvider(IHttpClientFactory http, ILogger<YahooChartProvider> logger) : IPriceHistoryProvider
+public sealed class YahooChartProvider(IHttpClientFactory http, ILogger<YahooChartProvider> logger) : IPriceHistoryRangeProvider
 {
     public string Name => HistoryParser.YahooSource;
 
@@ -69,6 +69,23 @@ public sealed class YahooChartProvider(IHttpClientFactory http, ILogger<YahooCha
         return string.Create(
             CultureInfo.InvariantCulture,
             $"v8/finance/chart/{WebUtility.UrlEncode(Symbol(code, market))}?period1={start.ToUnixTimeSeconds()}&period2={end.ToUnixTimeSeconds()}&interval=1d&includePrePost=false");
+    }
+
+    public static string RangePathFor(string code, Market market, DateOnly from, DateOnly to)
+    {
+        var offset = TradingClock.TaipeiTimeZone.BaseUtcOffset;
+        var start = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), offset);
+        var end = new DateTimeOffset(to.AddDays(1).ToDateTime(TimeOnly.MinValue), offset);
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"v8/finance/chart/{WebUtility.UrlEncode(Symbol(code, market))}?period1={start.ToUnixTimeSeconds()}&period2={end.ToUnixTimeSeconds()}&interval=1d&includePrePost=false");
+    }
+
+    public async Task<IReadOnlyList<DailyPrice>> GetRangeAsync(string code, Market market, DateOnly from, DateOnly to, CancellationToken ct = default)
+    {
+        var json = await ProviderHttp.GetUtf8Async(http, HttpClientNames.Yahoo, RangePathFor(code, market, from, to), Name, logger, ct).ConfigureAwait(false);
+        var rows = ProviderHttp.Parse(() => HistoryParser.ParseYahooChart(json, code), Name, logger);
+        return rows.Where(r => r.Date >= from && r.Date <= to).ToList();
     }
 
     public async Task<IReadOnlyList<DailyPrice>> GetMonthAsync(string code, Market market, int year, int month, CancellationToken ct = default)
