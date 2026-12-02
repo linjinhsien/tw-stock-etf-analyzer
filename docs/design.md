@@ -282,7 +282,7 @@ ScriptOptions：參考 `System.Private.CoreLib`（`typeof(object).Assembly`）�
 - 逐列列舉，每列檢查取消。最多保留 10,000 列顯示（`MaxRows`），繼續計數到 1,000,000 列（`MaxCount`）以回報總數；`Truncated` 表示有截斷，頁面顯示「顯示 X／共 Y 列」。剛好 10,000 列不算截斷。
 - 失敗結果：`CompileError`（含所有錯誤的行列號）、`Blocked`、`RuntimeError`（例外型別與訊息）、`Timeout`、`TranslationError`、`Cancelled`。每個結果都附執行時間。
 結果表格用 `DataTable`（投資組合頁共用）：點欄名排序，再點一次反向；數值欄第一次點為由大到小；null 一律排在最後；欄名按鈕有 `aria-sort`。數字以千分位顯示，null 顯示「—」。
-尚未實作：CSV（UTF-8 含 BOM）與 JSON（`UnsafeRelaxedJsonEscaping`）匯出、查詢儲存與 `.linq` 匯入匯出（T-19 剩餘部分）。
+匯出（REQ-QRY-12）見 9.7。
 ### 9.6 編輯器與範例
 v1 使用 `<textarea>` 加等寬字型，Tab 插入 4 個空白；F5 與 Ctrl+Enter 執行（`wwwroot/js/query.js` 呼叫頁面的 `[JSInvokable]` 方法，REQ-QRY-3）；執行中按鈕停用並顯示「取消」。自動完成（REQ-QRY-13，選用）列入後續任務，候選方案為 Monaco Editor（MIT）。
 內建範例（`QuerySamples`，REQ-QRY-14；標題為 UI 資源鍵，隨語言切換），頁面開啟時載入第一個：
@@ -297,7 +297,11 @@ from p in Positions
 orderby p.MarketValue descending
 select new { p.Code, p.Name, p.Type, p.Shares, Lots = p.Shares / 1000m, p.Price, p.MarketValue, Weight = Math.Round(p.Weight * 100, 2) }
 ```
-## 10. 介面（TwStock.UI）
+### 9.7 匯出、儲存查詢與檔案（REQ-QRY-11、REQ-QRY-12）
+- **匯出**：`ResultExporter.ToCsv` 產生 UTF-8 含 BOM 的 CSV（逗號、引號、換行以雙引號包住；字串開頭為 `= + - @` 時加 `'` 以防試算表公式）；`ToJson` 以 `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` 輸出物件陣列，中文不跳脫。匯出內容是頁面持有的列，最多 10,000 列（REQ-QRY-16）；被截斷時結果區顯示「只匯出前 X 列（共 Y 列」。
+- **儲存查詢**：`QueryLibrary` 經 `IQueryRepository` 存入 `SavedQueries`。頁面有清單、名稱欄、「儲存」（已開啟的查詢則覆寫並可改名）、「另存新查詢」、「刪除」。開啟只把文字載入編輯器，按「執行」才會執行。
+- **`.linq` 格式**：UTF-8（無 BOM）純文字。選用的檔頭 `<Query Kind="Expression|Statements"><Name>名稱</Name></Query>`，空一行後為查詢本文；無檔頭的檔案視為純查詢文字，名稱取檔名。匯入驗證：副檔名 `.linq` 或 `.txt`、大小 ≤ 1 MB（`QueryLibrary.MaxImportBytes`）、嚴格 UTF-8（可含 BOM），失敗時顯示原因且不變更編輯器。匯入後存成新查詢並載入編輯器，不自動執行。
+- **檔案對話框**：WebView 沒有 HTTP 伺服器（REQ-SEC-1），不能用瀏覽器下載。`TwStock.UI.Files.IFileDialogService`（`SaveAsync`、`OpenAsync`）由 `TwStock.App.WinFormsFileDialogService` 以 SaveFileDialog／OpenFileDialog 實作；開啟時最多讀 1 MB + 1 位元組。bUnit 測試用假實作。## 10. 介面（TwStock.UI）
 
 ### 10.1 頁面與路由（REQ-UI-1、REQ-UI-2）
 

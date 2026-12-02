@@ -107,7 +107,7 @@
   無法轉譯時提示並可改在記憶體執行；`ResultTableBuilder`；CSV（UTF-8 BOM）與 JSON 匯出；查詢儲存、開啟、`.linq` 匯入匯出。
   需求：QRY-7、QRY-11、QRY-12、QRY-14、STO-5、PF-12
   驗證：匿名型別欄位正確；CSV 以 BOM 開頭；Holdings 聯結範例可執行。
-  進度：部分完成。已完成：無法轉譯時提示並可改在記憶體執行、結果表格（匿名型別欄位、純量、可排序）、內建範例（含 Holdings 聯結、Positions 檔數統計）。尚未完成：CSV／JSON 匯出、查詢儲存與開啟、`.linq` 匯入匯出。
+  進度：完成。無法轉譯時提示並可改在記憶體執行、結果表格、內建範例、CSV（UTF-8 BOM）／JSON 匯出（超過 10,000 列時頁面註明匯出被截斷）、查詢儲存／開啟／覆寫改名／刪除、`.linq` 匯入匯出（副檔名、1 MB、UTF-8 驗證）；檔案對話框經 `IFileDialogService`，見 design §9.5、§9.7。
 
 ## 階段 5：介面
 
